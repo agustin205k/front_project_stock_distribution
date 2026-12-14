@@ -13,10 +13,13 @@ const CATEGORY_LABELS: Record<ProductCategory, string> = {
   OTRO: 'Otros',
 }
 
+type CartItem = { product: Product; quantity: number }
+
 function TiendaPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [cart, setCart] = useState<Record<string, CartItem>>({})
 
   useEffect(() => {
     let active = true
@@ -43,6 +46,36 @@ function TiendaPage() {
   }, [])
 
   const visibleProducts = products.filter((product) => product.active && product.visibleInStore)
+  const cartItems = Object.values(cart)
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
+  const cartTotal = cartItems.reduce((sum, item) => sum + item.quantity * item.product.price, 0)
+
+  function addToCart(product: Product) {
+    if (product.stock <= 0) return
+    setCart((prev) => {
+      const current = prev[product._id]
+      const quantity = current ? Math.min(current.quantity + 1, product.stock) : 1
+      return { ...prev, [product._id]: { product, quantity } }
+    })
+  }
+
+  function changeQty(productId: string, delta: number) {
+    setCart((prev) => {
+      const current = prev[productId]
+      if (!current) return prev
+      const quantity = current.quantity + delta
+      if (quantity < 1 || quantity > current.product.stock) return prev
+      return { ...prev, [productId]: { ...current, quantity } }
+    })
+  }
+
+  function removeFromCart(productId: string) {
+    setCart((prev) => {
+      const next = { ...prev }
+      delete next[productId]
+      return next
+    })
+  }
 
   return (
     <div className="store-page">
@@ -51,9 +84,16 @@ function TiendaPage() {
           <strong>Azahares</strong>
           <span>Agua y soda</span>
         </div>
-        <Link to="/login" className="store-login-link">
-          Ingresar
-        </Link>
+        <div className="store-header-actions">
+          {cartCount > 0 && (
+            <span className="store-cart">
+              Carrito ({cartCount}) · ${cartTotal}
+            </span>
+          )}
+          <Link to="/login" className="store-login-link">
+            Ingresar
+          </Link>
+        </div>
       </header>
 
       <main className="store-main">
@@ -91,13 +131,23 @@ function TiendaPage() {
                         <h3>{product.name}</h3>
                       </div>
                       <div className="store-card-footer">
-                        <p className="store-price">${product.price}</p>
-                        {product.stock <= 0 && <span className="badge badge-alert">Sin stock</span>}
-                        {product.stock > 0 &&
-                          product.minStock > 0 &&
-                          product.stock <= product.minStock && (
-                            <span className="badge badge-alert">Stock bajo</span>
-                          )}
+                        <div className="store-card-info">
+                          <p className="store-price">${product.price}</p>
+                          {product.stock <= 0 && <span className="badge badge-alert">Sin stock</span>}
+                          {product.stock > 0 &&
+                            product.minStock > 0 &&
+                            product.stock <= product.minStock && (
+                              <span className="badge badge-alert">Stock bajo</span>
+                            )}
+                        </div>
+                        <button
+                          type="button"
+                          className="store-add-btn"
+                          disabled={product.stock <= 0}
+                          onClick={() => addToCart(product)}
+                        >
+                          Agregar
+                        </button>
                       </div>
                     </article>
                   ))}
