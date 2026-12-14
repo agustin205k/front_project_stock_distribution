@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ApiError } from '@/shared/api'
+import { clientesApi } from '@/features/clientes/api/clientes.api'
+import { productosApi } from '@/features/productos/api/productos.api'
+import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
+import { repartoApi } from '@/features/reparto/api/reparto.api'
+
+interface Summary {
+  clients: number
+  products: number
+  orders: number
+  deliveries: number
+}
+
+function DashboardPage() {
+  const [summary, setSummary] = useState<Summary | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function load() {
+      try {
+        const [clients, products, orders, deliveries] = await Promise.all([
+          clientesApi.list(),
+          productosApi.list(),
+          pedidosApi.list(),
+          repartoApi.listDeliveries(),
+        ])
+        if (active) {
+          setSummary({
+            clients: clients.length,
+            products: products.length,
+            orders: orders.length,
+            deliveries: deliveries.length,
+          })
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof ApiError ? err.message : 'No se pudo cargar el resumen')
+        }
+      }
+    }
+
+    load()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <section className="page">
+      <header className="page-head">
+        <h1>Dashboard</h1>
+        <p>Resumen general</p>
+      </header>
+
+      {error && <p className="alert">{error}</p>}
+
+      <div className="stats">
+        <Link to="/clientes" className="stat card">
+          <span>Clientes</span>
+          <strong>{summary?.clients ?? '—'}</strong>
+        </Link>
+        <Link to="/productos" className="stat card">
+          <span>Productos</span>
+          <strong>{summary?.products ?? '—'}</strong>
+        </Link>
+        <Link to="/pedidos" className="stat card">
+          <span>Pedidos</span>
+          <strong>{summary?.orders ?? '—'}</strong>
+        </Link>
+        <Link to="/reparto" className="stat card">
+          <span>Repartos</span>
+          <strong>{summary?.deliveries ?? '—'}</strong>
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+export default DashboardPage

@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Carga inicial de datos con fetch dentro de useEffect (sin librería de datos).
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

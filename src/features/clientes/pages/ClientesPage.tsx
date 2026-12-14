@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { ApiError } from '@/shared/api'
+import { clientesApi } from '../api/clientes.api'
+import type { Client, Zone } from '../types'
+
+function ClientesPage() {
+  const [clients, setClients] = useState<Client[]>([])
+  const [zones, setZones] = useState<Zone[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState('')
+  const [zone, setZone] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      const [clientList, zoneList] = await Promise.all([
+        clientesApi.list(),
+        clientesApi.listZones(),
+      ])
+      setClients(clientList)
+      setZones(zoneList)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los clientes')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      await clientesApi.create({ name, phone, address, zone: zone || null })
+      setName('')
+      setPhone('')
+      setAddress('')
+      setZone('')
+      await load()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo crear el cliente')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleRemove(id: string) {
+    try {
+      await clientesApi.remove(id)
+      await load()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo eliminar el cliente')
+    }
+  }
+
+  return (
+    <section className="page">
+      <header className="page-head">
+        <h1>Clientes</h1>
+        <p>{clients.length} registrados</p>
+      </header>
+
+      {error && <p className="alert">{error}</p>}
+
+      <form className="card form-grid" onSubmit={handleSubmit}>
+        <label>
+          Nombre
+          <input value={name} onChange={(event) => setName(event.target.value)} required />
+        </label>
+        <label>
+          Teléfono
+          <input value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </label>
+        <label>
+          Dirección
+          <input value={address} onChange={(event) => setAddress(event.target.value)} />
+        </label>
+        <label>
+          Zona
+          <select value={zone} onChange={(event) => setZone(event.target.value)}>
+            <option value="">Sin zona</option>
+            {zones.map((item) => (
+              <option key={item._id} value={item._id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" disabled={saving}>
+          {saving ? 'Guardando…' : 'Agregar cliente'}
+        </button>
+      </form>
+
+      {loading ? (
+        <p className="page-loading">Cargando…</p>
+      ) : (
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+              <th>Zona</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {clients.map((client) => (
+              <tr key={client._id}>
+                <td>{client.name}</td>
+                <td>{client.phone ?? '—'}</td>
+                <td>{client.address ?? '—'}</td>
+                <td>{client.zone?.name ?? '—'}</td>
+                <td>
+                  <button type="button" onClick={() => handleRemove(client._id)}>
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
+export default ClientesPage
