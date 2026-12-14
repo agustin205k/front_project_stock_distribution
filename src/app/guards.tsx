@@ -1,0 +1,32 @@
+import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '@/features/auth'
+
+export function RequireAuth() {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <p className="page-loading">Cargando…</p>
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  return <Outlet />
+}
+
+export function RequireAdmin() {
+  const { user } = useAuth()
+
+  if (user?.role !== 'admin') {
+    return <Navigate to="/reparto" replace />
+  }
+
+  return <Outlet />
+}
+
+export function RoleHome() {
+  const { user } = useAuth()
+
+  return <Navigate to={user?.role === 'admin' ? '/dashboard' : '/reparto'} replace />
+}
