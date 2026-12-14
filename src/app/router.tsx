@@ -19,6 +19,7 @@ import { ConfiguracionPage } from '@/features/configuracion'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/tienda', element: <TiendaPage /> },
   {
     element: <RequireAuth />,
     children: [
@@ -32,7 +33,6 @@ export const router = createBrowserRouter([
             element: <RequireAdmin />,
             children: [
               { path: 'dashboard', element: <DashboardPage /> },
-              { path: 'tienda', element: <TiendaPage /> },
               { path: 'pedidos', element: <PedidosPage /> },
               { path: 'clientes', element: <ClientesPage /> },
               { path: 'productos', element: <ProductosPage /> },
