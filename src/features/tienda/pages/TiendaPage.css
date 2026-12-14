@@ -182,3 +182,94 @@
   font-size: var(--t-chico);
   border-radius: 8px;
 }
+
+.store-order {
+  margin-top: 40px;
+  padding: 24px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.store-order h2 {
+  font-size: var(--t-h2);
+  color: var(--noche);
+  margin-bottom: 16px;
+}
+
+.store-order-items {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.store-order-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+  flex-wrap: wrap;
+}
+
+.store-order-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--noche);
+}
+
+.store-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.store-qty button {
+  padding: 4px 10px;
+  font-size: var(--t-chico);
+}
+
+.store-order-subtotal {
+  min-width: 72px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--noche);
+}
+
+.store-remove-btn {
+  padding: 6px 10px;
+  font-size: var(--t-chico);
+  background: transparent;
+  color: var(--rojo);
+  border: 1px solid var(--linea);
+}
+
+.store-order-total {
+  font-size: 18px;
+  color: var(--noche);
+  margin-bottom: 20px;
+}
+
+.store-order-form {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.store-order-form label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--t-chico);
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.store-submit-btn {
+  margin-top: 6px;
+  justify-self: start;
+}
+
+.store-success p {
+  color: var(--suave);
+  margin-bottom: 16px;
+}

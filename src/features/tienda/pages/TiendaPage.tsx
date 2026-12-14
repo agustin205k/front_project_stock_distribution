@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { listStoreProducts } from '../api/tienda.api'
+import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
 import type { Product, ProductCategory } from '@/features/productos/types'
 import './TiendaPage.css'
 
@@ -20,6 +20,13 @@ function TiendaPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [cart, setCart] = useState<Record<string, CartItem>>({})
+  const [customerName, setCustomerName] = useState('')
+  const [customerPhone, setCustomerPhone] = useState('')
+  const [address, setAddress] = useState('')
+  const [note, setNote] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -75,6 +82,38 @@ function TiendaPage() {
       delete next[productId]
       return next
     })
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (cartItems.length === 0) {
+      setSubmitError('Agregá al menos un producto al pedido')
+      return
+    }
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      await createStoreOrder({
+        customerName,
+        customerPhone: customerPhone || undefined,
+        address: address || undefined,
+        note: note || undefined,
+        items: cartItems.map((item) => ({
+          product: item.product._id,
+          quantity: item.quantity,
+        })),
+      })
+      setCart({})
+      setCustomerName('')
+      setCustomerPhone('')
+      setAddress('')
+      setNote('')
+      setSuccess(true)
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'No se pudo enviar el pedido')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -155,6 +194,81 @@ function TiendaPage() {
               </section>
             )
           })}
+
+        {cartItems.length > 0 && !success && (
+          <section className="store-order">
+            <h2>Tu pedido</h2>
+            <ul className="store-order-items">
+              {cartItems.map((item) => (
+                <li key={item.product._id} className="store-order-row">
+                  <span className="store-order-name">{item.product.name}</span>
+                  <div className="store-qty">
+                    <button type="button" onClick={() => changeQty(item.product._id, -1)}>
+                      -
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button type="button" onClick={() => changeQty(item.product._id, 1)}>
+                      +
+                    </button>
+                  </div>
+                  <span className="store-order-subtotal">
+                    ${item.product.price * item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    className="store-remove-btn"
+                    onClick={() => removeFromCart(item.product._id)}
+                  >
+                    Quitar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="store-order-total">
+              Total: <strong>${cartTotal}</strong>
+            </p>
+
+            <form className="store-order-form" onSubmit={handleSubmit}>
+              <label>
+                Nombre *
+                <input
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Teléfono
+                <input
+                  value={customerPhone}
+                  onChange={(event) => setCustomerPhone(event.target.value)}
+                />
+              </label>
+              <label>
+                Dirección
+                <input value={address} onChange={(event) => setAddress(event.target.value)} />
+              </label>
+              <label>
+                Nota
+                <input value={note} onChange={(event) => setNote(event.target.value)} />
+              </label>
+              {submitError && <p className="alert">{submitError}</p>}
+              <button type="submit" className="store-submit-btn" disabled={submitting}>
+                {submitting ? 'Enviando…' : 'Confirmar pedido'}
+              </button>
+            </form>
+          </section>
+        )}
+
+        {success && (
+          <section className="store-order store-success">
+            <h2>Pedido recibido</h2>
+            <p>Gracias, recibimos tu pedido. Te vamos a contactar para coordinar la entrega.</p>
+            <button type="button" onClick={() => setSuccess(false)}>
+              Hacer otro pedido
+            </button>
+          </section>
+        )}
       </main>
     </div>
   )
