@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listStoreProducts } from '../api/tienda.api'
 import type { Product, ProductCategory } from '@/features/productos/types'
+import './TiendaPage.css'
 
 const CATEGORY_ORDER: ProductCategory[] = ['AGUA', 'SODA', 'DISPENSER', 'OTRO']
 
@@ -56,9 +57,11 @@ function TiendaPage() {
       </header>
 
       <main className="store-main">
-        <div className="store-title">
-          <h1>Nuestros productos</h1>
-          <p>Elegí lo que necesitás para tu hogar o negocio</p>
+        <div className="store-hero">
+          <div className="store-title">
+            <h1>Nuestros productos</h1>
+            <p>Elegí lo que necesitás para tu hogar o negocio</p>
+          </div>
         </div>
 
         {loading && <p className="page-loading">Cargando…</p>}
@@ -78,7 +81,11 @@ function TiendaPage() {
                 <h2>{CATEGORY_LABELS[category]}</h2>
                 <div className="store-grid">
                   {items.map((product) => (
-                    <article key={product._id} className="store-card">
+                    <article
+                      key={product._id}
+                      className={`store-card store-card--${category.toLowerCase()}`}
+                    >
+                      <span className="store-card-icon" aria-hidden="true" />
                       <div className="store-card-body">
                         <p className="store-category">{CATEGORY_LABELS[product.category]}</p>
                         <h3>{product.name}</h3>
