@@ -199,38 +199,44 @@ function TiendaPage() {
             )
           })}
 
-        {cartItems.length > 0 && !success && (
+        {!success && (
           <section className="store-order">
             <h2>Tu pedido</h2>
-            <ul className="store-order-items">
-              {cartItems.map((item) => (
-                <li key={item.product._id} className="store-order-row">
-                  <span className="store-order-name">{item.product.name}</span>
-                  <div className="store-qty">
-                    <button type="button" onClick={() => changeQty(item.product._id, -1)}>
-                      -
-                    </button>
-                    <span>{item.quantity}</span>
-                    <button type="button" onClick={() => changeQty(item.product._id, 1)}>
-                      +
-                    </button>
-                  </div>
-                  <span className="store-order-subtotal">
-                    ${item.product.price * item.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    className="store-remove-btn"
-                    onClick={() => removeFromCart(item.product._id)}
-                  >
-                    Quitar
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="store-order-total">
-              Total: <strong>${cartTotal}</strong>
-            </p>
+            {cartItems.length === 0 ? (
+              <p className="empty">Tu carrito está vacío.</p>
+            ) : (
+              <>
+                <ul className="store-order-items">
+                  {cartItems.map((item) => (
+                    <li key={item.product._id} className="store-order-row">
+                      <span className="store-order-name">{item.product.name}</span>
+                      <div className="store-qty">
+                        <button type="button" onClick={() => changeQty(item.product._id, -1)}>
+                          -
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button type="button" onClick={() => changeQty(item.product._id, 1)}>
+                          +
+                        </button>
+                      </div>
+                      <span className="store-order-subtotal">
+                        ${item.product.price * item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        className="store-remove-btn"
+                        onClick={() => removeFromCart(item.product._id)}
+                      >
+                        Quitar
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="store-order-total">
+                  Total: <strong>${cartTotal}</strong>
+                </p>
+              </>
+            )}
 
             <form className="store-order-form" onSubmit={handleSubmit}>
               <label>
@@ -261,7 +267,11 @@ function TiendaPage() {
                 <input value={note} onChange={(event) => setNote(event.target.value)} />
               </label>
               {submitError && <p className="alert">{submitError}</p>}
-              <button type="submit" className="store-submit-btn" disabled={submitting}>
+              <button
+                type="submit"
+                className="store-submit-btn"
+                disabled={submitting || cartItems.length === 0}
+              >
                 {submitting ? 'Enviando…' : 'Confirmar pedido'}
               </button>
             </form>
