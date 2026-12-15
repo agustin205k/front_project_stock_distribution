@@ -26,7 +26,15 @@ export function RequireAdmin() {
 }
 
 export function RoleHome() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
 
-  return <Navigate to={user?.role === 'admin' ? '/dashboard' : '/reparto'} replace />
+  if (loading) {
+    return <p className="page-loading">Cargando…</p>
+  }
+
+  if (!user) {
+    return <Navigate to="/tienda" replace />
+  }
+
+  return <Navigate to={user.role === 'admin' ? '/dashboard' : '/reparto'} replace />
 }

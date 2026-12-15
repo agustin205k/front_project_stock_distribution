@@ -9,7 +9,6 @@ const adminNav: NavEntry[] = [
   {
     label: 'Comercial',
     items: [
-      { to: '/tienda', label: 'Tienda' },
       { to: '/pedidos', label: 'Pedidos' },
       { to: '/clientes', label: 'Clientes' },
     ],
