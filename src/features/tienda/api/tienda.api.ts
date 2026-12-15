@@ -6,6 +6,8 @@ export interface StoreOrderPayload {
   customerName: string
   customerPhone?: string
   address?: string
+  lat?: number
+  lng?: number
   note?: string
   items: { product: string; quantity: number }[]
 }

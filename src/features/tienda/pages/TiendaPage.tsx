@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
+import { LocationPicker, type Location } from '../components/LocationPicker'
 import type { Product, ProductCategory } from '@/features/productos/types'
 import './TiendaPage.css'
 
@@ -23,6 +24,7 @@ function TiendaPage() {
   const [customerName, setCustomerName] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [address, setAddress] = useState('')
+  const [location, setLocation] = useState<Location | null>(null)
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -97,6 +99,7 @@ function TiendaPage() {
         customerName,
         customerPhone: customerPhone || undefined,
         address: address || undefined,
+        ...(location ? { lat: location.lat, lng: location.lng } : {}),
         note: note || undefined,
         items: cartItems.map((item) => ({
           product: item.product._id,
@@ -107,6 +110,7 @@ function TiendaPage() {
       setCustomerName('')
       setCustomerPhone('')
       setAddress('')
+      setLocation(null)
       setNote('')
       setSuccess(true)
     } catch (err) {
@@ -248,6 +252,10 @@ function TiendaPage() {
                 Dirección
                 <input value={address} onChange={(event) => setAddress(event.target.value)} />
               </label>
+              <div className="store-location-field">
+                <span className="store-location-label">Ubicación de entrega (opcional)</span>
+                <LocationPicker value={location} onChange={setLocation} />
+              </div>
               <label>
                 Nota
                 <input value={note} onChange={(event) => setNote(event.target.value)} />

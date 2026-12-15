@@ -264,6 +264,17 @@
   color: var(--suave);
 }
 
+.store-location-field {
+  display: grid;
+  gap: 6px;
+}
+
+.store-location-label {
+  font-size: var(--t-chico);
+  font-weight: 600;
+  color: var(--suave);
+}
+
 .store-location {
   display: grid;
   gap: 8px;
