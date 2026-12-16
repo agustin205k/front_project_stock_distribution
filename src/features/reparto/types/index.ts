@@ -1,5 +1,5 @@
 export type DeliveryStatus = 'PLANIFICADO' | 'EN_RUTA' | 'FINALIZADO' | 'RENDIDO'
-export type StopStatus = 'PENDIENTE' | 'VISITADO' | 'OMITIDO'
+export type StopStatus = 'PENDIENTE' | 'VISITADO' | 'NO_COMPRO' | 'VOLVER_MAS_TARDE' | 'OMITIDO'
 
 export interface Delivery {
   _id: string
@@ -17,6 +17,8 @@ export interface DeliveryStop {
   order?: string | null
   status: StopStatus
   orderIndex: number
+  visitedAt?: string | null // visita realizada (VISITADO o NO_COMPRO)
+  deferredAt?: string | null // última vez que se dejó para repasar (VOLVER_MAS_TARDE)
 }
 
 export interface GpsPosition {

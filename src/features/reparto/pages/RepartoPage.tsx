@@ -14,7 +14,7 @@ import type {
   GpsPosition,
   StopStatus,
 } from '../types'
-import { orderDeliveryStops } from '../utils/deliveryStops'
+import { orderDeliveryStops, STOP_STATUS_LABELS } from '../utils/deliveryStops'
 import { formatDistanceKm, routeDistanceKm } from '../utils/route'
 import {
   clearActiveTracking,
@@ -29,6 +29,27 @@ const TRACKING_STATUS_POLL_MS = 30_000
 
 function stopClientName(stop: DeliveryStop): { name: string; address?: string } {
   return typeof stop.client === 'string' ? { name: stop.client } : stop.client
+}
+
+function formatTime(iso?: string | null): string | null {
+  if (!iso) return null
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+// Hora en que se registró el resultado de la parada, según su estado.
+function stopTimeNote(stop: DeliveryStop): string | null {
+  if (stop.status === 'VISITADO' || stop.status === 'NO_COMPRO') {
+    const time = formatTime(stop.visitedAt)
+    return time ? `visita a las ${time}` : null
+  }
+  if (stop.status === 'VOLVER_MAS_TARDE') {
+    const time = formatTime(stop.deferredAt)
+    return time ? `pospuesta a las ${time}` : null
+  }
+  return null
 }
 
 function RepartoPage() {
@@ -186,6 +207,7 @@ function RepartoPage() {
 
   const orderedStops = useMemo(() => orderDeliveryStops(stops, origin), [stops, origin])
   const route = useMemo(() => routeDistanceKm(positions), [positions])
+  const revisitCount = orderedStops.filter((item) => item.revisit).length
 
   return (
     <section className="page">
@@ -290,14 +312,22 @@ function RepartoPage() {
                     ? 'Paradas pendientes ordenadas por cercanía desde tu punto de partida.'
                     : 'Sin punto de partida: se ordenan por cercanía a partir de la primera parada pendiente del plan, y no se muestran distancias.'}
                 </p>
+                {revisitCount > 0 && (
+                  <p className="stops-revisit-summary" role="status">
+                    {revisitCount === 1
+                      ? '1 parada para repasar (volver más tarde).'
+                      : `${revisitCount} paradas para repasar (volver más tarde).`}
+                  </p>
+                )}
                 {orderedStops.some((item) => item.point) && (
                   <DeliveryStopsMap ordered={orderedStops} origin={origin} />
                 )}
                 <ul className="stop-list">
-                  {orderedStops.map(({ stop, number, distanceKm, point }) => {
+                  {orderedStops.map(({ stop, number, distanceKm, point, revisit }) => {
                     const info = stopClientName(stop)
+                    const when = stopTimeNote(stop)
                     return (
-                      <li key={stop._id}>
+                      <li key={stop._id} className={revisit ? 'stop-revisit' : undefined}>
                         <div>
                           <strong>
                             {number !== null && `${number}. `}
@@ -307,20 +337,26 @@ function RepartoPage() {
                             {info.address ?? 'Sin dirección'}
                             {!point && ' · Sin ubicación'}
                             {distanceKm !== null && ` · ${formatDistanceKm(distanceKm)}`}
+                            {when && ` · ${when}`}
                           </span>
                         </div>
                         <div className="stop-actions">
                           <span className={`badge badge-${stop.status.toLowerCase()}`}>
-                            {stop.status}
+                            {STOP_STATUS_LABELS[stop.status]}
                           </span>
                           {stop.status !== 'VISITADO' && (
                             <button type="button" onClick={() => changeStopStatus(stop._id, 'VISITADO')}>
-                              Visitar
+                              Visitado (compró)
                             </button>
                           )}
-                          {stop.status !== 'OMITIDO' && (
-                            <button type="button" onClick={() => changeStopStatus(stop._id, 'OMITIDO')}>
-                              Omitir
+                          {stop.status !== 'NO_COMPRO' && (
+                            <button type="button" onClick={() => changeStopStatus(stop._id, 'NO_COMPRO')}>
+                              No compró
+                            </button>
+                          )}
+                          {stop.status !== 'VOLVER_MAS_TARDE' && (
+                            <button type="button" onClick={() => changeStopStatus(stop._id, 'VOLVER_MAS_TARDE')}>
+                              Volver más tarde
                             </button>
                           )}
                         </div>
