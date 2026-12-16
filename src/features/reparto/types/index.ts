@@ -11,8 +11,25 @@ export interface Delivery {
 
 export interface DeliveryStop {
   _id: string
-  client: { _id: string; name: string; address?: string } | string
+  client:
+    | { _id: string; name: string; address?: string; phone?: string; lat?: number; lng?: number }
+    | string
   order?: string | null
   status: StopStatus
   orderIndex: number
+}
+
+export interface GpsPosition {
+  _id: string
+  delivery: string
+  lat: number
+  lng: number
+  at: string
+  speed?: number | null
+}
+
+export interface GpsPositionInput {
+  lat: number
+  lng: number
+  speed?: number | null
 }

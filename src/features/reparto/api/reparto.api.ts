@@ -1,5 +1,12 @@
 import { api } from '@/shared/api'
-import type { Delivery, DeliveryStop, DeliveryStatus, StopStatus } from '../types'
+import type {
+  Delivery,
+  DeliveryStop,
+  DeliveryStatus,
+  GpsPosition,
+  GpsPositionInput,
+  StopStatus,
+} from '../types'
 
 export const repartoApi = {
   listDeliveries: () => api.get<Delivery[]>('/deliveries'),
@@ -8,4 +15,8 @@ export const repartoApi = {
   listStops: (deliveryId: string) => api.get<DeliveryStop[]>(`/deliveries/${deliveryId}/stops`),
   updateStopStatus: (stopId: string, status: StopStatus) =>
     api.patch<DeliveryStop>(`/deliveries/stops/${stopId}/status`, { status }),
+  addPosition: (deliveryId: string, input: GpsPositionInput) =>
+    api.post<GpsPosition>(`/deliveries/${deliveryId}/positions`, input),
+  listPositions: (deliveryId: string) =>
+    api.get<GpsPosition[]>(`/deliveries/${deliveryId}/positions?limit=2000`),
 }

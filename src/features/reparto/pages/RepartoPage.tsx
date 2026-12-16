@@ -1,18 +1,76 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '@/shared/api'
+import { useAuth } from '@/features/auth'
 import { repartoApi } from '../api/reparto.api'
-import type { Delivery, DeliveryStatus, DeliveryStop, StopStatus } from '../types'
+import DeliveryClientsMap from '../components/DeliveryClientsMap'
+import DeliveryStopsMap from '../components/DeliveryStopsMap'
+import DeliveryTrackingPanel from '../components/DeliveryTrackingPanel'
+import { useGpsTracking } from '../hooks/useGpsTracking'
+import { useOrigin } from '../hooks/useOrigin'
+import type {
+  Delivery,
+  DeliveryStatus,
+  DeliveryStop,
+  GpsPosition,
+  StopStatus,
+} from '../types'
+import { orderDeliveryStops } from '../utils/deliveryStops'
+import { formatDistanceKm, routeDistanceKm } from '../utils/route'
+import {
+  clearActiveTracking,
+  clearLastAttempt,
+  isAssignedDriver,
+  loadActiveTracking,
+  saveActiveTracking,
+} from '../utils/tracking'
+
+// Cada cuánto se revisa si el reparto que se está siguiendo cambió de estado desde otro dispositivo.
+const TRACKING_STATUS_POLL_MS = 30_000
 
 function stopClientName(stop: DeliveryStop): { name: string; address?: string } {
   return typeof stop.client === 'string' ? { name: stop.client } : stop.client
 }
 
 function RepartoPage() {
+  const { user } = useAuth()
   const [deliveries, setDeliveries] = useState<Delivery[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [stops, setStops] = useState<DeliveryStop[]>([])
+  const [positions, setPositions] = useState<GpsPosition[]>([])
+  // Reparto cuyo GPS se está enviando. `attempt` reinicia el seguimiento tras un error.
+  const [trackingId, setTrackingId] = useState<string | null>(null)
+  const [trackingAttempt, setTrackingAttempt] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const positionsRequest = useRef(0)
+  const stopsRequest = useRef(0)
+  const resumed = useRef(false)
+  const adoptedOriginFor = useRef<string | null>(null)
+
+  const { origin, locating, error: originError, locate, clear: clearOrigin, adopt } = useOrigin()
+
+  // Cada posición enviada con éxito se agrega al recorrido en pantalla: no hace falta volver
+  // a pedir toda la lista después de cada envío.
+  const tracking = useGpsTracking(trackingId, trackingAttempt, (sent) => {
+    if (trackingId && trackingId === selectedId) {
+      setPositions((current) => [
+        ...current,
+        { _id: `local-${sent.at}`, delivery: trackingId, lat: sent.lat, lng: sent.lng, at: sent.at, speed: sent.speed },
+      ])
+    }
+  })
+
+  const startTracking = useCallback((id: string) => {
+    saveActiveTracking(id)
+    setTrackingId(id)
+  }, [])
+
+  const stopTracking = useCallback((id: string) => {
+    clearActiveTracking()
+    clearLastAttempt(id)
+    setTrackingId(null)
+  }, [])
 
   const loadDeliveries = useCallback(async () => {
     try {
@@ -29,16 +87,76 @@ function RepartoPage() {
     loadDeliveries()
   }, [loadDeliveries])
 
+  // Tras recargar la página, retoma el GPS del reparto que esta pestaña estaba siguiendo,
+  // siempre que siga en ruta y sea del usuario. El último intento guardado evita duplicados.
+  useEffect(() => {
+    if (resumed.current || deliveries.length === 0 || !user) return
+    resumed.current = true
+    const id = loadActiveTracking()
+    if (!id) return
+    const delivery = deliveries.find((item) => item._id === id)
+    if (delivery && delivery.status === 'EN_RUTA' && isAssignedDriver(delivery.driver, user.id)) {
+      startTracking(id)
+    } else {
+      clearActiveTracking()
+    }
+  }, [deliveries, user, startTracking])
+
+  // Si el reparto seguido deja de estar en ruta (por ejemplo, se finalizó desde otro
+  // dispositivo), se detiene el GPS.
+  const trackedStatus = deliveries.find((delivery) => delivery._id === trackingId)?.status
+  useEffect(() => {
+    if (trackingId && deliveries.length > 0 && trackedStatus !== 'EN_RUTA') stopTracking(trackingId)
+  }, [trackingId, trackedStatus, deliveries.length, stopTracking])
+
+  // Mientras hay seguimiento, se revisa el estado de los repartos cada tanto.
+  useEffect(() => {
+    if (!trackingId) return
+    const timer = setInterval(loadDeliveries, TRACKING_STATUS_POLL_MS)
+    return () => clearInterval(timer)
+  }, [trackingId, loadDeliveries])
+
+  // Si no hay punto de partida, se toma la primera posición del GPS al iniciar el seguimiento
+  // (una sola vez por seguimiento, para que el orden de las paradas no cambie mientras se maneja).
+  useEffect(() => {
+    if (trackingId && tracking.firstPoint && !origin && adoptedOriginFor.current !== trackingId) {
+      adoptedOriginFor.current = trackingId
+      adopt(tracking.firstPoint)
+    }
+  }, [trackingId, tracking.firstPoint, origin, adopt])
+
   const loadStops = useCallback(async (deliveryId: string) => {
+    const request = ++stopsRequest.current
     try {
-      setStops(await repartoApi.listStops(deliveryId))
+      const data = await repartoApi.listStops(deliveryId)
+      if (request === stopsRequest.current) setStops(data)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar las paradas')
     }
   }, [])
 
+  // Solo se acepta la respuesta de la última solicitud: al cambiar rápido de reparto no se
+  // muestra el recorrido de otro.
+  const loadPositions = useCallback(async (deliveryId: string) => {
+    const request = ++positionsRequest.current
+    try {
+      const data = await repartoApi.listPositions(deliveryId)
+      if (request === positionsRequest.current) setPositions(data)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo cargar el recorrido')
+    }
+  }, [])
+
+  // El recorrido se pide al elegir un reparto o cuando cambia su estado; no después de cada envío.
+  const selectedStatus = deliveries.find((delivery) => delivery._id === selectedId)?.status
+  useEffect(() => {
+    if (selectedId) loadPositions(selectedId)
+  }, [selectedId, selectedStatus, loadPositions])
+
   async function selectDelivery(id: string) {
     setSelectedId(id)
+    setStops([])
+    setPositions([])
     await loadStops(id)
   }
 
@@ -46,6 +164,12 @@ function RepartoPage() {
     try {
       await repartoApi.updateStatus(id, status)
       await loadDeliveries()
+      // Al iniciar se activa el GPS; al finalizar se detiene.
+      if (status === 'EN_RUTA') {
+        startTracking(id)
+      } else if (trackingId === id) {
+        stopTracking(id)
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo actualizar el reparto')
     }
@@ -60,6 +184,9 @@ function RepartoPage() {
     }
   }
 
+  const orderedStops = useMemo(() => orderDeliveryStops(stops, origin), [stops, origin])
+  const route = useMemo(() => routeDistanceKm(positions), [positions])
+
   return (
     <section className="page">
       <header className="page-head">
@@ -67,7 +194,20 @@ function RepartoPage() {
         <p>Tus recorridos asignados</p>
       </header>
 
+      <DeliveryClientsMap />
+
       {error && <p className="alert">{error}</p>}
+
+      {trackingId && (
+        <DeliveryTrackingPanel
+          status={tracking.status}
+          message={tracking.message}
+          sendError={tracking.sendError}
+          sent={tracking.sent}
+          speedKmh={tracking.speedKmh}
+          onRetry={() => setTrackingAttempt((attempt) => attempt + 1)}
+        />
+      )}
 
       {loading ? (
         <p className="page-loading">Cargando…</p>
@@ -76,74 +216,119 @@ function RepartoPage() {
       ) : (
         <div className="split">
           <ul className="delivery-list">
-            {deliveries.map((delivery) => (
-              <li
-                key={delivery._id}
-                className={delivery._id === selectedId ? 'selected' : undefined}
-              >
-                <button type="button" className="link" onClick={() => selectDelivery(delivery._id)}>
-                  <strong>{new Date(delivery.date).toLocaleDateString()}</strong>
-                  <span className={`badge badge-${delivery.status.toLowerCase()}`}>
-                    {delivery.status}
-                  </span>
-                </button>
-                <div className="delivery-actions">
-                  {delivery.status === 'PLANIFICADO' && (
-                    <button
-                      type="button"
-                      onClick={() => changeDeliveryStatus(delivery._id, 'EN_RUTA')}
-                    >
-                      Iniciar
-                    </button>
-                  )}
-                  {delivery.status === 'EN_RUTA' && (
-                    <button
-                      type="button"
-                      onClick={() => changeDeliveryStatus(delivery._id, 'FINALIZADO')}
-                    >
-                      Finalizar
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
+            {deliveries.map((delivery) => {
+              // Solo el chofer asignado puede iniciar el reparto y enviar su GPS.
+              const canTrack = isAssignedDriver(delivery.driver, user?.id)
+              return (
+                <li
+                  key={delivery._id}
+                  className={delivery._id === selectedId ? 'selected' : undefined}
+                >
+                  <button type="button" className="link" onClick={() => selectDelivery(delivery._id)}>
+                    <strong>{new Date(delivery.date).toLocaleDateString()}</strong>
+                    <span className={`badge badge-${delivery.status.toLowerCase()}`}>
+                      {delivery.status}
+                    </span>
+                  </button>
+                  <div className="delivery-actions">
+                    {delivery.status === 'PLANIFICADO' && canTrack && (
+                      <button
+                        type="button"
+                        onClick={() => changeDeliveryStatus(delivery._id, 'EN_RUTA')}
+                      >
+                        Iniciar reparto
+                      </button>
+                    )}
+                    {delivery.status === 'EN_RUTA' && canTrack && trackingId !== delivery._id && (
+                      <button type="button" onClick={() => startTracking(delivery._id)}>
+                        Reanudar GPS
+                      </button>
+                    )}
+                    {delivery.status === 'EN_RUTA' && (
+                      <button
+                        type="button"
+                        onClick={() => changeDeliveryStatus(delivery._id, 'FINALIZADO')}
+                      >
+                        Finalizar
+                      </button>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
 
           <div className="stops">
             <h2>Paradas</h2>
+            {selectedId && positions.length > 0 && (
+              <p className="clients-map-summary">
+                Recorrido: {formatDistanceKm(route.km)} ({route.used} posiciones válidas)
+              </p>
+            )}
             {!selectedId ? (
               <p className="empty">Elegí un reparto para ver las paradas.</p>
             ) : stops.length === 0 ? (
               <p className="empty">Este reparto no tiene paradas.</p>
             ) : (
-              <ul className="stop-list">
-                {stops.map((stop) => {
-                  const info = stopClientName(stop)
-                  return (
-                    <li key={stop._id}>
-                      <div>
-                        <strong>{info.name}</strong>
-                        <span>{info.address ?? 'Sin dirección'}</span>
-                      </div>
-                      <div className="stop-actions">
-                        <span className={`badge badge-${stop.status.toLowerCase()}`}>
-                          {stop.status}
-                        </span>
-                        {stop.status !== 'VISITADO' && (
-                          <button type="button" onClick={() => changeStopStatus(stop._id, 'VISITADO')}>
-                            Visitar
-                          </button>
-                        )}
-                        {stop.status !== 'OMITIDO' && (
-                          <button type="button" onClick={() => changeStopStatus(stop._id, 'OMITIDO')}>
-                            Omitir
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
+              <>
+                <div className="clients-map-filters">
+                  <div className="clients-map-origin">
+                    {origin ? (
+                      <button type="button" onClick={clearOrigin}>
+                        Quitar punto de partida
+                      </button>
+                    ) : (
+                      <button type="button" onClick={locate} disabled={locating}>
+                        {locating ? 'Buscando ubicación…' : 'Usar mi ubicación como punto de partida'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {originError && <p className="alert">{originError}</p>}
+                <p className="clients-map-summary">
+                  {origin
+                    ? 'Paradas pendientes ordenadas por cercanía desde tu punto de partida.'
+                    : 'Sin punto de partida: se ordenan por cercanía a partir de la primera parada pendiente del plan, y no se muestran distancias.'}
+                </p>
+                {orderedStops.some((item) => item.point) && (
+                  <DeliveryStopsMap ordered={orderedStops} origin={origin} />
+                )}
+                <ul className="stop-list">
+                  {orderedStops.map(({ stop, number, distanceKm, point }) => {
+                    const info = stopClientName(stop)
+                    return (
+                      <li key={stop._id}>
+                        <div>
+                          <strong>
+                            {number !== null && `${number}. `}
+                            {info.name}
+                          </strong>
+                          <span>
+                            {info.address ?? 'Sin dirección'}
+                            {!point && ' · Sin ubicación'}
+                            {distanceKm !== null && ` · ${formatDistanceKm(distanceKm)}`}
+                          </span>
+                        </div>
+                        <div className="stop-actions">
+                          <span className={`badge badge-${stop.status.toLowerCase()}`}>
+                            {stop.status}
+                          </span>
+                          {stop.status !== 'VISITADO' && (
+                            <button type="button" onClick={() => changeStopStatus(stop._id, 'VISITADO')}>
+                              Visitar
+                            </button>
+                          )}
+                          {stop.status !== 'OMITIDO' && (
+                            <button type="button" onClick={() => changeStopStatus(stop._id, 'OMITIDO')}>
+                              Omitir
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
             )}
           </div>
         </div>
