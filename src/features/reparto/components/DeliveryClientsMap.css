@@ -80,6 +80,36 @@
   font-weight: 700;
 }
 
+/* Paradas pospuestas («Volver más tarde»): pendientes de repaso */
+.stop-marker-revisit span {
+  background: #d9822b;
+}
+
+.stop-list li.stop-revisit {
+  border-color: #d9822b;
+  background: #fff6ec;
+}
+
+.stops-revisit-summary {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: var(--radio);
+  background: #fff6ec;
+  border: 1px solid #d9822b;
+  font-weight: 600;
+}
+
+.badge-no_compro,
+.badge-volver_mas_tarde {
+  background: #fff6ec;
+  color: #a85a0c;
+}
+
+.badge-no_compro {
+  background: var(--celeste);
+  color: var(--azul);
+}
+
 .clients-map-stops {
   display: grid;
   gap: 6px;

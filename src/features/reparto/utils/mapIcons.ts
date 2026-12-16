@@ -1,8 +1,9 @@
 import L from 'leaflet'
 
-export function numberedIcon(order: number) {
+// `revisit` marca las paradas pospuestas («Volver más tarde») con otro color.
+export function numberedIcon(order: number, revisit = false) {
   return L.divIcon({
-    className: 'stop-marker',
+    className: revisit ? 'stop-marker stop-marker-revisit' : 'stop-marker',
     html: `<span>${order}</span>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],

@@ -1,6 +1,6 @@
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { OrderedStop } from '../utils/deliveryStops'
+import { STOP_STATUS_LABELS, type OrderedStop } from '../utils/deliveryStops'
 import { numberedIcon } from '../utils/mapIcons'
 import { formatDistanceKm } from '../utils/route'
 import FitBounds from './FitBounds'
@@ -15,7 +15,8 @@ type Props = {
 }
 
 // Mapa de las paradas de un reparto con el mismo orden y numeración que la lista.
-// Las paradas ya visitadas u omitidas se muestran como puntos grises sin número.
+// Las paradas completadas u omitidas se muestran como puntos grises sin número; las pospuestas
+// («Volver más tarde») siguen numeradas, con otro color, para poder repasarlas.
 function DeliveryStopsMap({ ordered, origin }: Props) {
   const located = ordered.filter((item) => item.point)
   const points = [
@@ -39,7 +40,7 @@ function DeliveryStopsMap({ ordered, origin }: Props) {
           <Tooltip>Punto de partida</Tooltip>
         </CircleMarker>
       )}
-      {located.map(({ stop, number, distanceKm, point }) => {
+      {located.map(({ stop, number, distanceKm, point, revisit }) => {
         const client = typeof stop.client === 'string' ? null : stop.client
         const name = client?.name ?? 'Cliente'
         if (number === null) {
@@ -51,17 +52,23 @@ function DeliveryStopsMap({ ordered, origin }: Props) {
               pathOptions={{ color: '#506672', fillOpacity: 0.6 }}
             >
               <Tooltip>
-                {name} · {stop.status}
+                {name} · {STOP_STATUS_LABELS[stop.status]}
               </Tooltip>
             </CircleMarker>
           )
         }
         return (
-          <Marker key={stop._id} position={[point!.lat, point!.lng]} icon={numberedIcon(number)}>
+          <Marker key={stop._id} position={[point!.lat, point!.lng]} icon={numberedIcon(number, revisit)}>
             <Popup>
               <strong>
                 {number}. {name}
               </strong>
+              {revisit && (
+                <>
+                  <br />
+                  Para repasar: volver más tarde
+                </>
+              )}
               <br />
               {client?.address ?? 'Sin dirección'}
               {distanceKm !== null && (
