@@ -12,8 +12,10 @@ function ProductosPage() {
   const [name, setName] = useState('')
   const [category, setCategory] = useState<ProductCategory>('AGUA')
   const [price, setPrice] = useState('')
+  const [stock, setStock] = useState('')
   const [minStock, setMinStock] = useState('')
   const [saving, setSaving] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -30,22 +32,51 @@ function ProductosPage() {
     load()
   }, [load])
 
+  function resetForm() {
+    setName('')
+    setCategory('AGUA')
+    setPrice('')
+    setStock('')
+    setMinStock('')
+    setEditingId(null)
+  }
+
+  function startEdit(product: Product) {
+    setEditingId(product._id)
+    setName(product.name)
+    setCategory(product.category)
+    setPrice(String(product.price))
+    setStock(String(product.stock))
+    setMinStock(String(product.minStock))
+    setError(null)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaving(true)
+    const payload = {
+      name,
+      category,
+      price: Number(price),
+      stock: stock === '' ? undefined : Number(stock),
+      minStock: minStock === '' ? undefined : Number(minStock),
+    }
     try {
-      await productosApi.create({
-        name,
-        category,
-        price: Number(price),
-        minStock: minStock ? Number(minStock) : undefined,
-      })
-      setName('')
-      setPrice('')
-      setMinStock('')
+      if (editingId) {
+        await productosApi.update(editingId, payload)
+      } else {
+        await productosApi.create(payload)
+      }
+      resetForm()
       await load()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No se pudo crear el producto')
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : editingId
+            ? 'No se pudo actualizar el producto'
+            : 'No se pudo crear el producto',
+      )
     } finally {
       setSaving(false)
     }
@@ -99,6 +130,15 @@ function ProductosPage() {
           />
         </label>
         <label>
+          {editingId ? 'Stock' : 'Stock inicial'}
+          <input
+            type="number"
+            min="0"
+            value={stock}
+            onChange={(event) => setStock(event.target.value)}
+          />
+        </label>
+        <label>
           Stock mínimo
           <input
             type="number"
@@ -108,8 +148,13 @@ function ProductosPage() {
           />
         </label>
         <button type="submit" disabled={saving}>
-          {saving ? 'Guardando…' : 'Agregar producto'}
+          {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar producto'}
         </button>
+        {editingId && (
+          <button type="button" onClick={resetForm} disabled={saving}>
+            Cancelar
+          </button>
+        )}
       </form>
 
       {loading ? (
@@ -138,6 +183,9 @@ function ProductosPage() {
                   )}
                 </td>
                 <td>
+                  <button type="button" onClick={() => startEdit(product)}>
+                    Editar
+                  </button>
                   <button type="button" onClick={() => handleRemove(product._id)}>
                     Eliminar
                   </button>

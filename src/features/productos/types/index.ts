@@ -16,5 +16,6 @@ export interface ProductInput {
   name: string
   category: ProductCategory
   price: number
+  stock?: number
   minStock?: number
 }
