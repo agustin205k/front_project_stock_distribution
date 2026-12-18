@@ -4,6 +4,7 @@ import { clientesApi } from '../api/clientes.api'
 import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Zone } from '../types'
 import { filterClients } from '../utils/filterClients'
+import { normalizePhone } from '../utils/phone'
 
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
@@ -40,9 +41,20 @@ function ClientesPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const whatsapp = phone.trim() ? normalizePhone(phone) : undefined
+    if (whatsapp === null) {
+      setError('El WhatsApp no es válido: escribí característica y número, como 381 412-3456')
+      return
+    }
+    const repeated =
+      whatsapp && clients.find((client) => client.phone && normalizePhone(client.phone) === whatsapp)
+    if (repeated) {
+      setError(`Ya hay un cliente con ese WhatsApp: ${repeated.name}`)
+      return
+    }
     setSaving(true)
     try {
-      await clientesApi.create({ name, phone, address, zone: zone || null })
+      await clientesApi.create({ name, phone: whatsapp, address, zone: zone || null })
       setName('')
       setPhone('')
       setAddress('')
@@ -81,8 +93,13 @@ function ClientesPage() {
           <input value={name} onChange={(event) => setName(event.target.value)} required />
         </label>
         <label>
-          Teléfono
-          <input value={phone} onChange={(event) => setPhone(event.target.value)} />
+          WhatsApp
+          <input
+            type="tel"
+            placeholder="381 412-3456"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+          />
         </label>
         <label>
           Dirección
@@ -121,7 +138,7 @@ function ClientesPage() {
           <thead>
             <tr>
               <th>Nombre</th>
-              <th>Teléfono</th>
+              <th>WhatsApp</th>
               <th>Dirección</th>
               <th>Zona</th>
               <th />
