@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { useAuth } from '@/features/auth'
 import { repartoApi } from '../api/reparto.api'
+import AddClientToDelivery from '../components/AddClientToDelivery'
 import DeliveryClientsMap from '../components/DeliveryClientsMap'
 import DeliveryStopsMap from '../components/DeliveryStopsMap'
 import DeliveryTrackingPanel from '../components/DeliveryTrackingPanel'
@@ -210,6 +211,12 @@ function RepartoPage() {
   const orderedStops = useMemo(() => orderDeliveryStops(stops, origin), [stops, origin])
   const stopClientIds = useMemo(() => stops.map(stopClientId), [stops])
   const clientStatus = useClientStatus(selectedId, stopClientIds)
+  // Se pueden sumar clientes mientras el reparto no terminó: el administrador o el chofer asignado.
+  const selectedDelivery = deliveries.find((delivery) => delivery._id === selectedId)
+  const canAddClients =
+    !!selectedDelivery &&
+    (selectedDelivery.status === 'PLANIFICADO' || selectedDelivery.status === 'EN_RUTA') &&
+    (user?.role === 'admin' || isAssignedDriver(selectedDelivery.driver, user?.id))
   const route = useMemo(() => routeDistanceKm(positions), [positions])
   const revisitCount = orderedStops.filter((item) => item.revisit).length
 
@@ -289,6 +296,13 @@ function RepartoPage() {
 
           <div className="stops">
             <h2>Paradas</h2>
+            {selectedId && canAddClients && (
+              <AddClientToDelivery
+                deliveryId={selectedId}
+                existingClientIds={stopClientIds}
+                onAdded={() => loadStops(selectedId)}
+              />
+            )}
             {selectedId && positions.length > 0 && (
               <p className="clients-map-summary">
                 Recorrido: {formatDistanceKm(route.km)} ({route.used} posiciones válidas)
