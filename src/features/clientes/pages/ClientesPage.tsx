@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import { LocationPicker, type Location } from '@/features/tienda/components/LocationPicker'
 import { clientesApi } from '../api/clientes.api'
+import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Zone } from '../types'
+import { filterClients } from '../utils/filterClients'
+import { nearestZone } from '../utils/nearestZone'
+import { normalizePhone } from '../utils/phone'
+import './ClientesPage.css'
 
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
@@ -12,6 +18,9 @@ function ClientesPage() {
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [zone, setZone] = useState('')
+  const [location, setLocation] = useState<Location | null>(null)
+  const [search, setSearch] = useState('')
+  const [zoneFilter, setZoneFilter] = useState('')
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(async () => {
@@ -34,15 +43,41 @@ function ClientesPage() {
     load()
   }, [load])
 
+  // Al marcar el mapa se propone la zona más cercana; después se puede cambiar a mano.
+  function handleLocationChange(point: Location | null) {
+    setLocation(point)
+    const suggested = point && nearestZone(point, zones)
+    if (suggested) setZone(suggested._id)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const whatsapp = phone.trim() ? normalizePhone(phone) : undefined
+    if (whatsapp === null) {
+      setError('El WhatsApp no es válido: escribí característica y número, como 381 412-3456')
+      return
+    }
+    const repeated =
+      whatsapp && clients.find((client) => client.phone && normalizePhone(client.phone) === whatsapp)
+    if (repeated) {
+      setError(`Ya hay un cliente con ese WhatsApp: ${repeated.name}`)
+      return
+    }
     setSaving(true)
     try {
-      await clientesApi.create({ name, phone, address, zone: zone || null })
+      await clientesApi.create({
+        name,
+        phone: whatsapp,
+        address,
+        lat: location?.lat,
+        lng: location?.lng,
+        zone: zone || null,
+      })
       setName('')
       setPhone('')
       setAddress('')
       setZone('')
+      setLocation(null)
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo crear el cliente')
@@ -60,6 +95,8 @@ function ClientesPage() {
     }
   }
 
+  const visibleClients = filterClients(clients, search, zoneFilter)
+
   return (
     <section className="page">
       <header className="page-head">
@@ -75,8 +112,13 @@ function ClientesPage() {
           <input value={name} onChange={(event) => setName(event.target.value)} required />
         </label>
         <label>
-          Teléfono
-          <input value={phone} onChange={(event) => setPhone(event.target.value)} />
+          WhatsApp
+          <input
+            type="tel"
+            placeholder="381 412-3456"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+          />
         </label>
         <label>
           Dirección
@@ -93,26 +135,39 @@ function ClientesPage() {
             ))}
           </select>
         </label>
+        <div className="client-location">
+          <LocationPicker value={location} onChange={handleLocationChange} />
+        </div>
         <button type="submit" disabled={saving}>
           {saving ? 'Guardando…' : 'Agregar cliente'}
         </button>
       </form>
 
+      <ClientFilters
+        search={search}
+        zoneId={zoneFilter}
+        zones={zones}
+        onSearchChange={setSearch}
+        onZoneChange={setZoneFilter}
+      />
+
       {loading ? (
         <p className="page-loading">Cargando…</p>
+      ) : visibleClients.length === 0 ? (
+        <p className="empty">No hay clientes para mostrar.</p>
       ) : (
         <table className="table">
           <thead>
             <tr>
               <th>Nombre</th>
-              <th>Teléfono</th>
+              <th>WhatsApp</th>
               <th>Dirección</th>
               <th>Zona</th>
               <th />
             </tr>
           </thead>
           <tbody>
-            {clients.map((client) => (
+            {visibleClients.map((client) => (
               <tr key={client._id}>
                 <td>{client.name}</td>
                 <td>{client.phone ?? '—'}</td>
