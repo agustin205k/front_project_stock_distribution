@@ -4,8 +4,13 @@ import { clientesApi } from '@/features/clientes/api/clientes.api'
 import type { Client } from '@/features/clientes/types'
 import { productosApi } from '@/features/productos/api/productos.api'
 import type { Product } from '@/features/productos/types'
+import { repartoApi } from '@/features/reparto/api/reparto.api'
+import type { Delivery, DeliveryStop } from '@/features/reparto/types'
 import { pedidosApi } from '../api/pedidos.api'
+import { OrdersToAssign } from '../components/OrdersToAssign'
+import { PendingOrders } from '../components/PendingOrders'
 import type { Order, OrderStatus, PaymentMethod } from '../types'
+import { customerLabel, customerPhone, itemLabel, paymentLabel } from '../utils/orders'
 
 interface CartLine {
   product: string
@@ -14,24 +19,12 @@ interface CartLine {
   price: number
 }
 
-function itemLabel(item: Order['items'][number]): string {
-  return typeof item.product === 'string' ? item.product : item.product.name
-}
-
-const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  EFECTIVO: 'Efectivo',
-  TRANSFERENCIA: 'Transferencia',
-  FIADO: 'Fiado',
-}
-
-function paymentLabel(method?: PaymentMethod): string {
-  return method ? PAYMENT_LABELS[method] : '—'
-}
-
 function PedidosPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [deliveries, setDeliveries] = useState<Delivery[]>([])
+  const [stops, setStops] = useState<DeliveryStop[][]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [client, setClient] = useState('')
@@ -40,17 +33,24 @@ function PedidosPage() {
   const [quantity, setQuantity] = useState('1')
   const [cart, setCart] = useState<CartLine[]>([])
   const [saving, setSaving] = useState(false)
+  const [savingId, setSavingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [orderList, clientList, productList] = await Promise.all([
+      const [orderList, clientList, productList, deliveryList] = await Promise.all([
         pedidosApi.list(),
         clientesApi.list(),
         productosApi.list(),
+        repartoApi.listDeliveries(),
       ])
+      const stopLists = await Promise.all(
+        deliveryList.map((delivery) => repartoApi.listStops(delivery._id)),
+      )
       setOrders(orderList)
       setClients(clientList)
       setProducts(productList)
+      setDeliveries(deliveryList)
+      setStops(stopLists)
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los pedidos')
@@ -110,13 +110,45 @@ function PedidosPage() {
   }
 
   async function changeStatus(id: string, status: OrderStatus) {
+    setSavingId(id)
     try {
       await pedidosApi.updateStatus(id, status)
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo actualizar el pedido')
+    } finally {
+      setSavingId(null)
     }
   }
+
+  async function assignToDelivery(order: Order, deliveryId: string) {
+    if (!order.client) return
+    const position = deliveries.findIndex((delivery) => delivery._id === deliveryId)
+    const lastIndex = Math.max(-1, ...(stops[position] ?? []).map((stop) => stop.orderIndex))
+    setSavingId(order._id)
+    try {
+      await pedidosApi.addToDelivery(deliveryId, order.client._id, order._id, lastIndex + 1)
+      await load()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo sumar el pedido al reparto')
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  // Si la parada se omitió, el pedido se puede volver a sumar a otro reparto.
+  const assigned = new Set(
+    stops
+      .flat()
+      .filter((stop) => stop.status !== 'OMITIDO')
+      .map((stop) => stop.order),
+  )
+  const toAssign = orders.filter(
+    (order) => order.status === 'CONFIRMADO' && !assigned.has(order._id),
+  )
+  const planned = deliveries.filter((delivery) => delivery.status === 'PLANIFICADO')
+  const pending = orders.filter((order) => order.status === 'PENDIENTE')
+  const handled = orders.filter((order) => order.status !== 'PENDIENTE')
 
   return (
     <section className="page">
@@ -126,6 +158,18 @@ function PedidosPage() {
       </header>
 
       {error && <p className="alert">{error}</p>}
+
+      {!loading && (
+        <>
+          <PendingOrders orders={pending} savingId={savingId} onChangeStatus={changeStatus} />
+          <OrdersToAssign
+            orders={toAssign}
+            deliveries={planned}
+            savingId={savingId}
+            onAssign={assignToDelivery}
+          />
+        </>
+      )}
 
       <div className="card">
         <h2>Nuevo pedido</h2>
@@ -211,14 +255,13 @@ function PedidosPage() {
               <th>Total</th>
               <th>Pago</th>
               <th>Estado</th>
-              <th />
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
+            {handled.map((order) => (
               <tr key={order._id}>
-                <td>{order.client?.name ?? order.customerName ?? 'Mostrador'}</td>
-                <td>{order.client?.phone || order.customerPhone || '—'}</td>
+                <td>{customerLabel(order)}</td>
+                <td>{customerPhone(order) ?? '—'}</td>
                 <td>
                   <ul className="order-items">
                     {order.items.map((item, index) => (
@@ -232,18 +275,6 @@ function PedidosPage() {
                 <td>{paymentLabel(order.paymentMethod)}</td>
                 <td>
                   <span className={`badge badge-${order.status.toLowerCase()}`}>{order.status}</span>
-                </td>
-                <td>
-                  {order.status === 'PENDIENTE' && (
-                    <>
-                      <button type="button" onClick={() => changeStatus(order._id, 'CONFIRMADO')}>
-                        Confirmar
-                      </button>
-                      <button type="button" onClick={() => changeStatus(order._id, 'ANULADO')}>
-                        Anular
-                      </button>
-                    </>
-                  )}
                 </td>
               </tr>
             ))}
