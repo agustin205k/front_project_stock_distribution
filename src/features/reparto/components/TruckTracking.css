@@ -1,0 +1,35 @@
+.truck-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.truck-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.truck-info dt {
+  font-size: var(--t-chico);
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.truck-marker span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  background: #fff;
+  border: 2px solid #107317;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.truck-marker-stale span {
+  border-color: #b3261e;
+  filter: grayscale(1);
+  opacity: 0.8;
+}
