@@ -1,0 +1,7 @@
+/* Deja que la tabla se desplace adentro de la tarjeta en vez de ensanchar la página. */
+.supplier-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}

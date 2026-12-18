@@ -1,3 +1,5 @@
+import type { UserRole } from '@/features/auth/types'
+
 export type DeliveryStatus = 'PLANIFICADO' | 'EN_RUTA' | 'FINALIZADO' | 'RENDIDO'
 export type StopStatus = 'PENDIENTE' | 'VISITADO' | 'NO_COMPRO' | 'VOLVER_MAS_TARDE' | 'OMITIDO'
 
@@ -7,6 +9,20 @@ export interface Delivery {
   date: string
   status: DeliveryStatus
   vehicle?: string
+}
+
+export interface DeliveryInput {
+  driver: string
+  date: string
+  vehicle?: string
+}
+
+// Usuario que puede llevar un reparto (GET /users).
+export interface Driver {
+  _id: string
+  name: string
+  role: UserRole
+  active: boolean
 }
 
 export interface DeliveryStop {
@@ -19,6 +35,22 @@ export interface DeliveryStop {
   orderIndex: number
   visitedAt?: string | null // visita realizada (VISITADO o NO_COMPRO)
   deferredAt?: string | null // última vez que se dejó para repasar (VOLVER_MAS_TARDE)
+}
+
+export interface StopInput {
+  client: string
+  order?: string
+  orderIndex: number
+}
+
+// Cliente que se puede sumar a un reparto: porque tiene un pedido o porque su zona se visita ese día.
+export interface StopCandidate {
+  key: string
+  clientId: string
+  orderId?: string
+  name: string
+  address?: string
+  zone?: string
 }
 
 export interface GpsPosition {

@@ -28,6 +28,7 @@ const adminNav: NavEntry[] = [
     label: 'Reparto',
     items: [
       { to: '/reparto', label: 'Repartos' },
+      { to: '/reparto/planificar', label: 'Planificar' },
       { to: '/reparto/seguimiento', label: 'Seguimiento' },
     ],
   },
