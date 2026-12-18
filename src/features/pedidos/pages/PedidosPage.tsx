@@ -28,6 +28,7 @@ function PedidosPage() {
   const [quantity, setQuantity] = useState('1')
   const [cart, setCart] = useState<CartLine[]>([])
   const [saving, setSaving] = useState(false)
+  const [savingId, setSavingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -98,11 +99,14 @@ function PedidosPage() {
   }
 
   async function changeStatus(id: string, status: OrderStatus) {
+    setSavingId(id)
     try {
       await pedidosApi.updateStatus(id, status)
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo actualizar el pedido')
+    } finally {
+      setSavingId(null)
     }
   }
 
@@ -118,7 +122,9 @@ function PedidosPage() {
 
       {error && <p className="alert">{error}</p>}
 
-      {!loading && <PendingOrders orders={pending} onChangeStatus={changeStatus} />}
+      {!loading && (
+        <PendingOrders orders={pending} savingId={savingId} onChangeStatus={changeStatus} />
+      )}
 
       <div className="card">
         <h2>Nuevo pedido</h2>

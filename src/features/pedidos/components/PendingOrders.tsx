@@ -1,13 +1,15 @@
 import type { Order, OrderStatus } from '../types'
+import { CancelOrderButton } from './CancelOrderButton'
 import { OrderCard } from './OrderCard'
 import './Orders.css'
 
 interface PendingOrdersProps {
   orders: Order[]
+  savingId: string | null
   onChangeStatus: (id: string, status: OrderStatus) => void
 }
 
-export function PendingOrders({ orders, onChangeStatus }: PendingOrdersProps) {
+export function PendingOrders({ orders, savingId, onChangeStatus }: PendingOrdersProps) {
   return (
     <section className="card" aria-labelledby="pending-orders">
       <h2 id="pending-orders">Por confirmar ({orders.length})</h2>
@@ -17,16 +19,17 @@ export function PendingOrders({ orders, onChangeStatus }: PendingOrdersProps) {
         <ul className="order-cards">
           {orders.map((order) => (
             <OrderCard key={order._id} order={order}>
-              <button type="button" onClick={() => onChangeStatus(order._id, 'CONFIRMADO')}>
-                Confirmar
-              </button>
               <button
                 type="button"
-                className="order-cancel"
-                onClick={() => onChangeStatus(order._id, 'ANULADO')}
+                disabled={savingId !== null}
+                onClick={() => onChangeStatus(order._id, 'CONFIRMADO')}
               >
-                Anular
+                {savingId === order._id ? 'Guardando…' : 'Confirmar'}
               </button>
+              <CancelOrderButton
+                disabled={savingId !== null}
+                onCancel={() => onChangeStatus(order._id, 'ANULADO')}
+              />
             </OrderCard>
           ))}
         </ul>
