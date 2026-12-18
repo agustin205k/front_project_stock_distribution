@@ -341,7 +341,12 @@ function RepartoPage() {
                   </p>
                 )}
                 {orderedStops.some((item) => item.point) && (
-                  <DeliveryStopsMap ordered={orderedStops} origin={origin} visits={clientStatus.visits} />
+                  <DeliveryStopsMap
+                    ordered={orderedStops}
+                    origin={origin}
+                    visits={clientStatus.visits}
+                    orders={clientStatus.orders}
+                  />
                 )}
                 <ul className="stop-list">
                   {orderedStops.map(({ stop, number, distanceKm, point, revisit }) => {
