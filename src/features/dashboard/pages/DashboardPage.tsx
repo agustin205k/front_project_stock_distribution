@@ -6,9 +6,11 @@ import { productosApi } from '@/features/productos/api/productos.api'
 import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
 import { repartoApi } from '@/features/reparto/api/reparto.api'
 import { dashboardApi } from '../api/dashboard.api'
+import { DeliveriesToday } from '../components/DeliveriesToday'
 import { SalesToday } from '../components/SalesToday'
-import type { SalesSummary } from '../types'
+import type { DeliverySummary, SalesSummary } from '../types'
 import { isToday, longDay } from '../utils/day'
+import { summarizeStops } from '../utils/deliveries'
 import { summarizeSales } from '../utils/sales'
 
 interface Summary {
@@ -17,6 +19,7 @@ interface Summary {
   orders: number
   deliveries: number
   salesToday: SalesSummary
+  stopsToday: DeliverySummary
 }
 
 function DashboardPage() {
@@ -35,6 +38,11 @@ function DashboardPage() {
           repartoApi.listDeliveries(),
           dashboardApi.listSales(),
         ])
+        const stops = await Promise.all(
+          deliveries
+            .filter((delivery) => isToday(delivery.date))
+            .map((delivery) => repartoApi.listStops(delivery._id)),
+        )
         if (active) {
           setSummary({
             clients: clients.length,
@@ -42,6 +50,7 @@ function DashboardPage() {
             orders: orders.length,
             deliveries: deliveries.length,
             salesToday: summarizeSales(sales.filter((sale) => isToday(sale.createdAt))),
+            stopsToday: summarizeStops(stops.flat()),
           })
         }
       } catch (err) {
@@ -66,7 +75,12 @@ function DashboardPage() {
 
       {error && <p className="alert">{error}</p>}
 
-      {summary && <SalesToday summary={summary.salesToday} />}
+      {summary && (
+        <>
+          <SalesToday summary={summary.salesToday} />
+          <DeliveriesToday summary={summary.stopsToday} />
+        </>
+      )}
 
       <div className="stats">
         <Link to="/clientes" className="stat card">

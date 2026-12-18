@@ -15,3 +15,11 @@ export interface SalesSummary {
   collected: number
   onAccount: number
 }
+
+export interface DeliverySummary {
+  total: number
+  done: number
+  pending: number
+  revisit: number
+  notBought: number
+}
