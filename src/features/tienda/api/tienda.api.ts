@@ -1,4 +1,5 @@
 import type { Product } from '@/features/productos/types'
+import type { PaymentMethod } from '@/features/pedidos/types'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
@@ -9,6 +10,7 @@ export interface StoreOrderPayload {
   lat?: number
   lng?: number
   note?: string
+  paymentMethod?: PaymentMethod
   items: { product: string; quantity: number }[]
 }
 

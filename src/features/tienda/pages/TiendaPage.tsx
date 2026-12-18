@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
 import { LocationPicker, type Location } from '../components/LocationPicker'
 import type { Product, ProductCategory } from '@/features/productos/types'
+import type { PaymentMethod } from '@/features/pedidos/types'
 import './TiendaPage.css'
 
 const CATEGORY_ORDER: ProductCategory[] = ['AGUA', 'SODA', 'DISPENSER', 'OTRO']
@@ -26,6 +27,7 @@ function TiendaPage() {
   const [address, setAddress] = useState('')
   const [location, setLocation] = useState<Location | null>(null)
   const [note, setNote] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('EFECTIVO')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -101,6 +103,7 @@ function TiendaPage() {
         address: address || undefined,
         ...(location ? { lat: location.lat, lng: location.lng } : {}),
         note: note || undefined,
+        paymentMethod,
         items: cartItems.map((item) => ({
           product: item.product._id,
           quantity: item.quantity,
@@ -112,6 +115,7 @@ function TiendaPage() {
       setAddress('')
       setLocation(null)
       setNote('')
+      setPaymentMethod('EFECTIVO')
       setSuccess(true)
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'No se pudo enviar el pedido')
@@ -265,6 +269,16 @@ function TiendaPage() {
               <label>
                 Nota
                 <input value={note} onChange={(event) => setNote(event.target.value)} />
+              </label>
+              <label>
+                Pago
+                <select
+                  value={paymentMethod}
+                  onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
+                >
+                  <option value="EFECTIVO">Efectivo</option>
+                  <option value="TRANSFERENCIA">Transferencia</option>
+                </select>
               </label>
               {submitError && <p className="alert">{submitError}</p>}
               <button
