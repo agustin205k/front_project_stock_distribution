@@ -400,6 +400,14 @@ input:focus, select:focus {
   font-size: 12px;
 }
 
+.order-items {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .cart-footer {
   display: flex;
   justify-content: space-between;
