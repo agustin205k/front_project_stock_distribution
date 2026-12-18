@@ -9,8 +9,9 @@ export interface OrderItem {
 
 export interface Order {
   _id: string
-  client?: { _id: string; name: string } | null
+  client?: { _id: string; name: string; phone?: string } | null
   customerName?: string
+  customerPhone?: string
   items: Array<{ product: { _id: string; name: string } | string; quantity: number; price: number }>
   total: number
   status: OrderStatus
