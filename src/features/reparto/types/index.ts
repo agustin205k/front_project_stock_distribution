@@ -33,6 +33,21 @@ export interface GpsPosition {
 // Última posición conocida de un reparto (GET /deliveries/:id/positions/latest).
 export type LatestPosition = Pick<GpsPosition, 'lat' | 'lng' | 'at' | 'speed'>
 
+// Última visita completada de un cliente en otro día (GET /deliveries/:id/previous-visits).
+export interface PreviousVisit {
+  client: string
+  delivery: string
+  status: StopStatus
+  visitedAt: string
+}
+
+// Pedidos recientes de un cliente, sin contar anulados (GET /deliveries/:id/client-orders).
+export interface ClientOrderSummary {
+  client: string
+  count: number
+  lastOrderAt: string
+}
+
 export interface GpsPositionInput {
   lat: number
   lng: number
