@@ -21,7 +21,6 @@ export interface Order {
 
 export interface OrderInput {
   client?: string | null
-  customerPhone: string
   items: OrderItem[]
   paymentMethod?: PaymentMethod
   note?: string

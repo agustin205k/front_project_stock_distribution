@@ -35,9 +35,6 @@ function PedidosPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [client, setClient] = useState('')
-  const [customerPhone, setCustomerPhone] = useState('')
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [editPhone, setEditPhone] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('EFECTIVO')
   const [productId, setProductId] = useState('')
   const [quantity, setQuantity] = useState('1')
@@ -90,15 +87,10 @@ function PedidosPage() {
       setError('Agregá al menos un producto al pedido')
       return
     }
-    if (!customerPhone.trim()) {
-      setError('Ingresá el teléfono del cliente')
-      return
-    }
     setSaving(true)
     try {
       await pedidosApi.create({
         client: client || null,
-        customerPhone: customerPhone.trim(),
         paymentMethod,
         items: cart.map((line) => ({
           product: line.product,
@@ -108,7 +100,6 @@ function PedidosPage() {
       })
       setCart([])
       setClient('')
-      setCustomerPhone('')
       setPaymentMethod('EFECTIVO')
       await load()
     } catch (err) {
@@ -127,20 +118,6 @@ function PedidosPage() {
     }
   }
 
-  async function savePhone(id: string) {
-    if (!editPhone.trim()) {
-      setError('Ingresá el teléfono del cliente')
-      return
-    }
-    try {
-      await pedidosApi.updatePhone(id, editPhone.trim())
-      setEditingId(null)
-      await load()
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No se pudo actualizar el teléfono')
-    }
-  }
-
   return (
     <section className="page">
       <header className="page-head">
@@ -155,14 +132,7 @@ function PedidosPage() {
         <div className="form-grid">
           <label>
             Cliente
-            <select
-              value={client}
-              onChange={(event) => {
-                const id = event.target.value
-                setClient(id)
-                setCustomerPhone(clients.find((item) => item._id === id)?.phone ?? '')
-              }}
-            >
+            <select value={client} onChange={(event) => setClient(event.target.value)}>
               <option value="">Mostrador</option>
               {clients.map((item) => (
                 <option key={item._id} value={item._id}>
@@ -170,14 +140,6 @@ function PedidosPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            Teléfono *
-            <input
-              value={customerPhone}
-              onChange={(event) => setCustomerPhone(event.target.value)}
-              required
-            />
           </label>
           <label>
             Pago
@@ -256,44 +218,7 @@ function PedidosPage() {
             {orders.map((order) => (
               <tr key={order._id}>
                 <td>{order.client?.name ?? order.customerName ?? 'Mostrador'}</td>
-                <td>
-                  {editingId === order._id ? (
-                    <>
-                      <input
-                        className="phone-edit"
-                        aria-label="Teléfono"
-                        value={editPhone}
-                        onChange={(event) => setEditPhone(event.target.value)}
-                        required
-                      />
-                      <button type="button" onClick={() => savePhone(order._id)}>
-                        Guardar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(null)
-                          setEditPhone('')
-                        }}
-                      >
-                        Cancelar
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span>{order.customerPhone || order.client?.phone || '—'}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(order._id)
-                          setEditPhone(order.customerPhone || order.client?.phone || '')
-                        }}
-                      >
-                        Editar
-                      </button>
-                    </>
-                  )}
-                </td>
+                <td>{order.client?.phone || order.customerPhone || '—'}</td>
                 <td>
                   <ul className="order-items">
                     {order.items.map((item, index) => (
