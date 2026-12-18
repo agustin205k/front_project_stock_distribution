@@ -248,6 +248,9 @@ function RepartoPage() {
                 >
                   <button type="button" className="link" onClick={() => selectDelivery(delivery._id)}>
                     <strong>{new Date(delivery.date).toLocaleDateString()}</strong>
+                    <strong>{typeof delivery.driver === 'object'
+                  ? delivery.driver?.name
+                  : undefined}</strong>
                     <span className={`badge badge-${delivery.status.toLowerCase()}`}>
                       {delivery.status}
                     </span>

@@ -40,6 +40,8 @@ export function isAssignedDriver(
   return (typeof driver === 'string' ? driver : driver._id) === userId
 }
 
+/* Obtener nombre del driver */
+
 // --- Persistencia en la pestaña (sessionStorage) para reanudar tras recargar sin duplicar envíos.
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
