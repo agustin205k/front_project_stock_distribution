@@ -5,27 +5,15 @@ import type { Client } from '@/features/clientes/types'
 import { productosApi } from '@/features/productos/api/productos.api'
 import type { Product } from '@/features/productos/types'
 import { pedidosApi } from '../api/pedidos.api'
+import { PendingOrders } from '../components/PendingOrders'
 import type { Order, OrderStatus, PaymentMethod } from '../types'
+import { customerLabel, customerPhone, itemLabel, paymentLabel } from '../utils/orders'
 
 interface CartLine {
   product: string
   name: string
   quantity: number
   price: number
-}
-
-function itemLabel(item: Order['items'][number]): string {
-  return typeof item.product === 'string' ? item.product : item.product.name
-}
-
-const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  EFECTIVO: 'Efectivo',
-  TRANSFERENCIA: 'Transferencia',
-  FIADO: 'Fiado',
-}
-
-function paymentLabel(method?: PaymentMethod): string {
-  return method ? PAYMENT_LABELS[method] : '—'
 }
 
 function PedidosPage() {
@@ -118,6 +106,9 @@ function PedidosPage() {
     }
   }
 
+  const pending = orders.filter((order) => order.status === 'PENDIENTE')
+  const handled = orders.filter((order) => order.status !== 'PENDIENTE')
+
   return (
     <section className="page">
       <header className="page-head">
@@ -126,6 +117,8 @@ function PedidosPage() {
       </header>
 
       {error && <p className="alert">{error}</p>}
+
+      {!loading && <PendingOrders orders={pending} onChangeStatus={changeStatus} />}
 
       <div className="card">
         <h2>Nuevo pedido</h2>
@@ -211,14 +204,13 @@ function PedidosPage() {
               <th>Total</th>
               <th>Pago</th>
               <th>Estado</th>
-              <th />
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
+            {handled.map((order) => (
               <tr key={order._id}>
-                <td>{order.client?.name ?? order.customerName ?? 'Mostrador'}</td>
-                <td>{order.client?.phone || order.customerPhone || '—'}</td>
+                <td>{customerLabel(order)}</td>
+                <td>{customerPhone(order) ?? '—'}</td>
                 <td>
                   <ul className="order-items">
                     {order.items.map((item, index) => (
@@ -232,18 +224,6 @@ function PedidosPage() {
                 <td>{paymentLabel(order.paymentMethod)}</td>
                 <td>
                   <span className={`badge badge-${order.status.toLowerCase()}`}>{order.status}</span>
-                </td>
-                <td>
-                  {order.status === 'PENDIENTE' && (
-                    <>
-                      <button type="button" onClick={() => changeStatus(order._id, 'CONFIRMADO')}>
-                        Confirmar
-                      </button>
-                      <button type="button" onClick={() => changeStatus(order._id, 'ANULADO')}>
-                        Anular
-                      </button>
-                    </>
-                  )}
                 </td>
               </tr>
             ))}
