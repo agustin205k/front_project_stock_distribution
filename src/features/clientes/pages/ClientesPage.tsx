@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
 import { clientesApi } from '../api/clientes.api'
+import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Zone } from '../types'
+import { filterClients } from '../utils/filterClients'
 
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
@@ -12,6 +14,8 @@ function ClientesPage() {
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [zone, setZone] = useState('')
+  const [search, setSearch] = useState('')
+  const [zoneFilter, setZoneFilter] = useState('')
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(async () => {
@@ -60,6 +64,8 @@ function ClientesPage() {
     }
   }
 
+  const visibleClients = filterClients(clients, search, zoneFilter)
+
   return (
     <section className="page">
       <header className="page-head">
@@ -98,8 +104,18 @@ function ClientesPage() {
         </button>
       </form>
 
+      <ClientFilters
+        search={search}
+        zoneId={zoneFilter}
+        zones={zones}
+        onSearchChange={setSearch}
+        onZoneChange={setZoneFilter}
+      />
+
       {loading ? (
         <p className="page-loading">Cargando…</p>
+      ) : visibleClients.length === 0 ? (
+        <p className="empty">No hay clientes para mostrar.</p>
       ) : (
         <table className="table">
           <thead>
@@ -112,7 +128,7 @@ function ClientesPage() {
             </tr>
           </thead>
           <tbody>
-            {clients.map((client) => (
+            {visibleClients.map((client) => (
               <tr key={client._id}>
                 <td>{client.name}</td>
                 <td>{client.phone ?? '—'}</td>
