@@ -187,3 +187,9 @@
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
+
+.badge-ordered,
+.stop-list li span.badge-ordered {
+  background: var(--celeste);
+  color: var(--azul);
+}

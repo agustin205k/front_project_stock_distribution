@@ -16,7 +16,7 @@ import type {
   GpsPosition,
   StopStatus,
 } from '../types'
-import { previousVisitText, stopClientId } from '../utils/clientStatus'
+import { LOOKBACK_DAYS, ordersText, previousVisitText, stopClientId } from '../utils/clientStatus'
 import { orderDeliveryStops, STOP_STATUS_LABELS } from '../utils/deliveryStops'
 import { formatDistanceKm, routeDistanceKm } from '../utils/route'
 import {
@@ -219,6 +219,8 @@ function RepartoPage() {
     (user?.role === 'admin' || isAssignedDriver(selectedDelivery.driver, user?.id))
   const route = useMemo(() => routeDistanceKm(positions), [positions])
   const revisitCount = orderedStops.filter((item) => item.revisit).length
+  const orderedClientsCount = stops.filter((stop) => clientStatus.orders.has(stopClientId(stop))).length
+  const previousVisitCount = stops.filter((stop) => clientStatus.visits.has(stopClientId(stop))).length
 
   return (
     <section className="page">
@@ -340,6 +342,15 @@ function RepartoPage() {
                       : `${revisitCount} paradas para repasar (volver más tarde).`}
                   </p>
                 )}
+                {(orderedClientsCount > 0 || previousVisitCount > 0) && (
+                  <p className="clients-map-summary" role="status">
+                    {orderedClientsCount > 0 &&
+                      `🛒 ${orderedClientsCount} con pedidos en los últimos ${LOOKBACK_DAYS} días`}
+                    {orderedClientsCount > 0 && previousVisitCount > 0 && ' · '}
+                    {previousVisitCount > 0 &&
+                      `⚠ ${previousVisitCount} ya visitados en otro día`}
+                  </p>
+                )}
                 {orderedStops.some((item) => item.point) && (
                   <DeliveryStopsMap
                     ordered={orderedStops}
@@ -377,6 +388,11 @@ function RepartoPage() {
                           )}
                         </div>
                         <div className="stop-actions">
+                          {clientStatus.orders.get(stopClientId(stop)) && (
+                            <span className="badge badge-ordered">
+                              🛒 {ordersText(clientStatus.orders.get(stopClientId(stop))!)}
+                            </span>
+                          )}
                           <span className={`badge badge-${stop.status.toLowerCase()}`}>
                             {STOP_STATUS_LABELS[stop.status]}
                           </span>
