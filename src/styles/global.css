@@ -408,6 +408,10 @@ input:focus, select:focus {
   list-style: none;
 }
 
+.phone-edit {
+  width: 120px;
+}
+
 .cart-footer {
   display: flex;
   justify-content: space-between;
