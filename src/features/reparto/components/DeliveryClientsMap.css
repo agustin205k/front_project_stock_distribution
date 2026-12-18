@@ -166,3 +166,30 @@
   border-radius: var(--radio);
   font-size: var(--t-chico);
 }
+
+.stop-list li span.stop-warning {
+  color: #a85a0c;
+  font-weight: 600;
+}
+
+.stop-marker-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-style: normal;
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.badge-ordered,
+.stop-list li span.badge-ordered {
+  background: var(--celeste);
+  color: var(--azul);
+}

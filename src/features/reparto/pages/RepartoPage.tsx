@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { useAuth } from '@/features/auth'
 import { repartoApi } from '../api/reparto.api'
+import AddClientToDelivery from '../components/AddClientToDelivery'
 import DeliveryClientsMap from '../components/DeliveryClientsMap'
 import DeliveryStopsMap from '../components/DeliveryStopsMap'
 import DeliveryTrackingPanel from '../components/DeliveryTrackingPanel'
+import { useClientStatus } from '../hooks/useClientStatus'
 import { useGpsTracking } from '../hooks/useGpsTracking'
 import { useOrigin } from '../hooks/useOrigin'
 import type {
@@ -14,6 +16,7 @@ import type {
   GpsPosition,
   StopStatus,
 } from '../types'
+import { LOOKBACK_DAYS, ordersText, previousVisitText, stopClientId } from '../utils/clientStatus'
 import { orderDeliveryStops, STOP_STATUS_LABELS } from '../utils/deliveryStops'
 import { formatDistanceKm, routeDistanceKm } from '../utils/route'
 import {
@@ -206,8 +209,18 @@ function RepartoPage() {
   }
 
   const orderedStops = useMemo(() => orderDeliveryStops(stops, origin), [stops, origin])
+  const stopClientIds = useMemo(() => stops.map(stopClientId), [stops])
+  const clientStatus = useClientStatus(selectedId, stopClientIds)
+  // Se pueden sumar clientes mientras el reparto no terminó: el administrador o el chofer asignado.
+  const selectedDelivery = deliveries.find((delivery) => delivery._id === selectedId)
+  const canAddClients =
+    !!selectedDelivery &&
+    (selectedDelivery.status === 'PLANIFICADO' || selectedDelivery.status === 'EN_RUTA') &&
+    (user?.role === 'admin' || isAssignedDriver(selectedDelivery.driver, user?.id))
   const route = useMemo(() => routeDistanceKm(positions), [positions])
   const revisitCount = orderedStops.filter((item) => item.revisit).length
+  const orderedClientsCount = stops.filter((stop) => clientStatus.orders.has(stopClientId(stop))).length
+  const previousVisitCount = stops.filter((stop) => clientStatus.visits.has(stopClientId(stop))).length
 
   return (
     <section className="page">
@@ -285,6 +298,13 @@ function RepartoPage() {
 
           <div className="stops">
             <h2>Paradas</h2>
+            {selectedId && canAddClients && (
+              <AddClientToDelivery
+                deliveryId={selectedId}
+                existingClientIds={stopClientIds}
+                onAdded={() => loadStops(selectedId)}
+              />
+            )}
             {selectedId && positions.length > 0 && (
               <p className="clients-map-summary">
                 Recorrido: {formatDistanceKm(route.km)} ({route.used} posiciones válidas)
@@ -322,13 +342,32 @@ function RepartoPage() {
                       : `${revisitCount} paradas para repasar (volver más tarde).`}
                   </p>
                 )}
+                {(orderedClientsCount > 0 || previousVisitCount > 0) && (
+                  <p className="clients-map-summary" role="status">
+                    {orderedClientsCount > 0 &&
+                      `🛒 ${orderedClientsCount} con pedidos en los últimos ${LOOKBACK_DAYS} días`}
+                    {orderedClientsCount > 0 && previousVisitCount > 0 && ' · '}
+                    {previousVisitCount > 0 &&
+                      `⚠ ${previousVisitCount} ya visitados en otro día`}
+                  </p>
+                )}
                 {orderedStops.some((item) => item.point) && (
-                  <DeliveryStopsMap ordered={orderedStops} origin={origin} />
+                  <DeliveryStopsMap
+                    ordered={orderedStops}
+                    origin={origin}
+                    visits={clientStatus.visits}
+                    orders={clientStatus.orders}
+                  />
                 )}
                 <ul className="stop-list">
                   {orderedStops.map(({ stop, number, distanceKm, point, revisit }) => {
                     const info = stopClientName(stop)
                     const when = stopTimeNote(stop)
+                    // El aviso solo importa mientras la parada todavía no se atendió.
+                    const previousVisit =
+                      stop.status === 'PENDIENTE' || stop.status === 'VOLVER_MAS_TARDE'
+                        ? clientStatus.visits.get(stopClientId(stop))
+                        : undefined
                     return (
                       <li key={stop._id} className={revisit ? 'stop-revisit' : undefined}>
                         <div>
@@ -342,8 +381,18 @@ function RepartoPage() {
                             {distanceKm !== null && ` · ${formatDistanceKm(distanceKm)}`}
                             {when && ` · ${when}`}
                           </span>
+                          {previousVisit && (
+                            <span className="stop-warning" role="status">
+                              ⚠ {previousVisitText(previousVisit)}
+                            </span>
+                          )}
                         </div>
                         <div className="stop-actions">
+                          {clientStatus.orders.get(stopClientId(stop)) && (
+                            <span className="badge badge-ordered">
+                              🛒 {ordersText(clientStatus.orders.get(stopClientId(stop))!)}
+                            </span>
+                          )}
                           <span className={`badge badge-${stop.status.toLowerCase()}`}>
                             {STOP_STATUS_LABELS[stop.status]}
                           </span>
