@@ -13,7 +13,7 @@ import { ProveedoresPage } from '@/features/proveedores'
 import { ComprasPage } from '@/features/compras'
 import { CajaPage } from '@/features/caja'
 import { CuentasPage } from '@/features/cuentas'
-import { RepartoPage } from '@/features/reparto'
+import { RepartoPage, TruckTrackingPage } from '@/features/reparto'
 import { InformesPage } from '@/features/informes'
 import { ConfiguracionPage } from '@/features/configuracion'
 
@@ -42,6 +42,7 @@ export const router = createBrowserRouter([
               { path: 'compras', element: <ComprasPage /> },
               { path: 'caja', element: <CajaPage /> },
               { path: 'cuentas', element: <CuentasPage /> },
+              { path: 'reparto/seguimiento', element: <TruckTrackingPage /> },
               { path: 'informes', element: <InformesPage /> },
               { path: 'configuracion', element: <ConfiguracionPage /> },
             ],

@@ -30,6 +30,9 @@ export interface GpsPosition {
   speed?: number | null
 }
 
+// Última posición conocida de un reparto (GET /deliveries/:id/positions/latest).
+export type LatestPosition = Pick<GpsPosition, 'lat' | 'lng' | 'at' | 'speed'>
+
 export interface GpsPositionInput {
   lat: number
   lng: number

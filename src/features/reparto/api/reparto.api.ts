@@ -5,6 +5,7 @@ import type {
   DeliveryStatus,
   GpsPosition,
   GpsPositionInput,
+  LatestPosition,
   StopStatus,
 } from '../types'
 
@@ -17,6 +18,8 @@ export const repartoApi = {
     api.patch<DeliveryStop>(`/deliveries/stops/${stopId}/status`, { status }),
   addPosition: (deliveryId: string, input: GpsPositionInput) =>
     api.post<GpsPosition>(`/deliveries/${deliveryId}/positions`, input),
+  getLatestPosition: (deliveryId: string) =>
+    api.get<LatestPosition | null>(`/deliveries/${deliveryId}/positions/latest`),
   listPositions: (deliveryId: string) =>
     api.get<GpsPosition[]>(`/deliveries/${deliveryId}/positions?limit=2000`),
 }

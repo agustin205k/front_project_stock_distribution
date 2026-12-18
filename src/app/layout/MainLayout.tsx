@@ -23,7 +23,13 @@ const adminNav: NavEntry[] = [
       { to: '/proveedores', label: 'Proveedores' },
     ],
   },
-  { to: '/reparto', label: 'Reparto' },
+  {
+    label: 'Reparto',
+    items: [
+      { to: '/reparto', label: 'Repartos' },
+      { to: '/reparto/seguimiento', label: 'Seguimiento' },
+    ],
+  },
   {
     label: 'Finanzas',
     items: [
