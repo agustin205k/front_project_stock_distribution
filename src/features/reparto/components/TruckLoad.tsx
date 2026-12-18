@@ -30,11 +30,12 @@ export function TruckLoad({ containers, onLoaded }: TruckLoadProps) {
         await stockApi.moveTruck(container._id, 'cargar', quantity)
         setQuantities((current) => ({ ...current, [container._id]: '' }))
       }
+      await onLoaded()
       setMessage('Camión cargado. El stock de planta ya está descontado.')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo cargar el camión')
-    } finally {
       await onLoaded()
+    } finally {
       setSaving(false)
     }
   }
