@@ -5,6 +5,7 @@ import { repartoApi } from '../api/reparto.api'
 import DeliveryClientsMap from '../components/DeliveryClientsMap'
 import DeliveryStopsMap from '../components/DeliveryStopsMap'
 import DeliveryTrackingPanel from '../components/DeliveryTrackingPanel'
+import { useClientStatus } from '../hooks/useClientStatus'
 import { useGpsTracking } from '../hooks/useGpsTracking'
 import { useOrigin } from '../hooks/useOrigin'
 import type {
@@ -14,6 +15,7 @@ import type {
   GpsPosition,
   StopStatus,
 } from '../types'
+import { previousVisitText, stopClientId } from '../utils/clientStatus'
 import { orderDeliveryStops, STOP_STATUS_LABELS } from '../utils/deliveryStops'
 import { formatDistanceKm, routeDistanceKm } from '../utils/route'
 import {
@@ -206,6 +208,8 @@ function RepartoPage() {
   }
 
   const orderedStops = useMemo(() => orderDeliveryStops(stops, origin), [stops, origin])
+  const stopClientIds = useMemo(() => stops.map(stopClientId), [stops])
+  const clientStatus = useClientStatus(selectedId, stopClientIds)
   const route = useMemo(() => routeDistanceKm(positions), [positions])
   const revisitCount = orderedStops.filter((item) => item.revisit).length
 
@@ -323,12 +327,17 @@ function RepartoPage() {
                   </p>
                 )}
                 {orderedStops.some((item) => item.point) && (
-                  <DeliveryStopsMap ordered={orderedStops} origin={origin} />
+                  <DeliveryStopsMap ordered={orderedStops} origin={origin} visits={clientStatus.visits} />
                 )}
                 <ul className="stop-list">
                   {orderedStops.map(({ stop, number, distanceKm, point, revisit }) => {
                     const info = stopClientName(stop)
                     const when = stopTimeNote(stop)
+                    // El aviso solo importa mientras la parada todavía no se atendió.
+                    const previousVisit =
+                      stop.status === 'PENDIENTE' || stop.status === 'VOLVER_MAS_TARDE'
+                        ? clientStatus.visits.get(stopClientId(stop))
+                        : undefined
                     return (
                       <li key={stop._id} className={revisit ? 'stop-revisit' : undefined}>
                         <div>
@@ -342,6 +351,11 @@ function RepartoPage() {
                             {distanceKm !== null && ` · ${formatDistanceKm(distanceKm)}`}
                             {when && ` · ${when}`}
                           </span>
+                          {previousVisit && (
+                            <span className="stop-warning" role="status">
+                              ⚠ {previousVisitText(previousVisit)}
+                            </span>
+                          )}
                         </div>
                         <div className="stop-actions">
                           <span className={`badge badge-${stop.status.toLowerCase()}`}>

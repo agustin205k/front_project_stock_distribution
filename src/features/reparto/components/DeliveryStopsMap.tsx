@@ -1,5 +1,7 @@
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import type { PreviousVisit } from '../types'
+import { previousVisitText, stopClientId } from '../utils/clientStatus'
 import { STOP_STATUS_LABELS, type OrderedStop } from '../utils/deliveryStops'
 import { numberedIcon } from '../utils/mapIcons'
 import { formatDistanceKm } from '../utils/route'
@@ -12,12 +14,14 @@ const DEFAULT_ZOOM = 13
 type Props = {
   ordered: OrderedStop[]
   origin: { lat: number; lng: number } | null
+  // Última visita completada de cada cliente en otro día, por id de cliente.
+  visits?: ReadonlyMap<string, PreviousVisit>
 }
 
 // Mapa de las paradas de un reparto con el mismo orden y numeración que la lista.
 // Las paradas completadas u omitidas se muestran como puntos grises sin número; las pospuestas
 // («Volver más tarde») siguen numeradas, con otro color, para poder repasarlas.
-function DeliveryStopsMap({ ordered, origin }: Props) {
+function DeliveryStopsMap({ ordered, origin, visits }: Props) {
   const located = ordered.filter((item) => item.point)
   const points = [
     ...located.map((item): [number, number] => [item.point!.lat, item.point!.lng]),
@@ -43,6 +47,7 @@ function DeliveryStopsMap({ ordered, origin }: Props) {
       {located.map(({ stop, number, distanceKm, point, revisit }) => {
         const client = typeof stop.client === 'string' ? null : stop.client
         const name = client?.name ?? 'Cliente'
+        const previousVisit = visits?.get(stopClientId(stop))
         if (number === null) {
           return (
             <CircleMarker
@@ -71,6 +76,11 @@ function DeliveryStopsMap({ ordered, origin }: Props) {
               )}
               <br />
               {client?.address ?? 'Sin dirección'}
+              {previousVisit && (
+                <>
+                  <br />⚠ {previousVisitText(previousVisit)}
+                </>
+              )}
               {distanceKm !== null && (
                 <>
                   <br />

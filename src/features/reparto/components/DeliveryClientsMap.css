@@ -166,3 +166,8 @@
   border-radius: var(--radio);
   font-size: var(--t-chico);
 }
+
+.stop-list li span.stop-warning {
+  color: #a85a0c;
+  font-weight: 600;
+}
