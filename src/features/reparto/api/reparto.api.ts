@@ -1,8 +1,10 @@
 import { api } from '@/shared/api'
 import type {
   Delivery,
+  DeliveryInput,
   DeliveryStop,
   DeliveryStatus,
+  Driver,
   GpsPosition,
   GpsPositionInput,
   LatestPosition,
@@ -11,6 +13,11 @@ import type {
 
 export const repartoApi = {
   listDeliveries: () => api.get<Delivery[]>('/deliveries'),
+  createDelivery: (input: DeliveryInput) => api.post<Delivery>('/deliveries', input),
+  listDrivers: async () => {
+    const users = await api.get<Driver[]>('/users')
+    return users.filter((user) => user.role === 'repartidor' && user.active)
+  },
   updateStatus: (id: string, status: DeliveryStatus) =>
     api.patch<Delivery>(`/deliveries/${id}/status`, { status }),
   listStops: (deliveryId: string) => api.get<DeliveryStop[]>(`/deliveries/${deliveryId}/stops`),

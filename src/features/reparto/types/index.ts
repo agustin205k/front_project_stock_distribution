@@ -1,3 +1,5 @@
+import type { UserRole } from '@/features/auth/types'
+
 export type DeliveryStatus = 'PLANIFICADO' | 'EN_RUTA' | 'FINALIZADO' | 'RENDIDO'
 export type StopStatus = 'PENDIENTE' | 'VISITADO' | 'NO_COMPRO' | 'VOLVER_MAS_TARDE' | 'OMITIDO'
 
@@ -7,6 +9,20 @@ export interface Delivery {
   date: string
   status: DeliveryStatus
   vehicle?: string
+}
+
+export interface DeliveryInput {
+  driver: string
+  date: string
+  vehicle?: string
+}
+
+// Usuario que puede llevar un reparto (GET /users).
+export interface Driver {
+  _id: string
+  name: string
+  role: UserRole
+  active: boolean
 }
 
 export interface DeliveryStop {
