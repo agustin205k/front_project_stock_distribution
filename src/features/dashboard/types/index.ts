@@ -1,0 +1,17 @@
+import type { PaymentMethod } from '@/features/pedidos/types'
+
+// Boleta tal como la devuelve GET /sales (solo los campos que usa el monitor).
+export interface Sale {
+  _id: string
+  total: number
+  paid: number
+  paymentMethod: PaymentMethod
+  createdAt: string
+}
+
+export interface SalesSummary {
+  tickets: number
+  sold: number
+  collected: number
+  onAccount: number
+}

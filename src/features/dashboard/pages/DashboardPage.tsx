@@ -5,12 +5,18 @@ import { clientesApi } from '@/features/clientes/api/clientes.api'
 import { productosApi } from '@/features/productos/api/productos.api'
 import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
 import { repartoApi } from '@/features/reparto/api/reparto.api'
+import { dashboardApi } from '../api/dashboard.api'
+import { SalesToday } from '../components/SalesToday'
+import type { SalesSummary } from '../types'
+import { isToday, longDay } from '../utils/day'
+import { summarizeSales } from '../utils/sales'
 
 interface Summary {
   clients: number
   products: number
   orders: number
   deliveries: number
+  salesToday: SalesSummary
 }
 
 function DashboardPage() {
@@ -22,11 +28,12 @@ function DashboardPage() {
 
     async function load() {
       try {
-        const [clients, products, orders, deliveries] = await Promise.all([
+        const [clients, products, orders, deliveries, sales] = await Promise.all([
           clientesApi.list(),
           productosApi.list(),
           pedidosApi.list(),
           repartoApi.listDeliveries(),
+          dashboardApi.listSales(),
         ])
         if (active) {
           setSummary({
@@ -34,6 +41,7 @@ function DashboardPage() {
             products: products.length,
             orders: orders.length,
             deliveries: deliveries.length,
+            salesToday: summarizeSales(sales.filter((sale) => isToday(sale.createdAt))),
           })
         }
       } catch (err) {
@@ -53,10 +61,12 @@ function DashboardPage() {
     <section className="page">
       <header className="page-head">
         <h1>Dashboard</h1>
-        <p>Resumen general</p>
+        <p>Hoy, {longDay()}</p>
       </header>
 
       {error && <p className="alert">{error}</p>}
+
+      {summary && <SalesToday summary={summary.salesToday} />}
 
       <div className="stats">
         <Link to="/clientes" className="stat card">
