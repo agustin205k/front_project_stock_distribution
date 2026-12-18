@@ -1,6 +1,19 @@
 import type { Supplier } from '../types'
+import './SuppliersTable.css'
 
-export function SuppliersTable({ suppliers }: { suppliers: Supplier[] }) {
+interface SuppliersTableProps {
+  suppliers: Supplier[]
+  savingId: string | null
+  onEdit: (supplier: Supplier) => void
+  onToggleActive: (supplier: Supplier) => void
+}
+
+export function SuppliersTable({
+  suppliers,
+  savingId,
+  onEdit,
+  onToggleActive,
+}: SuppliersTableProps) {
   if (suppliers.length === 0) {
     return <p className="empty">Todavía no hay proveedores registrados.</p>
   }
@@ -13,6 +26,7 @@ export function SuppliersTable({ suppliers }: { suppliers: Supplier[] }) {
           <th>Contacto</th>
           <th>Teléfono</th>
           <th>Qué vende</th>
+          <th />
         </tr>
       </thead>
       <tbody>
@@ -25,6 +39,25 @@ export function SuppliersTable({ suppliers }: { suppliers: Supplier[] }) {
             <td>{supplier.contactName || '—'}</td>
             <td>{supplier.phone || '—'}</td>
             <td>{supplier.productsSupplied.join(', ') || '—'}</td>
+            <td>
+              <button
+                type="button"
+                className="supplier-action"
+                aria-label={`Editar ${supplier.name}`}
+                onClick={() => onEdit(supplier)}
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                className={supplier.isActive ? undefined : 'supplier-action'}
+                aria-label={`${supplier.isActive ? 'Dar de baja' : 'Reactivar'} ${supplier.name}`}
+                disabled={savingId !== null}
+                onClick={() => onToggleActive(supplier)}
+              >
+                {supplier.isActive ? 'Dar de baja' : 'Reactivar'}
+              </button>
+            </td>
           </tr>
         ))}
       </tbody>

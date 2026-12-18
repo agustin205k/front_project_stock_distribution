@@ -1,18 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
-import type { SupplierInput } from '../types'
+import type { Supplier, SupplierInput } from '../types'
 
+// Con `supplier` edita ese proveedor; sin él, da de alta uno nuevo.
 interface SupplierFormProps {
+  supplier?: Supplier
   onSave: (input: SupplierInput) => Promise<void>
+  onCancel?: () => void
 }
 
-export function SupplierForm({ onSave }: SupplierFormProps) {
-  const [name, setName] = useState('')
-  const [contactName, setContactName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [email, setEmail] = useState('')
-  const [address, setAddress] = useState('')
-  const [products, setProducts] = useState('')
+export function SupplierForm({ supplier, onSave, onCancel }: SupplierFormProps) {
+  const [name, setName] = useState(supplier?.name ?? '')
+  const [contactName, setContactName] = useState(supplier?.contactName ?? '')
+  const [phone, setPhone] = useState(supplier?.phone ?? '')
+  const [email, setEmail] = useState(supplier?.email ?? '')
+  const [address, setAddress] = useState(supplier?.address ?? '')
+  const [products, setProducts] = useState(supplier?.productsSupplied.join(', ') ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,7 +50,7 @@ export function SupplierForm({ onSave }: SupplierFormProps) {
 
   return (
     <form className="card" onSubmit={handleSubmit}>
-      <h2>Nuevo proveedor</h2>
+      <h2>{supplier ? `Editar ${supplier.name}` : 'Nuevo proveedor'}</h2>
       {error && (
         <p className="alert" role="alert">
           {error}
@@ -83,8 +86,13 @@ export function SupplierForm({ onSave }: SupplierFormProps) {
           />
         </label>
         <button type="submit" disabled={saving || !name.trim()}>
-          {saving ? 'Guardando…' : 'Agregar proveedor'}
+          {saving ? 'Guardando…' : supplier ? 'Guardar cambios' : 'Agregar proveedor'}
         </button>
+        {onCancel && (
+          <button type="button" onClick={onCancel} disabled={saving}>
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   )

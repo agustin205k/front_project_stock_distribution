@@ -4,4 +4,6 @@ import type { Supplier, SupplierInput } from '../types'
 export const proveedoresApi = {
   list: () => api.get<Supplier[]>('/suppliers'),
   create: (input: SupplierInput) => api.post<Supplier>('/suppliers', input),
+  update: (id: string, input: Partial<SupplierInput> & { isActive?: boolean }) =>
+    api.patch<Supplier>(`/suppliers/${id}`, input),
 }

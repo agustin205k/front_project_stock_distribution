@@ -7,6 +7,8 @@ import type { Supplier, SupplierInput } from '../types'
 
 function ProveedoresPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
+  const [editing, setEditing] = useState<Supplier | null>(null)
+  const [savingId, setSavingId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,8 +28,26 @@ function ProveedoresPage() {
   }, [load])
 
   async function saveSupplier(input: SupplierInput) {
-    await proveedoresApi.create(input)
+    if (editing) {
+      await proveedoresApi.update(editing._id, input)
+      setEditing(null)
+    } else {
+      await proveedoresApi.create(input)
+    }
     await load()
+  }
+
+  // La baja no borra: conserva las compras y la cuenta del proveedor.
+  async function toggleActive(supplier: Supplier) {
+    setSavingId(supplier._id)
+    try {
+      await proveedoresApi.update(supplier._id, { isActive: !supplier.isActive })
+      await load()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo actualizar el proveedor')
+    } finally {
+      setSavingId(null)
+    }
   }
 
   return (
@@ -39,12 +59,22 @@ function ProveedoresPage() {
 
       {error && <p className="alert">{error}</p>}
 
-      <SupplierForm onSave={saveSupplier} />
+      <SupplierForm
+        key={editing?._id ?? 'new'}
+        supplier={editing ?? undefined}
+        onSave={saveSupplier}
+        onCancel={editing ? () => setEditing(null) : undefined}
+      />
 
       {loading ? (
         <p className="page-loading">Cargando…</p>
       ) : (
-        <SuppliersTable suppliers={suppliers} />
+        <SuppliersTable
+          suppliers={suppliers}
+          savingId={savingId}
+          onEdit={setEditing}
+          onToggleActive={toggleActive}
+        />
       )}
     </section>
   )
