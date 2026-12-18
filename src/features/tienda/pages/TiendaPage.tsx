@@ -252,15 +252,16 @@ function TiendaPage() {
                 />
               </label>
               <label>
-                Teléfono
+                Teléfono *
                 <input
                   value={customerPhone}
                   onChange={(event) => setCustomerPhone(event.target.value)}
+                  required
                 />
               </label>
               <label>
-                Dirección
-                <input value={address} onChange={(event) => setAddress(event.target.value)} />
+                Dirección *
+                <input value={address} onChange={(event) => setAddress(event.target.value)} required />
               </label>
               <div className="store-location-field">
                 <span className="store-location-label">Ubicación de entrega (opcional)</span>
