@@ -48,7 +48,12 @@ function CuentasPage() {
       )}
 
       {selected && (
-        <AccountDetail key={selected.clientId} clientId={selected.clientId} name={selected.name} />
+        <AccountDetail
+          key={selected.clientId}
+          clientId={selected.clientId}
+          name={selected.name}
+          onChanged={load}
+        />
       )}
     </section>
   )

@@ -23,3 +23,12 @@ export interface ClientAccount extends ClientBalance {
   paid: number
   movements: AccountMovement[]
 }
+
+export type AccountMovementType = 'cargo' | 'pago'
+
+export interface AccountMovementInput {
+  type: AccountMovementType
+  amount: number
+  paymentMethod?: AccountPaymentMethod
+  note?: string
+}

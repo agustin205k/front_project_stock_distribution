@@ -4,14 +4,16 @@ import { cuentasApi } from '../api/cuentas.api'
 import type { ClientAccount } from '../types'
 import { formatDay, formatMoney, movementLabel } from '../utils/format'
 import { Balance } from './Balance'
+import { MovementForm } from './MovementForm'
 import './AccountDetail.css'
 
 interface AccountDetailProps {
   clientId: string
   name: string
+  onChanged: () => Promise<void>
 }
 
-export function AccountDetail({ clientId, name }: AccountDetailProps) {
+export function AccountDetail({ clientId, name, onChanged }: AccountDetailProps) {
   const [account, setAccount] = useState<ClientAccount | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -28,6 +30,10 @@ export function AccountDetail({ clientId, name }: AccountDetailProps) {
     load()
   }, [load])
 
+  async function handleSaved() {
+    await Promise.all([load(), onChanged()])
+  }
+
   return (
     <section className="card account-detail" aria-labelledby="account-detail">
       <div className="page-head">
@@ -41,6 +47,7 @@ export function AccountDetail({ clientId, name }: AccountDetailProps) {
         </p>
       )}
       {!account && !error && <p className="page-loading">Cargando…</p>}
+      {account && <MovementForm clientId={clientId} onSaved={handleSaved} />}
       {account &&
         (account.movements.length === 0 ? (
           <p className="empty">Todavía no tiene movimientos.</p>

@@ -2,3 +2,7 @@
 .account-detail {
   min-width: 0;
 }
+
+.account-movement {
+  margin: 12px 0 16px;
+}
