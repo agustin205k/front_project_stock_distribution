@@ -87,7 +87,7 @@ export function DeliveryForm({ drivers, orders, clients, zones, onCreated }: Del
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form className="card plan-card" onSubmit={handleSubmit}>
       <h2>Nuevo reparto</h2>
       <fieldset className="plan-fields" disabled={saving || unfinished !== null}>
         <div className="form-grid">

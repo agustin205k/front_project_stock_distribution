@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
 import { stockApi } from '@/features/stock/api/stock.api'
 import type { Container } from '@/features/stock/types'
+import './PlanDelivery.css'
 
 interface TruckLoadProps {
   containers: Container[]
@@ -39,7 +40,7 @@ export function TruckLoad({ containers, onLoaded }: TruckLoadProps) {
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form className="card plan-card" onSubmit={handleSubmit}>
       <h2>Carga del camión</h2>
       {containers.length === 0 ? (
         <p className="empty">No hay envases activos cargados.</p>

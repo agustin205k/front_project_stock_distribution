@@ -1,3 +1,9 @@
+/* Deja que la tabla se desplace adentro de la tarjeta en vez de ensanchar la página. */
+.plan-card,
+.plan-fields {
+  min-width: 0;
+}
+
 .plan-fields {
   display: grid;
   gap: 16px;
