@@ -1,0 +1,4 @@
+/* Deja que la tabla se desplace adentro de la tarjeta en vez de ensanchar la página. */
+.account-detail {
+  min-width: 0;
+}

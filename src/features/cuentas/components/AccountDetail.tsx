@@ -1,6 +1,7 @@
 import type { ClientAccount } from '../types'
 import { formatMoney } from '../utils/accounts'
 import { Balance } from './Balance'
+import './AccountDetail.css'
 
 function formatDay(date: string): string {
   return new Date(date).toLocaleDateString('es-AR', {
@@ -10,7 +11,7 @@ function formatDay(date: string): string {
 
 export function AccountDetail({ account }: { account: ClientAccount }) {
   return (
-    <section className="card" aria-labelledby="account-detail">
+    <section className="card account-detail" aria-labelledby="account-detail">
       <h2 id="account-detail">Movimientos de {account.name}</h2>
       <table className="table">
         <thead>
