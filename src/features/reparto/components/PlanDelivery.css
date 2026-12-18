@@ -29,3 +29,7 @@
   color: var(--suave);
   font-size: var(--t-chico);
 }
+
+.truck-load {
+  margin-bottom: 16px;
+}
