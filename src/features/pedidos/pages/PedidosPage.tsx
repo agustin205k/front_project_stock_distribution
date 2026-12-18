@@ -4,7 +4,10 @@ import { clientesApi } from '@/features/clientes/api/clientes.api'
 import type { Client } from '@/features/clientes/types'
 import { productosApi } from '@/features/productos/api/productos.api'
 import type { Product } from '@/features/productos/types'
+import { repartoApi } from '@/features/reparto/api/reparto.api'
+import type { Delivery, DeliveryStop } from '@/features/reparto/types'
 import { pedidosApi } from '../api/pedidos.api'
+import { OrdersToAssign } from '../components/OrdersToAssign'
 import { PendingOrders } from '../components/PendingOrders'
 import type { Order, OrderStatus, PaymentMethod } from '../types'
 import { customerLabel, customerPhone, itemLabel, paymentLabel } from '../utils/orders'
@@ -20,6 +23,8 @@ function PedidosPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [deliveries, setDeliveries] = useState<Delivery[]>([])
+  const [stops, setStops] = useState<DeliveryStop[][]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [client, setClient] = useState('')
@@ -32,14 +37,20 @@ function PedidosPage() {
 
   const load = useCallback(async () => {
     try {
-      const [orderList, clientList, productList] = await Promise.all([
+      const [orderList, clientList, productList, deliveryList] = await Promise.all([
         pedidosApi.list(),
         clientesApi.list(),
         productosApi.list(),
+        repartoApi.listDeliveries(),
       ])
+      const stopLists = await Promise.all(
+        deliveryList.map((delivery) => repartoApi.listStops(delivery._id)),
+      )
       setOrders(orderList)
       setClients(clientList)
       setProducts(productList)
+      setDeliveries(deliveryList)
+      setStops(stopLists)
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los pedidos')
@@ -110,6 +121,32 @@ function PedidosPage() {
     }
   }
 
+  async function assignToDelivery(order: Order, deliveryId: string) {
+    if (!order.client) return
+    const position = deliveries.findIndex((delivery) => delivery._id === deliveryId)
+    const lastIndex = Math.max(-1, ...(stops[position] ?? []).map((stop) => stop.orderIndex))
+    setSavingId(order._id)
+    try {
+      await pedidosApi.addToDelivery(deliveryId, order.client._id, order._id, lastIndex + 1)
+      await load()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo sumar el pedido al reparto')
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  // Si la parada se omitió, el pedido se puede volver a sumar a otro reparto.
+  const assigned = new Set(
+    stops
+      .flat()
+      .filter((stop) => stop.status !== 'OMITIDO')
+      .map((stop) => stop.order),
+  )
+  const toAssign = orders.filter(
+    (order) => order.status === 'CONFIRMADO' && !assigned.has(order._id),
+  )
+  const planned = deliveries.filter((delivery) => delivery.status === 'PLANIFICADO')
   const pending = orders.filter((order) => order.status === 'PENDIENTE')
   const handled = orders.filter((order) => order.status !== 'PENDIENTE')
 
@@ -123,7 +160,15 @@ function PedidosPage() {
       {error && <p className="alert">{error}</p>}
 
       {!loading && (
-        <PendingOrders orders={pending} savingId={savingId} onChangeStatus={changeStatus} />
+        <>
+          <PendingOrders orders={pending} savingId={savingId} onChangeStatus={changeStatus} />
+          <OrdersToAssign
+            orders={toAssign}
+            deliveries={planned}
+            savingId={savingId}
+            onAssign={assignToDelivery}
+          />
+        </>
       )}
 
       <div className="card">
