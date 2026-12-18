@@ -37,6 +37,22 @@ export interface DeliveryStop {
   deferredAt?: string | null // última vez que se dejó para repasar (VOLVER_MAS_TARDE)
 }
 
+export interface StopInput {
+  client: string
+  order?: string
+  orderIndex: number
+}
+
+// Cliente que se puede sumar a un reparto: porque tiene un pedido o porque su zona se visita ese día.
+export interface StopCandidate {
+  key: string
+  clientId: string
+  orderId?: string
+  name: string
+  address?: string
+  zone?: string
+}
+
 export interface GpsPosition {
   _id: string
   delivery: string

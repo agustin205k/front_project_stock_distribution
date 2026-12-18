@@ -1,17 +1,38 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api'
+import { clientesApi } from '@/features/clientes/api/clientes.api'
+import type { Client, Zone } from '@/features/clientes/types'
+import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
+import type { Order } from '@/features/pedidos/types'
 import { repartoApi } from '../api/reparto.api'
 import { DeliveryForm } from '../components/DeliveryForm'
 import type { Driver } from '../types'
+import { unassignedOrders } from '../utils/planning'
 
 function PlanDeliveryPage() {
   const [drivers, setDrivers] = useState<Driver[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
+  const [clients, setClients] = useState<Client[]>([])
+  const [zones, setZones] = useState<Zone[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      setDrivers(await repartoApi.listDrivers())
+      const [driverList, orderList, clientList, zoneList, deliveries] = await Promise.all([
+        repartoApi.listDrivers(),
+        pedidosApi.list(),
+        clientesApi.list(),
+        clientesApi.listZones(),
+        repartoApi.listDeliveries(),
+      ])
+      const stops = await Promise.all(
+        deliveries.map((delivery) => repartoApi.listStops(delivery._id)),
+      )
+      setDrivers(driverList)
+      setOrders(unassignedOrders(orderList, stops.flat()))
+      setClients(clientList)
+      setZones(zoneList)
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los datos')
@@ -36,7 +57,13 @@ function PlanDeliveryPage() {
       {loading ? (
         <p className="page-loading">Cargando…</p>
       ) : (
-        <DeliveryForm drivers={drivers} />
+        <DeliveryForm
+          drivers={drivers}
+          orders={orders}
+          clients={clients}
+          zones={zones}
+          onCreated={load}
+        />
       )}
     </section>
   )
