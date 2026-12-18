@@ -253,7 +253,8 @@ input:focus, select:focus {
   gap: 20px;
 }
 
-.page-head {
+.page-head,
+.page-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -261,11 +262,13 @@ input:focus, select:focus {
   flex-wrap: wrap;
 }
 
-.page-head h1 {
+.page-head h1,
+.page-header h1 {
   font-size: var(--t-h2);
 }
 
-.page-head p {
+.page-head p,
+.page-header p {
   color: var(--suave);
   font-size: var(--t-chico);
 }
@@ -584,9 +587,70 @@ input:focus, select:focus {
   color: #fff;
 }
 
+/* Menú móvil: en escritorio el contenedor no existe a efectos de layout */
+.app-menu {
+  display: contents;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* ---------- Responsive: tablets y celulares ---------- */
 @media (max-width: 720px) {
-  .split {
-    grid-template-columns: 1fr;
+  :root {
+    --t-h1: 26px;
+    --t-h2: 21px;
+    --t-h3: 17px;
+    --t-cifra: 22px;
+    --t-precio: 22px;
+  }
+
+  /* Header con menú hamburguesa */
+  .app-header {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 22px;
+    background: transparent;
+    border: 1px solid #2c5b78;
+  }
+
+  .app-menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 0 4px;
+  }
+
+  .app-header.menu-open .app-menu {
+    display: flex;
+  }
+
+  .app-nav {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .app-nav a,
+  .nav-dropdown > button {
+    width: 100%;
+    padding: 12px;
+    font-size: var(--t-texto);
+  }
+
+  .nav-dropdown > button {
+    justify-content: space-between;
   }
 
   .nav-dropdown {
@@ -602,9 +666,115 @@ input:focus, select:focus {
 
   .app-nav .nav-dropdown-menu a {
     color: #cfe4ef;
+    padding-left: 24px;
   }
 
   .app-nav .nav-dropdown-menu a:hover {
     background: #0b2a40;
+  }
+
+  .app-user {
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #2c5b78;
+  }
+
+  /* Contenido */
+  .app-main {
+    padding: 14px;
+  }
+
+  .page {
+    gap: 14px;
+  }
+
+  .card,
+  .stops {
+    padding: 16px;
+    border-radius: var(--radio);
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+  }
+
+  /* Formularios en una columna y botones a lo ancho */
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-grid button {
+    width: 100%;
+    padding: 12px;
+  }
+
+  /* Tablas: scroll horizontal en lugar de desbordar la pantalla */
+  .table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    border-radius: var(--radio);
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 12px;
+  }
+
+  .table td input {
+    min-width: 110px;
+  }
+
+  /* Reparto */
+  .stop-list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stop-actions,
+  .delivery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .stop-actions button,
+  .delivery-actions button {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+    font-size: var(--t-chico);
+  }
+
+  .clients-map-canvas {
+    height: 300px;
+  }
+
+  .clients-map-filters > * {
+    flex: 1 1 100%;
+  }
+
+  .truck-info {
+    gap: 12px 20px;
+  }
+
+  /* Carrito de pedidos */
+  .cart-list li {
+    gap: 8px;
+  }
+
+  .cart-footer button {
+    width: 100%;
+  }
+
+  /* Login */
+  .login-card {
+    padding: 24px 20px;
   }
 }

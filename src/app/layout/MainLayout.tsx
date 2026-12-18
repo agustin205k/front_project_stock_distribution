@@ -1,3 +1,4 @@
+import { useState, type MouseEvent } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth'
 import { NavDropdown, type NavItem } from './NavDropdown'
@@ -48,40 +49,63 @@ function MainLayout() {
   const navigate = useNavigate()
   const navItems: NavEntry[] = user?.role === 'admin' ? adminNav : driverNav
 
+  const [menuOpen, setMenuOpen] = useState(false)
+
   function handleLogout() {
+    setMenuOpen(false)
     logout()
     navigate('/login', { replace: true })
   }
 
+  // En celular, al elegir una sección se cierra el menú desplegable.
+  function handleNavClick(event: MouseEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest('a')) {
+      setMenuOpen(false)
+    }
+  }
+
   return (
     <div className="app-shell">
-      <header className="app-header">
+      <header className={menuOpen ? 'app-header menu-open' : 'app-header'}>
         <div className="app-brand">
           <strong>Azahares</strong>
           <span>{user?.role === 'admin' ? 'Administración' : 'Chofer'}</span>
         </div>
 
-        <nav className="app-nav">
-          {navItems.map((item) =>
-            'to' in item ? (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => (isActive ? 'active' : undefined)}
-              >
-                {item.label}
-              </NavLink>
-            ) : (
-              <NavDropdown key={item.label} label={item.label} items={item.items} />
-            ),
-          )}
-        </nav>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuOpen}
+          aria-controls="app-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+        </button>
 
-        <div className="app-user">
-          <span>{user?.name}</span>
-          <button type="button" onClick={handleLogout}>
-            Salir
-          </button>
+        <div className="app-menu" id="app-menu">
+          <nav className="app-nav" onClick={handleNavClick}>
+            {navItems.map((item) =>
+              'to' in item ? (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => (isActive ? 'active' : undefined)}
+                >
+                  {item.label}
+                </NavLink>
+              ) : (
+                <NavDropdown key={item.label} label={item.label} items={item.items} />
+              ),
+            )}
+          </nav>
+
+          <div className="app-user">
+            <span>{user?.name}</span>
+            <button type="button" onClick={handleLogout}>
+              Salir
+            </button>
+          </div>
         </div>
       </header>
 

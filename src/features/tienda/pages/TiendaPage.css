@@ -317,6 +317,76 @@
 }
 
 @media (max-width: 600px) {
+  .store-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px 20px;
+  }
+
+  .store-brand strong {
+    font-size: 22px;
+  }
+
+  .store-header-actions {
+    gap: 10px;
+  }
+
+  .store-login-link {
+    padding: 8px 14px;
+  }
+
+  .store-hero {
+    padding: 24px 16px 4px;
+  }
+
+  .store-main {
+    padding: 16px 16px 40px;
+  }
+
+  .store-section {
+    margin-top: 24px;
+  }
+
+  /* Dos productos por fila, sin forzar tarjetas cuadradas */
+  .store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .store-card {
+    aspect-ratio: auto;
+  }
+
+  .store-card-body {
+    padding: 14px 12px 8px;
+  }
+
+  .store-card-footer {
+    padding: 10px 12px;
+  }
+
+  .store-price {
+    font-size: var(--t-h3);
+  }
+
+  .store-add-btn {
+    padding: 10px;
+  }
+
+  .store-order {
+    margin-top: 28px;
+    padding: 16px;
+  }
+
+  .store-order-subtotal {
+    min-width: 0;
+  }
+
+  .store-submit-btn {
+    justify-self: stretch;
+    padding: 12px;
+  }
+
   .store-map {
     height: 260px;
   }
@@ -324,6 +394,13 @@
   .store-location-coords {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Celulares muy angostos: un producto por fila */
+@media (max-width: 380px) {
+  .store-grid {
+    grid-template-columns: 1fr;
   }
 }
 
