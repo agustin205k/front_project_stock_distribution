@@ -4,6 +4,7 @@ import './SuppliersTable.css'
 interface SuppliersTableProps {
   suppliers: Supplier[]
   savingId: string | null
+  onOpenAccount: (supplier: Supplier) => void
   onEdit: (supplier: Supplier) => void
   onToggleActive: (supplier: Supplier) => void
 }
@@ -11,6 +12,7 @@ interface SuppliersTableProps {
 export function SuppliersTable({
   suppliers,
   savingId,
+  onOpenAccount,
   onEdit,
   onToggleActive,
 }: SuppliersTableProps) {
@@ -40,6 +42,14 @@ export function SuppliersTable({
             <td>{supplier.phone || '—'}</td>
             <td>{supplier.productsSupplied.join(', ') || '—'}</td>
             <td>
+              <button
+                type="button"
+                className="supplier-action"
+                aria-label={`Cuenta de ${supplier.name}`}
+                onClick={() => onOpenAccount(supplier)}
+              >
+                Cuenta
+              </button>
               <button
                 type="button"
                 className="supplier-action"

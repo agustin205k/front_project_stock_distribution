@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { proveedoresApi } from '../api/proveedores.api'
+import { SupplierAccountPanel } from '../components/SupplierAccountPanel'
 import { SupplierForm } from '../components/SupplierForm'
 import { SuppliersTable } from '../components/SuppliersTable'
 import type { Supplier, SupplierInput } from '../types'
@@ -8,6 +9,7 @@ import type { Supplier, SupplierInput } from '../types'
 function ProveedoresPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
   const [editing, setEditing] = useState<Supplier | null>(null)
+  const [accountOf, setAccountOf] = useState<Supplier | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -72,8 +74,17 @@ function ProveedoresPage() {
         <SuppliersTable
           suppliers={suppliers}
           savingId={savingId}
+          onOpenAccount={setAccountOf}
           onEdit={setEditing}
           onToggleActive={toggleActive}
+        />
+      )}
+
+      {accountOf && (
+        <SupplierAccountPanel
+          key={accountOf._id}
+          supplier={accountOf}
+          onClose={() => setAccountOf(null)}
         />
       )}
     </section>
