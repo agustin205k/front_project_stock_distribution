@@ -1,6 +1,7 @@
 import { api } from '@/shared/api'
-import type { AccountSale } from '../types'
+import type { ClientAccount, ClientBalance } from '../types'
 
 export const cuentasApi = {
-  listSales: () => api.get<AccountSale[]>('/sales'),
+  list: () => api.get<ClientBalance[]>('/clients/accounts'),
+  get: (clientId: string) => api.get<ClientAccount>(`/clients/${clientId}/account`),
 }

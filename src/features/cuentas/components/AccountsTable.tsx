@@ -1,16 +1,16 @@
-import type { ClientAccount } from '../types'
+import type { ClientBalance } from '../types'
 import { Balance } from './Balance'
 import './AccountsTable.css'
 
 interface AccountsTableProps {
-  accounts: ClientAccount[]
+  accounts: ClientBalance[]
   selectedId: string | null
   onSelect: (clientId: string | null) => void
 }
 
 export function AccountsTable({ accounts, selectedId, onSelect }: AccountsTableProps) {
   if (accounts.length === 0) {
-    return <p className="empty">Todavía no hay boletas registradas.</p>
+    return <p className="empty">Todavía no hay cuentas con movimientos.</p>
   }
 
   return (
@@ -18,7 +18,6 @@ export function AccountsTable({ accounts, selectedId, onSelect }: AccountsTableP
       <thead>
         <tr>
           <th>Cliente</th>
-          <th>Boletas</th>
           <th>Saldo</th>
           <th />
         </tr>
@@ -27,7 +26,6 @@ export function AccountsTable({ accounts, selectedId, onSelect }: AccountsTableP
         {accounts.map((account) => (
           <tr key={account.clientId}>
             <td>{account.name}</td>
-            <td>{account.movements.length}</td>
             <td>
               <Balance amount={account.balance} />
             </td>

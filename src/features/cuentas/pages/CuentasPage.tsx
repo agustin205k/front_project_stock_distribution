@@ -3,18 +3,18 @@ import { ApiError } from '@/shared/api'
 import { cuentasApi } from '../api/cuentas.api'
 import { AccountDetail } from '../components/AccountDetail'
 import { AccountsTable } from '../components/AccountsTable'
-import type { ClientAccount } from '../types'
-import { buildAccounts, formatMoney } from '../utils/accounts'
+import type { ClientBalance } from '../types'
+import { formatMoney } from '../utils/format'
 
 function CuentasPage() {
-  const [accounts, setAccounts] = useState<ClientAccount[]>([])
+  const [accounts, setAccounts] = useState<ClientBalance[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      setAccounts(buildAccounts(await cuentasApi.listSales()))
+      setAccounts(await cuentasApi.list())
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar las cuentas')
@@ -47,7 +47,9 @@ function CuentasPage() {
         )
       )}
 
-      {selected && <AccountDetail account={selected} />}
+      {selected && (
+        <AccountDetail key={selected.clientId} clientId={selected.clientId} name={selected.name} />
+      )}
     </section>
   )
 }

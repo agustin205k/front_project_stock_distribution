@@ -1,4 +1,4 @@
-import { formatMoney } from '../utils/accounts'
+import { formatMoney } from '../utils/format'
 
 export function Balance({ amount }: { amount: number }) {
   if (amount === 0) return <span>Al día</span>
