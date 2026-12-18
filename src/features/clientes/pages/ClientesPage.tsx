@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import { LocationPicker, type Location } from '@/features/tienda/components/LocationPicker'
 import { clientesApi } from '../api/clientes.api'
 import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Zone } from '../types'
 import { filterClients } from '../utils/filterClients'
+import { nearestZone } from '../utils/nearestZone'
 import { normalizePhone } from '../utils/phone'
+import './ClientesPage.css'
 
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
@@ -15,6 +18,7 @@ function ClientesPage() {
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [zone, setZone] = useState('')
+  const [location, setLocation] = useState<Location | null>(null)
   const [search, setSearch] = useState('')
   const [zoneFilter, setZoneFilter] = useState('')
   const [saving, setSaving] = useState(false)
@@ -39,6 +43,13 @@ function ClientesPage() {
     load()
   }, [load])
 
+  // Al marcar el mapa se propone la zona más cercana; después se puede cambiar a mano.
+  function handleLocationChange(point: Location | null) {
+    setLocation(point)
+    const suggested = point && nearestZone(point, zones)
+    if (suggested) setZone(suggested._id)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const whatsapp = phone.trim() ? normalizePhone(phone) : undefined
@@ -54,11 +65,19 @@ function ClientesPage() {
     }
     setSaving(true)
     try {
-      await clientesApi.create({ name, phone: whatsapp, address, zone: zone || null })
+      await clientesApi.create({
+        name,
+        phone: whatsapp,
+        address,
+        lat: location?.lat,
+        lng: location?.lng,
+        zone: zone || null,
+      })
       setName('')
       setPhone('')
       setAddress('')
       setZone('')
+      setLocation(null)
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo crear el cliente')
@@ -116,6 +135,9 @@ function ClientesPage() {
             ))}
           </select>
         </label>
+        <div className="client-location">
+          <LocationPicker value={location} onChange={handleLocationChange} />
+        </div>
         <button type="submit" disabled={saving}>
           {saving ? 'Guardando…' : 'Agregar cliente'}
         </button>

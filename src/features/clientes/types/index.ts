@@ -24,5 +24,7 @@ export interface ClientInput {
   name: string
   phone?: string
   address?: string
+  lat?: number
+  lng?: number
   zone?: string | null
 }
