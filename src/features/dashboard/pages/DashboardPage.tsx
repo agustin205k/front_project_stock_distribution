@@ -5,10 +5,13 @@ import { clientesApi } from '@/features/clientes/api/clientes.api'
 import { productosApi } from '@/features/productos/api/productos.api'
 import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
 import { repartoApi } from '@/features/reparto/api/reparto.api'
+import { stockApi } from '@/features/stock/api/stock.api'
 import { dashboardApi } from '../api/dashboard.api'
+import { DailyAlerts } from '../components/DailyAlerts'
 import { DeliveriesToday } from '../components/DeliveriesToday'
 import { SalesToday } from '../components/SalesToday'
-import type { DeliverySummary, SalesSummary } from '../types'
+import type { DailyAlert, DeliverySummary, SalesSummary } from '../types'
+import { buildAlerts } from '../utils/alerts'
 import { isToday, longDay } from '../utils/day'
 import { summarizeStops } from '../utils/deliveries'
 import { summarizeSales } from '../utils/sales'
@@ -20,6 +23,7 @@ interface Summary {
   deliveries: number
   salesToday: SalesSummary
   stopsToday: DeliverySummary
+  alerts: DailyAlert[]
 }
 
 function DashboardPage() {
@@ -31,12 +35,13 @@ function DashboardPage() {
 
     async function load() {
       try {
-        const [clients, products, orders, deliveries, sales] = await Promise.all([
+        const [clients, products, orders, deliveries, sales, supplies] = await Promise.all([
           clientesApi.list(),
           productosApi.list(),
           pedidosApi.list(),
           repartoApi.listDeliveries(),
           dashboardApi.listSales(),
+          stockApi.listSupplies(),
         ])
         const stops = await Promise.all(
           deliveries
@@ -51,6 +56,7 @@ function DashboardPage() {
             deliveries: deliveries.length,
             salesToday: summarizeSales(sales.filter((sale) => isToday(sale.createdAt))),
             stopsToday: summarizeStops(stops.flat()),
+            alerts: buildAlerts({ orders, products, supplies }),
           })
         }
       } catch (err) {
@@ -79,6 +85,7 @@ function DashboardPage() {
         <>
           <SalesToday summary={summary.salesToday} />
           <DeliveriesToday summary={summary.stopsToday} />
+          <DailyAlerts alerts={summary.alerts} />
         </>
       )}
 

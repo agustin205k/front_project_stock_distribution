@@ -23,3 +23,9 @@ export interface DeliverySummary {
   revisit: number
   notBought: number
 }
+
+export interface DailyAlert {
+  id: string
+  text: string
+  to: string
+}
