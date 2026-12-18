@@ -29,6 +29,8 @@ interface Summary {
 function DashboardPage() {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshCount, setRefreshCount] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -49,6 +51,7 @@ function DashboardPage() {
             .map((delivery) => repartoApi.listStops(delivery._id)),
         )
         if (active) {
+          setError(null)
           setSummary({
             clients: clients.length,
             products: products.length,
@@ -63,6 +66,8 @@ function DashboardPage() {
         if (active) {
           setError(err instanceof ApiError ? err.message : 'No se pudo cargar el resumen')
         }
+      } finally {
+        if (active) setRefreshing(false)
       }
     }
 
@@ -70,13 +75,21 @@ function DashboardPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [refreshCount])
+
+  function refresh() {
+    setRefreshing(true)
+    setRefreshCount((count) => count + 1)
+  }
 
   return (
     <section className="page">
       <header className="page-head">
         <h1>Dashboard</h1>
         <p>Hoy, {longDay()}</p>
+        <button type="button" onClick={refresh} disabled={refreshing}>
+          {refreshing ? 'Actualizando…' : 'Actualizar'}
+        </button>
       </header>
 
       {error && <p className="alert">{error}</p>}
