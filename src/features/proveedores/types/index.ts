@@ -38,3 +38,9 @@ export interface SupplierAccount {
   balanceCents: number
   movements: SupplierMovement[]
 }
+
+export interface SupplierPaymentInput {
+  amountCents: number
+  paymentMethod: SupplierPaymentMethod
+  notes?: string
+}

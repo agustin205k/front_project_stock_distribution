@@ -4,6 +4,7 @@ import { formatCents } from '@/shared/utils'
 import { proveedoresApi } from '../api/proveedores.api'
 import type { Supplier, SupplierAccount } from '../types'
 import { MovementsTable } from './MovementsTable'
+import { PaymentForm } from './PaymentForm'
 import './SupplierAccountPanel.css'
 
 interface SupplierAccountPanelProps {
@@ -65,6 +66,7 @@ export function SupplierAccountPanel({ supplier, onClose }: SupplierAccountPanel
               </dd>
             </div>
           </dl>
+          <PaymentForm supplierId={supplier._id} onPaid={load} />
           <MovementsTable movements={account.movements} />
         </>
       ) : (
