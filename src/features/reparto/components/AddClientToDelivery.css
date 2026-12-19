@@ -1,0 +1,49 @@
+.add-client {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.add-client summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-client-list {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.add-client-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.add-client-list li div {
+  display: grid;
+}
+
+.add-client-list li span {
+  color: var(--suave);
+  font-size: var(--t-chico);
+}
+
+.add-client-list li span.stop-warning {
+  color: #a85a0c;
+  font-weight: 600;
+}
+
+.add-client-list li span.add-client-orders {
+  color: var(--azul);
+}
