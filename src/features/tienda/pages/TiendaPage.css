@@ -135,6 +135,15 @@
   display: none;
 }
 
+/* Ocupa el espacio que dejan el texto y el pie dentro de la tarjeta cuadrada. */
+.store-card-image {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 12px 12px 0;
+  object-fit: contain;
+}
+
 .store-card-body {
   padding: 20px 16px 12px;
 }

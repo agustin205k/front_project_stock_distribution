@@ -4,6 +4,7 @@ import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
 import { LocationPicker, type Location } from '../components/LocationPicker'
 import type { Product, ProductCategory } from '@/features/productos/types'
 import type { PaymentMethod } from '@/features/pedidos/types'
+import { cloudinaryImage } from '@/shared/utils'
 import './TiendaPage.css'
 
 const CATEGORY_ORDER: ProductCategory[] = ['AGUA', 'SODA', 'DISPENSER', 'OTRO']
@@ -173,6 +174,14 @@ function TiendaPage() {
                       className={`store-card store-card--${category.toLowerCase()}`}
                     >
                       <span className="store-card-icon" aria-hidden="true" />
+                      {product.image && (
+                        <img
+                          className="store-card-image"
+                          src={cloudinaryImage(product.image.url, 600)}
+                          alt={product.name}
+                          loading="lazy"
+                        />
+                      )}
                       <div className="store-card-body">
                         <p className="store-category">{CATEGORY_LABELS[product.category]}</p>
                         <h3>{product.name}</h3>
