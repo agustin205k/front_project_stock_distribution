@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
-import { IMAGE_ACCEPT, cloudinaryImage, prepareImage } from '@/shared/utils'
+import {
+  IMAGE_ACCEPT,
+  MAX_LENGTH,
+  cloudinaryImage,
+  missingRequired,
+  prepareImage,
+} from '@/shared/utils'
 import { productosApi } from '../api/productos.api'
 import type { Product, ProductCategory, ProductInput } from '../types'
 import './ProductosPage.css'
@@ -133,6 +139,11 @@ function ProductosPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const missing = missingRequired([['Nombre', name]])
+    if (missing) {
+      setError(missing)
+      return
+    }
     setSaving(true)
     const payload: ProductInput = {
       name: name.trim(),
@@ -232,7 +243,12 @@ function ProductosPage() {
         <form className="form-grid" onSubmit={handleSubmit}>
           <label>
             Nombre
-            <input value={name} onChange={(event) => setName(event.target.value)} required />
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={MAX_LENGTH.name}
+              required
+            />
           </label>
           <label>
             Categoría
