@@ -1,13 +1,4 @@
-import type { PaymentMethod } from '@/features/pedidos/types'
-
-// Boleta tal como la devuelve GET /sales (solo los campos que usa el monitor).
-export interface Sale {
-  _id: string
-  total: number
-  paid: number
-  paymentMethod: PaymentMethod
-  createdAt: string
-}
+import type { Supply } from '@/features/stock/types'
 
 export interface SalesSummary {
   tickets: number
@@ -22,6 +13,29 @@ export interface DeliverySummary {
   pending: number
   revisit: number
   notBought: number
+}
+
+export interface LowStockProduct {
+  _id: string
+  name: string
+  stock: number
+  minStock: number
+}
+
+export interface LowStockSupply extends LowStockProduct {
+  unit: Supply['unit']
+}
+
+// Respuesta de GET /reports/daily.
+export interface DailyReport {
+  day: string
+  sales: SalesSummary
+  deliveries: DeliverySummary
+  alerts: {
+    pendingOrders: number
+    lowStockProducts: LowStockProduct[]
+    lowStockSupplies: LowStockSupply[]
+  }
 }
 
 export interface DailyAlert {

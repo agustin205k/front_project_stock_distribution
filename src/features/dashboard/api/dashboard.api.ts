@@ -1,6 +1,7 @@
 import { api } from '@/shared/api'
-import type { Sale } from '../types'
+import type { DailyReport } from '../types'
 
 export const dashboardApi = {
-  listSales: () => api.get<Sale[]>('/sales'),
+  // El backend calcula el día en hora de Argentina y resume ventas, paradas y avisos.
+  getDaily: () => api.get<DailyReport>('/reports/daily'),
 }

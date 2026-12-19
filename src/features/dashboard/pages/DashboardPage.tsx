@@ -5,18 +5,16 @@ import { clientesApi } from '@/features/clientes/api/clientes.api'
 import { productosApi } from '@/features/productos/api/productos.api'
 import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
 import { repartoApi } from '@/features/reparto/api/reparto.api'
-import { stockApi } from '@/features/stock/api/stock.api'
 import { dashboardApi } from '../api/dashboard.api'
 import { DailyAlerts } from '../components/DailyAlerts'
 import { DeliveriesToday } from '../components/DeliveriesToday'
 import { SalesToday } from '../components/SalesToday'
 import type { DailyAlert, DeliverySummary, SalesSummary } from '../types'
 import { buildAlerts } from '../utils/alerts'
-import { isToday, longDay } from '../utils/day'
-import { summarizeStops } from '../utils/deliveries'
-import { summarizeSales } from '../utils/sales'
+import { dayToDate, longDay } from '../utils/day'
 
 interface Summary {
+  day: string
   clients: number
   products: number
   orders: number
@@ -37,29 +35,24 @@ function DashboardPage() {
 
     async function load() {
       try {
-        const [clients, products, orders, deliveries, sales, supplies] = await Promise.all([
+        const [report, clients, products, orders, deliveries] = await Promise.all([
+          dashboardApi.getDaily(),
           clientesApi.list(),
           productosApi.list(),
           pedidosApi.list(),
           repartoApi.listDeliveries(),
-          dashboardApi.listSales(),
-          stockApi.listSupplies(),
         ])
-        const stops = await Promise.all(
-          deliveries
-            .filter((delivery) => isToday(delivery.date))
-            .map((delivery) => repartoApi.listStops(delivery._id)),
-        )
         if (active) {
           setError(null)
           setSummary({
+            day: report.day,
             clients: clients.length,
             products: products.length,
             orders: orders.length,
             deliveries: deliveries.length,
-            salesToday: summarizeSales(sales.filter((sale) => isToday(sale.createdAt))),
-            stopsToday: summarizeStops(stops.flat()),
-            alerts: buildAlerts({ orders, products, supplies }),
+            salesToday: report.sales,
+            stopsToday: report.deliveries,
+            alerts: buildAlerts(report.alerts),
           })
         }
       } catch (err) {
@@ -86,7 +79,7 @@ function DashboardPage() {
     <section className="page">
       <header className="page-head">
         <h1>Dashboard</h1>
-        <p>Hoy, {longDay()}</p>
+        <p>Hoy, {longDay(summary ? dayToDate(summary.day) : undefined)}</p>
         <button type="button" onClick={refresh} disabled={refreshing}>
           {refreshing ? 'Actualizando…' : 'Actualizar'}
         </button>

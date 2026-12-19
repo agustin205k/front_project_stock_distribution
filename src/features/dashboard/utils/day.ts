@@ -1,12 +1,8 @@
 const TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
-// Día en hora de Argentina (AAAA-MM-DD), sin importar la zona horaria del dispositivo.
-export function argentinaDay(date: Date | string = new Date()): string {
-  return new Date(date).toLocaleDateString('en-CA', { timeZone: TIME_ZONE })
-}
-
-export function isToday(date: string, now: Date = new Date()): boolean {
-  return argentinaDay(date) === argentinaDay(now)
+// Fecha de un día AAAA-MM-DD a las 12:00 de Argentina, para mostrarlo sin correrse de día.
+export function dayToDate(day: string): Date {
+  return new Date(`${day}T12:00:00-03:00`)
 }
 
 export function longDay(date: Date = new Date()): string {
