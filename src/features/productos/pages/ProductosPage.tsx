@@ -409,20 +409,24 @@ function ProductosPage() {
             {filtered.map((product) => (
               <tr key={product._id}>
                 <td>
-                  {product.image ? (
-                    <img
-                      className="product-thumb"
-                      src={cloudinaryImage(product.image.url, 96)}
-                      alt=""
-                      width={40}
-                      height={40}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="product-thumb product-thumb--empty" aria-hidden="true" />
-                  )}
-                  {product.name}
-                  {!product.active && <span className="badge badge-anulado">inactivo</span>}
+                  <div className="product-name-cell">
+                    {product.image ? (
+                      <img
+                        className="product-thumb"
+                        src={cloudinaryImage(product.image.url, 96)}
+                        alt=""
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="product-thumb product-thumb--empty" aria-hidden="true" />
+                    )}
+                    <span>
+                      {product.name}
+                      {!product.active && <span className="badge badge-anulado">inactivo</span>}
+                    </span>
+                  </div>
                 </td>
                 <td>{product.category}</td>
                 <td>

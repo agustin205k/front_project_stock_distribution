@@ -26,12 +26,17 @@
   border-radius: 8px;
 }
 
+.product-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .product-thumb {
-  display: inline-block;
+  flex: none;
+  display: block;
   width: 40px;
   height: 40px;
-  margin-right: 10px;
-  vertical-align: middle;
   object-fit: contain;
   background: var(--fondo);
   border: 1px solid var(--linea);

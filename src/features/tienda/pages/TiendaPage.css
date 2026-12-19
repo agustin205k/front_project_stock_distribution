@@ -135,11 +135,15 @@
   display: none;
 }
 
-/* Ocupa el espacio que dejan el texto y el pie dentro de la tarjeta cuadrada. */
+/* Con imagen la tarjeta deja de ser cuadrada: la foto tiene su propio espacio arriba. */
+.store-card:has(.store-card-image) {
+  aspect-ratio: auto;
+}
+
 .store-card-image {
-  flex: 1 1 auto;
-  min-height: 0;
+  display: block;
   width: 100%;
+  aspect-ratio: 4 / 3;
   padding: 12px 12px 0;
   object-fit: contain;
 }
