@@ -82,7 +82,7 @@ function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) 
     setAddingId(client._id)
     setError(null)
     try {
-      await repartoApi.createStop(deliveryId, client._id)
+      await repartoApi.createStop(deliveryId, { client: client._id })
       await onAdded()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo agregar el cliente')
