@@ -40,7 +40,8 @@ export interface DeliveryStop {
 export interface StopInput {
   client: string
   order?: string
-  orderIndex: number
+  // El backend ubica la parada al final de la ruta e ignora este valor.
+  orderIndex?: number
 }
 
 // Cliente que se puede sumar a un reparto: porque tiene un pedido o porque su zona se visita ese día.

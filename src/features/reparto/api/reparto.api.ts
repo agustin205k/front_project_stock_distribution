@@ -42,4 +42,6 @@ export const repartoApi = {
     api.post<GpsPosition>(`/deliveries/${deliveryId}/positions`, input),
   getLatestPosition: (deliveryId: string) =>
     api.get<LatestPosition | null>(`/deliveries/${deliveryId}/positions/latest`),
+  listPositions: (deliveryId: string) =>
+    api.get<GpsPosition[]>(`/deliveries/${deliveryId}/positions?limit=2000`),
 }
