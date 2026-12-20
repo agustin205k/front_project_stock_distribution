@@ -1,5 +1,5 @@
 export type MovementType = 'ingreso' | 'egreso' | 'ajuste'
-export type ArticleType = 'product' | 'container' | 'supply'
+export type ArticleType = 'product' | 'container'
 export type ContainerStockKind = 'vacio' | 'lleno' | 'camion'
 
 export interface InventoryMovement {
@@ -29,7 +29,6 @@ export interface Container {
   name: string
   type: ContainerType
   capacityLiters: number
-  gasPerUnit: number
   emptyStock: number
   fullStock: number
   truckStock: number
@@ -41,19 +40,11 @@ export interface ContainerInput {
   name: string
   type: ContainerType
   capacityLiters: number
-  gasPerUnit?: number
+  cost?: number
   emptyStock?: number
 }
 
+// Datos editables de un envase. El stock no: cambia solo con movimientos de inventario.
+export type ContainerUpdate = Partial<Omit<ContainerInput, 'emptyStock'>> & { active?: boolean }
+
 export type TruckAction = 'cargar' | 'descargar'
-
-export type SupplyKind = 'agua' | 'gas'
-
-export interface Supply {
-  _id: string
-  kind: SupplyKind
-  name: string
-  unit: 'litros' | 'kg'
-  stock: number
-  minStock: number
-}

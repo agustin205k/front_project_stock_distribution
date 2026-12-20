@@ -27,7 +27,7 @@ export interface Purchase {
   date: string
 }
 
-// Algo que se puede comprar: producto, envase vacío o insumo.
+// Algo que se puede comprar: producto o envase vacío.
 export interface PurchasableArticle {
   key: string
   articleType: ArticleType
