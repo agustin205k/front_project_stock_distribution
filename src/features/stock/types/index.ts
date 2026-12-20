@@ -61,8 +61,3 @@ export interface Supply {
   stock: number
   minStock: number
 }
-
-export interface FillingResult {
-  container: Container
-  consumption: { water: number; gas: number }
-}
