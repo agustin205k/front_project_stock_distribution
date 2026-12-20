@@ -11,7 +11,9 @@ export function paymentLabel(method?: PaymentMethod): string {
 }
 
 export function itemLabel(item: Order['items'][number]): string {
-  return typeof item.product === 'string' ? item.product : item.product.name
+  if (item.product && typeof item.product === 'object') return item.product.name
+  // Si el producto se borró, queda el nombre que se guardó al hacer el pedido.
+  return item.name ?? (typeof item.product === 'string' ? item.product : 'Producto eliminado')
 }
 
 export function customerLabel(order: Order): string {
