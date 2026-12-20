@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import LoginForm from '../components/LoginForm'
 
@@ -18,6 +18,9 @@ function LoginPage() {
         </header>
         <LoginForm />
       </div>
+      <Link className="login-store-link" to="/tienda">
+        Hacer un pedido
+      </Link>
     </div>
   )
 }
