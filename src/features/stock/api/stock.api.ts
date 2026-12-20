@@ -6,7 +6,6 @@ import type {
   ContainerUpdate,
   InventoryMovement,
   MovementInput,
-  Supply,
   TruckAction,
 } from '../types'
 
@@ -27,6 +26,4 @@ export const stockApi = {
     api.post<Container>(`/inventory/containers/${id}/truck`, { action, quantity, empty }),
   fill: (container: string, quantity: number) =>
     api.post<Container>('/inventory/fillings', { container, quantity }),
-
-  listSupplies: () => api.get<Supply[]>('/inventory/supplies'),
 }
