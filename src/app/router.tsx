@@ -16,36 +16,44 @@ import { CuentasPage } from '@/features/cuentas'
 import { PlanDeliveryPage, RepartoPage, TruckTrackingPage } from '@/features/reparto'
 import { InformesPage } from '@/features/informes'
 import { ConfiguracionPage } from '@/features/configuracion'
+import { RouteError } from '@/shared/components'
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  { path: '/tienda', element: <TiendaPage /> },
+  { path: '/login', element: <LoginPage />, errorElement: <RouteError /> },
+  { path: '/tienda', element: <TiendaPage />, errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
+    errorElement: <RouteError />,
     children: [
       {
         path: '/',
         element: <MainLayout />,
         children: [
-          { index: true, element: <RoleHome /> },
-          { path: 'reparto', element: <RepartoPage /> },
           {
-            element: <RequireAdmin />,
+            // Si una pantalla falla, el error se muestra dentro del layout y el menú sigue disponible.
+            errorElement: <RouteError />,
             children: [
-              { path: 'dashboard', element: <DashboardPage /> },
-              { path: 'pedidos', element: <PedidosPage /> },
-              { path: 'clientes', element: <ClientesPage /> },
-              { path: 'productos', element: <ProductosPage /> },
-              { path: 'stock', element: <StockPage /> },
-              { path: 'produccion', element: <ProduccionPage /> },
-              { path: 'proveedores', element: <ProveedoresPage /> },
-              { path: 'compras', element: <ComprasPage /> },
-              { path: 'caja', element: <CajaPage /> },
-              { path: 'cuentas', element: <CuentasPage /> },
-              { path: 'reparto/planificar', element: <PlanDeliveryPage /> },
-              { path: 'reparto/seguimiento', element: <TruckTrackingPage /> },
-              { path: 'informes', element: <InformesPage /> },
-              { path: 'configuracion', element: <ConfiguracionPage /> },
+              { index: true, element: <RoleHome /> },
+              { path: 'reparto', element: <RepartoPage /> },
+              {
+                element: <RequireAdmin />,
+                children: [
+                  { path: 'dashboard', element: <DashboardPage /> },
+                  { path: 'pedidos', element: <PedidosPage /> },
+                  { path: 'clientes', element: <ClientesPage /> },
+                  { path: 'productos', element: <ProductosPage /> },
+                  { path: 'stock', element: <StockPage /> },
+                  { path: 'produccion', element: <ProduccionPage /> },
+                  { path: 'proveedores', element: <ProveedoresPage /> },
+                  { path: 'compras', element: <ComprasPage /> },
+                  { path: 'caja', element: <CajaPage /> },
+                  { path: 'cuentas', element: <CuentasPage /> },
+                  { path: 'reparto/planificar', element: <PlanDeliveryPage /> },
+                  { path: 'reparto/seguimiento', element: <TruckTrackingPage /> },
+                  { path: 'informes', element: <InformesPage /> },
+                  { path: 'configuracion', element: <ConfiguracionPage /> },
+                ],
+              },
             ],
           },
         ],
