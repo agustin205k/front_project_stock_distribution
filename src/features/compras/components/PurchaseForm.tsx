@@ -54,13 +54,8 @@ export function PurchaseForm({ suppliers, articles, onSave }: PurchaseFormProps)
       setError('Elegí qué compraste')
       return
     }
-    // Los insumos (agua, gas) admiten decimales; productos y envases se cuentan enteros.
-    if (!(amount > 0) || (article.articleType !== 'supply' && !Number.isInteger(amount))) {
-      setError(
-        article.articleType === 'supply'
-          ? 'La cantidad debe ser mayor a 0'
-          : 'La cantidad debe ser un número entero mayor a 0',
-      )
+    if (!(amount > 0) || !Number.isInteger(amount)) {
+      setError('La cantidad debe ser un número entero mayor a 0')
       return
     }
     if (unitCostCents < 1) {
@@ -155,8 +150,8 @@ export function PurchaseForm({ suppliers, articles, onSave }: PurchaseFormProps)
           Cantidad{article && ` (${article.unit})`}
           <input
             type="number"
-            min="0"
-            step={article?.articleType === 'supply' ? 'any' : '1'}
+            min="1"
+            step="1"
             value={quantity}
             onChange={(event) => setQuantity(event.target.value)}
           />

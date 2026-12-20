@@ -18,16 +18,15 @@ function ComprasPage() {
 
   const load = useCallback(async () => {
     try {
-      const [purchaseList, supplierList, products, containers, supplies] = await Promise.all([
+      const [purchaseList, supplierList, products, containers] = await Promise.all([
         comprasApi.list(),
         proveedoresApi.list(),
         stockApi.listProducts(),
         stockApi.listContainers(),
-        stockApi.listSupplies(),
       ])
       setPurchases(purchaseList)
       setSuppliers(supplierList.filter((supplier) => supplier.isActive))
-      setArticles(purchasableArticles(products, containers, supplies))
+      setArticles(purchasableArticles(products, containers))
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar las compras')

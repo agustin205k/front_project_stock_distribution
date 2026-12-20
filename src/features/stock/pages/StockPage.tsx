@@ -59,7 +59,6 @@ function StockPage() {
   const [containerName, setContainerName] = useState('')
   const [containerType, setContainerType] = useState<ContainerType>('soda')
   const [capacity, setCapacity] = useState('')
-  const [gasPerUnit, setGasPerUnit] = useState('')
   const [cost, setCost] = useState('')
   const containerFormRef = useRef<HTMLFormElement>(null)
 
@@ -137,7 +136,6 @@ function StockPage() {
     setContainerName('')
     setContainerType('soda')
     setCapacity('')
-    setGasPerUnit('')
     setCost('')
   }
 
@@ -146,7 +144,6 @@ function StockPage() {
     setContainerName(container.name)
     setContainerType(container.type)
     setCapacity(String(container.capacityLiters))
-    setGasPerUnit(String(container.gasPerUnit))
     setCost(String(container.cost))
     setError(null)
     containerFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -163,7 +160,6 @@ function StockPage() {
       name: containerName.trim(),
       type: containerType,
       capacityLiters: Number(capacity),
-      gasPerUnit: gasPerUnit === '' ? 0 : Number(gasPerUnit),
       cost: cost === '' ? 0 : Number(cost),
     }
     const ok = await run(
@@ -376,17 +372,6 @@ function StockPage() {
                   value={capacity}
                   onChange={(event) => setCapacity(event.target.value)}
                   required
-                />
-              </label>
-              <label>
-                Gas por unidad (kg)
-                <input
-                  type="number"
-                  min="0"
-                  step="0.001"
-                  value={gasPerUnit}
-                  placeholder="0 si no lleva gas"
-                  onChange={(event) => setGasPerUnit(event.target.value)}
                 />
               </label>
               <label>
