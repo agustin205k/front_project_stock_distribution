@@ -153,11 +153,30 @@ function TiendaPage() {
           <span>Agua y soda</span>
         </div>
         <div className="store-header-actions">
-          {cartCount > 0 && (
-            <span className="store-cart">
-              Carrito ({cartCount}) · ${cartTotal}
-            </span>
-          )}
+          <a
+            href="#tu-pedido"
+            className="store-cart-btn"
+            aria-label={`Carrito, ${cartCount} productos, total $${cartTotal}`}
+            title={`Total: $${cartTotal}`}
+          >
+            <svg
+              className="store-cart-icon"
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            {cartCount > 0 && <span className="store-cart-badge">{cartCount}</span>}
+          </a>
           <Link to="/login" className="store-login-link">
             Ingresar
           </Link>
@@ -233,7 +252,7 @@ function TiendaPage() {
           })}
 
         {!success && (
-          <section className="store-order">
+          <section id="tu-pedido" className="store-order">
             <h2>Tu pedido</h2>
             {cartItems.length === 0 ? (
               <p className="empty">Tu carrito está vacío.</p>

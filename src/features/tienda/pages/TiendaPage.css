@@ -1,7 +1,7 @@
 /* Tienda */
 .store-page {
   min-height: 100vh;
-  background: var(--fondo);
+  background: var(--celeste);
 }
 
 .store-header {
@@ -44,20 +44,47 @@
 .store-header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
 }
 
-.store-cart {
+.store-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: #d7ebf5;
-  font-size: var(--t-chico);
-  font-weight: 600;
+  text-decoration: none;
+}
+
+.store-cart-btn:hover {
+  color: #fff;
+}
+
+.store-cart-icon {
+  display: block;
+}
+
+.store-cart-badge {
+  position: absolute;
+  top: -7px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--oro);
+  color: var(--noche);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 }
 
 .store-login-link {
   padding: 10px 24px;
   border-radius: var(--radio);
   background: var(--flor);
-  color: var(--noche);
+  color: rgb(230, 230, 230);
   font-size: var(--t-chico);
   font-weight: 700;
 }
