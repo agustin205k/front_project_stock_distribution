@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
 import { LocationPicker, type Location } from '../components/LocationPicker'
@@ -38,6 +38,30 @@ function TiendaPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+
+  const closeCart = useCallback(() => {
+    setCartOpen(false)
+    setSuccess(false)
+  }, [])
+
+  useEffect(() => {
+    if (!cartOpen) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') closeCart()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [cartOpen, closeCart])
+
+  useEffect(() => {
+    if (!cartOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [cartOpen])
 
   useEffect(() => {
     let active = true
@@ -153,11 +177,31 @@ function TiendaPage() {
           <span>Agua y soda</span>
         </div>
         <div className="store-header-actions">
-          {cartCount > 0 && (
-            <span className="store-cart">
-              Carrito ({cartCount}) · ${cartTotal}
-            </span>
-          )}
+          <button
+            type="button"
+            className="store-cart-btn"
+            aria-label={`Carrito, ${cartCount} productos, total $${cartTotal}`}
+            title={`Total: $${cartTotal}`}
+            onClick={() => setCartOpen(true)}
+          >
+            <svg
+              className="store-cart-icon"
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            {cartCount > 0 && <span className="store-cart-badge">{cartCount}</span>}
+          </button>
           <Link to="/login" className="store-login-link">
             Ingresar
           </Link>
@@ -232,123 +276,151 @@ function TiendaPage() {
             )
           })}
 
-        {!success && (
-          <section className="store-order">
-            <h2>Tu pedido</h2>
-            {cartItems.length === 0 ? (
-              <p className="empty">Tu carrito está vacío.</p>
-            ) : (
-              <>
-                <ul className="store-order-items">
-                  {cartItems.map((item) => (
-                    <li key={item.product._id} className="store-order-row">
-                      <span className="store-order-name">{item.product.name}</span>
-                      <div className="store-qty">
-                        <button type="button" onClick={() => changeQty(item.product._id, -1)}>
-                          -
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button type="button" onClick={() => changeQty(item.product._id, 1)}>
-                          +
-                        </button>
-                      </div>
-                      <span className="store-order-subtotal">
-                        ${item.product.price * item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        className="store-remove-btn"
-                        onClick={() => removeFromCart(item.product._id)}
-                      >
-                        Quitar
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <p className="store-order-total">
-                  Total: <strong>${cartTotal}</strong>
-                </p>
-              </>
-            )}
-
-            <form className="store-order-form" onSubmit={handleSubmit}>
-              <label>
-                Nombre *
-                <input
-                  value={customerName}
-                  onChange={(event) => setCustomerName(event.target.value)}
-                  maxLength={MAX_LENGTH.name}
-                  autoComplete="name"
-                  required
-                />
-              </label>
-              <label>
-                Teléfono *
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  placeholder="381 412-3456"
-                  value={customerPhone}
-                  onChange={(event) => setCustomerPhone(event.target.value)}
-                  maxLength={MAX_LENGTH.phone}
-                  autoComplete="tel"
-                  required
-                />
-              </label>
-              <label>
-                Dirección *
-                <input
-                  value={address}
-                  onChange={(event) => setAddress(event.target.value)}
-                  maxLength={MAX_LENGTH.address}
-                  autoComplete="street-address"
-                  required
-                />
-              </label>
-              <div className="store-location-field">
-                <span className="store-location-label">Ubicación de entrega (opcional)</span>
-                <LocationPicker value={location} onChange={setLocation} />
-              </div>
-              <label>
-                Nota
-                <input
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  maxLength={MAX_LENGTH.text}
-                />
-              </label>
-              <label>
-                Pago
-                <select
-                  value={paymentMethod}
-                  onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
+        {cartOpen && (
+          <div className="store-modal-overlay" onClick={closeCart}>
+            <section
+              className="store-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tu pedido"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="store-modal-header">
+                <h2>{success ? 'Pedido recibido' : 'Tu pedido'}</h2>
+                <button
+                  type="button"
+                  className="store-modal-close"
+                  aria-label="Cerrar"
+                  onClick={closeCart}
                 >
-                  <option value="EFECTIVO">Efectivo</option>
-                  <option value="TRANSFERENCIA">Transferencia</option>
-                </select>
-              </label>
-              {submitError && <p className="alert">{submitError}</p>}
-              <button
-                type="submit"
-                className="store-submit-btn"
-                disabled={submitting || cartItems.length === 0}
-              >
-                {submitting ? 'Enviando…' : 'Confirmar pedido'}
-              </button>
-            </form>
-          </section>
-        )}
+                  ×
+                </button>
+              </div>
 
-        {success && (
-          <section className="store-order store-success">
-            <h2>Pedido recibido</h2>
-            <p>Gracias, recibimos tu pedido. Te vamos a contactar para coordinar la entrega.</p>
-            <button type="button" onClick={() => setSuccess(false)}>
-              Hacer otro pedido
-            </button>
-          </section>
+              {success ? (
+                <div className="store-success">
+                  <p>Gracias, recibimos tu pedido. Te vamos a contactar para coordinar la entrega.</p>
+                  <button type="button" onClick={closeCart}>
+                    Hacer otro pedido
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {cartItems.length === 0 ? (
+                    <p className="empty">Tu carrito está vacío.</p>
+                  ) : (
+                    <>
+                      <ul className="store-order-items">
+                        {cartItems.map((item) => (
+                          <li key={item.product._id} className="store-order-row">
+                            <span className="store-order-name">{item.product.name}</span>
+                            <div className="store-qty">
+                              <button type="button" onClick={() => changeQty(item.product._id, -1)}>
+                                -
+                              </button>
+                              <span>{item.quantity}</span>
+                              <button type="button" onClick={() => changeQty(item.product._id, 1)}>
+                                +
+                              </button>
+                            </div>
+                            <span className="store-order-subtotal">
+                              ${item.product.price * item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              className="store-remove-btn"
+                              onClick={() => removeFromCart(item.product._id)}
+                            >
+                              Quitar
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="store-order-total">
+                        Total: <strong>${cartTotal}</strong>
+                      </p>
+                    </>
+                  )}
+
+                  <form className="store-order-form" onSubmit={handleSubmit}>
+                    <label>
+                      Nombre *
+                      <input
+                        value={customerName}
+                        onChange={(event) => setCustomerName(event.target.value)}
+                        maxLength={MAX_LENGTH.name}
+                        autoComplete="name"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Teléfono *
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="381 412-3456"
+                        value={customerPhone}
+                        onChange={(event) => setCustomerPhone(event.target.value)}
+                        maxLength={MAX_LENGTH.phone}
+                        autoComplete="tel"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Dirección *
+                      <input
+                        value={address}
+                        onChange={(event) => setAddress(event.target.value)}
+                        maxLength={MAX_LENGTH.address}
+                        autoComplete="street-address"
+                        required
+                      />
+                    </label>
+                    <div className="store-location-field">
+                      <span className="store-location-label">Ubicación de entrega (opcional)</span>
+                      <LocationPicker value={location} onChange={setLocation} />
+                    </div>
+                    <label>
+                      Nota
+                      <input
+                        value={note}
+                        onChange={(event) => setNote(event.target.value)}
+                        maxLength={MAX_LENGTH.text}
+                      />
+                    </label>
+                    <label>
+                      Pago
+                      <select
+                        value={paymentMethod}
+                        onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
+                      >
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="TRANSFERENCIA">Transferencia</option>
+                      </select>
+                    </label>
+                    {submitError && <p className="alert">{submitError}</p>}
+                    <button
+                      type="submit"
+                      className="store-submit-btn"
+                      disabled={submitting || cartItems.length === 0}
+                    >
+                      {submitting ? 'Enviando…' : 'Confirmar pedido'}
+                    </button>
+                  </form>
+                </>
+              )}
+            </section>
+          </div>
         )}
       </main>
+
+      <footer className="store-footer">
+        <div className="store-footer-brand">
+          <strong>Azahares</strong>
+          <span>Agua y soda a domicilio</span>
+        </div>
+        <p className="store-footer-copy">© 2026 Azahares</p>
+      </footer>
     </div>
   )
 }
