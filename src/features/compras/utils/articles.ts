@@ -1,17 +1,15 @@
 import type { Product } from '@/features/productos/types'
-import type { ArticleType, Container, Supply } from '@/features/stock/types'
+import type { ArticleType, Container } from '@/features/stock/types'
 import type { PurchasableArticle } from '../types'
 
 export const ARTICLE_GROUPS: { type: ArticleType; label: string }[] = [
   { type: 'product', label: 'Productos' },
   { type: 'container', label: 'Envases vacíos' },
-  { type: 'supply', label: 'Insumos' },
 ]
 
 export function purchasableArticles(
   products: Product[],
   containers: Container[],
-  supplies: Supply[],
 ): PurchasableArticle[] {
   return [
     ...products
@@ -20,7 +18,6 @@ export function purchasableArticles(
     ...containers
       .filter((container) => container.active)
       .map((container) => toArticle('container', container, 'unidades', container.cost)),
-    ...supplies.map((supply) => toArticle('supply', supply, supply.unit)),
   ]
 }
 

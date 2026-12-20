@@ -5,7 +5,6 @@ import type { DailyAlert, DailyReport } from '../types'
 export function buildAlerts({
   pendingOrders,
   lowStockProducts,
-  lowStockSupplies,
 }: DailyReport['alerts']): DailyAlert[] {
   const alerts: DailyAlert[] = []
 
@@ -25,14 +24,6 @@ export function buildAlerts({
       id: `product-${product._id}`,
       text: `Queda poco de ${product.name}: ${product.stock} (mínimo ${product.minStock})`,
       to: '/productos',
-    })
-  }
-
-  for (const supply of lowStockSupplies) {
-    alerts.push({
-      id: `supply-${supply._id}`,
-      text: `Queda poco de ${supply.name}: ${supply.stock} ${supply.unit} (mínimo ${supply.minStock})`,
-      to: '/stock',
     })
   }
 

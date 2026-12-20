@@ -3,9 +3,9 @@ import type { Product } from '@/features/productos/types'
 import type {
   Container,
   ContainerInput,
+  ContainerUpdate,
   InventoryMovement,
   MovementInput,
-  Supply,
   TruckAction,
 } from '../types'
 
@@ -17,12 +17,13 @@ export const stockApi = {
 
   listContainers: () => api.get<Container[]>('/containers'),
   createContainer: (input: ContainerInput) => api.post<Container>('/containers', input),
+  updateContainer: (id: string, input: ContainerUpdate) =>
+    api.patch<Container>(`/containers/${id}`, input),
   registerEmpty: (id: string, quantity: number, reason?: string) =>
     api.post<Container>(`/inventory/containers/${id}/empty`, { quantity, reason }),
-  moveTruck: (id: string, action: TruckAction, quantity: number) =>
-    api.post<Container>(`/inventory/containers/${id}/truck`, { action, quantity }),
+  // Al descargar, `empty` son los vacíos que vuelven en el camión (suman a vacíos).
+  moveTruck: (id: string, action: TruckAction, quantity: number, empty = 0) =>
+    api.post<Container>(`/inventory/containers/${id}/truck`, { action, quantity, empty }),
   fill: (container: string, quantity: number) =>
     api.post<Container>('/inventory/fillings', { container, quantity }),
-
-  listSupplies: () => api.get<Supply[]>('/inventory/supplies'),
 }

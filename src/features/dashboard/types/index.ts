@@ -1,5 +1,3 @@
-import type { Supply } from '@/features/stock/types'
-
 export interface SalesSummary {
   tickets: number
   sold: number
@@ -22,10 +20,6 @@ export interface LowStockProduct {
   minStock: number
 }
 
-export interface LowStockSupply extends LowStockProduct {
-  unit: Supply['unit']
-}
-
 // Respuesta de GET /reports/daily.
 export interface DailyReport {
   day: string
@@ -34,7 +28,6 @@ export interface DailyReport {
   alerts: {
     pendingOrders: number
     lowStockProducts: LowStockProduct[]
-    lowStockSupplies: LowStockSupply[]
   }
 }
 
