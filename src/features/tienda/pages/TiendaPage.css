@@ -1,6 +1,8 @@
 /* Tienda */
 .store-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--celeste);
 }
 
@@ -113,6 +115,7 @@
 }
 
 .store-main {
+  flex: 1;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
@@ -412,7 +415,7 @@
   }
 
   .store-header-actions {
-    gap: 10px;
+    gap: 28px;
   }
 
   .store-login-link {
@@ -420,7 +423,7 @@
   }
 
   .store-hero {
-    padding: 24px 16px 4px;
+    padding: 28px 16px 32px;
   }
 
   .store-main {
