@@ -3,9 +3,9 @@ import { ApiError } from '@/shared/api'
 import { MAX_LENGTH, missingRequired } from '@/shared/utils'
 import type { Product } from '@/features/productos/types'
 import { stockApi } from '../api/stock.api'
+import { MovementHistory } from '../components/MovementHistory'
 import type {
   Container,
-  ContainerStockKind,
   ContainerType,
   InventoryMovement,
   MovementType,
@@ -13,27 +13,10 @@ import type {
 } from '../types'
 import './StockPage.css'
 
-const stockLabels: Record<ContainerStockKind, string> = {
-  vacio: 'Vacíos',
-  lleno: 'Llenos',
-  camion: 'Camión',
-}
-
-function articleName(article: InventoryMovement['article']): string {
-  if (!article) return '(eliminado)'
-  return typeof article === 'string' ? article : article.name
-}
-
 const movementHints: Record<MovementType, string> = {
   ingreso: 'Suma unidades al stock: devoluciones, conteos que dieron de más…',
   egreso: 'Resta unidades del stock: roturas, vencimientos, pérdidas, consumo interno…',
   ajuste: 'Deja el stock en lo que dio el conteo físico. En el historial queda la diferencia.',
-}
-
-// En el historial el ajuste guarda la diferencia, así que se muestra con signo.
-function movementQuantity(movement: InventoryMovement): string {
-  if (movement.type === 'ajuste' && movement.quantity > 0) return `+${movement.quantity}`
-  return String(movement.quantity)
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -578,30 +561,7 @@ function StockPage() {
       {loading ? (
         <p className="page-loading">Cargando…</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Artículo</th>
-              <th>Stock</th>
-              <th>Cantidad</th>
-              <th>Motivo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {movements.map((movement) => (
-              <tr key={movement._id}>
-                <td>{new Date(movement.createdAt).toLocaleString()}</td>
-                <td>{movement.type}</td>
-                <td>{articleName(movement.article)}</td>
-                <td>{movement.stock ? stockLabels[movement.stock] : '—'}</td>
-                <td>{movementQuantity(movement)}</td>
-                <td>{movement.reason ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <MovementHistory movements={movements} />
       )}
     </section>
   )
