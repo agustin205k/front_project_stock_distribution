@@ -1,20 +1,31 @@
-import type { Zone } from '../types'
+import type { Department, Municipality } from '../types'
+import { municipalityLabel } from '../utils/areas'
 
 interface ClientFiltersProps {
   search: string
-  zoneId: string
-  zones: Zone[]
+  departmentCode: string
+  municipalityCode: string
+  departments: Department[]
+  municipalities: Municipality[]
   onSearchChange: (search: string) => void
-  onZoneChange: (zoneId: string) => void
+  onDepartmentChange: (code: string) => void
+  onMunicipalityChange: (code: string) => void
 }
 
 export function ClientFilters({
   search,
-  zoneId,
-  zones,
+  departmentCode,
+  municipalityCode,
+  departments,
+  municipalities,
   onSearchChange,
-  onZoneChange,
+  onDepartmentChange,
+  onMunicipalityChange,
 }: ClientFiltersProps) {
+  const municipalityOptions = municipalities.filter(
+    (municipality) => municipality.department === departmentCode,
+  )
+
   return (
     <div className="card form-grid">
       <label>
@@ -27,12 +38,35 @@ export function ClientFilters({
         />
       </label>
       <label>
-        Filtrar por zona
-        <select value={zoneId} onChange={(event) => onZoneChange(event.target.value)}>
-          <option value="">Todas las zonas</option>
-          {zones.map((zone) => (
-            <option key={zone._id} value={zone._id}>
-              {zone.name}
+        Filtrar por departamento
+        <select
+          value={departmentCode}
+          onChange={(event) => {
+            onDepartmentChange(event.target.value)
+            onMunicipalityChange('')
+          }}
+        >
+          <option value="">Todos los departamentos</option>
+          {departments.map((department) => (
+            <option key={department.code} value={department.code}>
+              {department.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Filtrar por municipio
+        <select
+          value={municipalityCode}
+          onChange={(event) => onMunicipalityChange(event.target.value)}
+          disabled={!departmentCode}
+        >
+          <option value="">
+            {departmentCode ? 'Todos los municipios' : 'Elegí un departamento'}
+          </option>
+          {municipalityOptions.map((municipality) => (
+            <option key={municipality.code} value={municipality.code}>
+              {municipalityLabel(municipality)}
             </option>
           ))}
         </select>

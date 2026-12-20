@@ -1,3 +1,13 @@
 .client-location {
   grid-column: 1 / -1;
 }
+
+.client-form-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.table td button.client-edit {
+  background: var(--azul);
+}
+

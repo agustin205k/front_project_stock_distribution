@@ -72,9 +72,9 @@ function DeliveryClientsMap() {
   const legs = ordered.map((client, index) =>
     isValidPoint(origin) ? distanceKm(index === 0 ? origin : ordered[index - 1], client) : null,
   )
-  // Limitación del modelo actual: `Zone` solo guarda un punto central (lat/lng), sin radio ni
-  // polígono. Por eso no se dibuja el área de la zona: solo ese punto, si existe. Los clientes
-  // de la zona (marcadores) son lo que delimita visualmente el recorrido.
+  // Cada `Zone` es la configuración de reparto de un municipio y guarda un punto interior del
+  // municipio (lat/lng). Acá se marca ese punto; los clientes (marcadores) son lo que delimita
+  // visualmente el recorrido.
   const zoneCenters = selectedZones.flatMap((zone) =>
     isValidPoint(zone)
       ? [{ _id: zone._id, name: zone.name, color: zone.color, lat: zone.lat, lng: zone.lng }]
@@ -106,9 +106,9 @@ function DeliveryClientsMap() {
           </select>
         </label>
         <label>
-          Zona
+          Municipio
           <select value={zoneId} onChange={(event) => setZoneId(event.target.value)}>
-            <option value="">Todas las zonas del día</option>
+            <option value="">Todos los municipios del día</option>
             {dayZones.map((zone) => (
               <option key={zone._id} value={zone._id}>
                 {zone.name}
@@ -143,11 +143,11 @@ function DeliveryClientsMap() {
       {loading ? (
         <p className="page-loading">Cargando clientes…</p>
       ) : error ? null : zones.length === 0 ? (
-        <p className="empty">Todavía no hay zonas cargadas. Un administrador debe crearlas.</p>
+        <p className="empty">Todavía no hay municipios con días de reparto. Un administrador debe cargarlos en Clientes.</p>
       ) : dayZones.length === 0 ? (
-        <p className="empty">No hay zonas con reparto este día.</p>
+        <p className="empty">No hay municipios con reparto este día.</p>
       ) : dayClients.length === 0 ? (
-        <p className="empty">No hay clientes activos en las zonas de este día.</p>
+        <p className="empty">No hay clientes activos en los municipios de este día.</p>
       ) : (
         <>
           <p className="clients-map-summary">
@@ -167,7 +167,7 @@ function DeliveryClientsMap() {
                 radius={8}
                 pathOptions={{ color: zone.color ?? '#15618f', fillOpacity: 0.4 }}
               >
-                <Tooltip>Centro de la zona {zone.name}</Tooltip>
+                <Tooltip>Centro del municipio {zone.name}</Tooltip>
               </CircleMarker>
             ))}
             {isValidPoint(origin) && (
@@ -196,7 +196,7 @@ function DeliveryClientsMap() {
                   {client.zone && (
                     <>
                       <br />
-                      Zona: {client.zone.name}
+                      Municipio: {client.zone.name}
                     </>
                   )}
                   {legs[index] !== null && (

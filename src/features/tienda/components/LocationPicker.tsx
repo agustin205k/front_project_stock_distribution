@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -24,6 +25,9 @@ export type Location = { lat: number; lng: number }
 type LocationPickerProps = {
   value: Location | null
   onChange: (value: Location | null) => void
+  hint?: string
+  // Capas extra dentro del mapa, por ejemplo los límites de los departamentos.
+  children?: ReactNode
 }
 
 function ClickHandler({ onChange }: { onChange: (value: Location) => void }) {
@@ -36,10 +40,15 @@ function ClickHandler({ onChange }: { onChange: (value: Location) => void }) {
   return null
 }
 
-export function LocationPicker({ value, onChange }: LocationPickerProps) {
+export function LocationPicker({
+  value,
+  onChange,
+  hint = 'Tocá el mapa para marcar la ubicación de entrega.',
+  children,
+}: LocationPickerProps) {
   return (
     <div className="store-location">
-      <p className="store-location-hint">Tocá el mapa para marcar la ubicación de entrega.</p>
+      <p className="store-location-hint">{hint}</p>
       <MapContainer
         center={value ? [value.lat, value.lng] : DEFAULT_CENTER}
         zoom={DEFAULT_ZOOM}
@@ -49,6 +58,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        {children}
         <ClickHandler onChange={onChange} />
         {value && (
           <Marker
