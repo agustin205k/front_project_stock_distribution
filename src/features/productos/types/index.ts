@@ -7,6 +7,11 @@ export interface PriceChange {
   changedBy?: string | null
 }
 
+export interface ProductImage {
+  url: string
+  publicId: string
+}
+
 export interface Product {
   _id: string
   name: string
@@ -17,6 +22,7 @@ export interface Product {
   minStock: number
   visibleInStore: boolean
   active: boolean
+  image?: ProductImage | null
   priceHistory?: PriceChange[]
 }
 

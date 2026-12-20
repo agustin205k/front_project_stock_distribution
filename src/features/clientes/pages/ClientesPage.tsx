@@ -6,7 +6,7 @@ import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Zone } from '../types'
 import { filterClients } from '../utils/filterClients'
 import { nearestZone } from '../utils/nearestZone'
-import { normalizePhone } from '../utils/phone'
+import { MAX_LENGTH, missingRequired, normalizePhone } from '@/shared/utils'
 import './ClientesPage.css'
 
 function ClientesPage() {
@@ -52,6 +52,11 @@ function ClientesPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const missing = missingRequired([['Nombre', name]])
+    if (missing) {
+      setError(missing)
+      return
+    }
     const whatsapp = phone.trim() ? normalizePhone(phone) : undefined
     if (whatsapp === null) {
       setError('El WhatsApp no es válido: escribí característica y número, como 381 412-3456')
@@ -64,11 +69,12 @@ function ClientesPage() {
       return
     }
     setSaving(true)
+    setError(null)
     try {
       await clientesApi.create({
-        name,
+        name: name.trim(),
         phone: whatsapp,
-        address,
+        address: address.trim(),
         lat: location?.lat,
         lng: location?.lng,
         zone: zone || null,
@@ -109,20 +115,31 @@ function ClientesPage() {
       <form className="card form-grid" onSubmit={handleSubmit}>
         <label>
           Nombre
-          <input value={name} onChange={(event) => setName(event.target.value)} required />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={MAX_LENGTH.name}
+            required
+          />
         </label>
         <label>
           WhatsApp
           <input
             type="tel"
+            inputMode="tel"
             placeholder="381 412-3456"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
+            maxLength={MAX_LENGTH.phone}
           />
         </label>
         <label>
           Dirección
-          <input value={address} onChange={(event) => setAddress(event.target.value)} />
+          <input
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            maxLength={MAX_LENGTH.address}
+          />
         </label>
         <label>
           Zona
