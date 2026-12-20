@@ -40,8 +40,8 @@ function ProduccionPage() {
     event.preventDefault()
     setSaving(true)
     try {
-      const result = await stockApi.fill(fillContainer, Number(fillQuantity))
-      setNotice(`Se llenaron ${fillQuantity} x ${result.container.name}.`)
+      const container = await stockApi.fill(fillContainer, Number(fillQuantity))
+      setNotice(`Se llenaron ${fillQuantity} x ${container.name}.`)
       setFillQuantity('')
       setError(null)
       await load()
