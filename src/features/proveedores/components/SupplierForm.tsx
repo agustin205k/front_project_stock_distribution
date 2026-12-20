@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import { MAX_LENGTH, PHONE_ERROR, missingRequired, normalizePhone } from '@/shared/utils'
 import type { Supplier, SupplierInput } from '../types'
 
 // Con `supplier` edita ese proveedor; sin él, da de alta uno nuevo.
@@ -21,6 +22,16 @@ export function SupplierForm({ supplier, onSave, onCancel }: SupplierFormProps) 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const missing = missingRequired([['Nombre', name]])
+    if (missing) {
+      setError(missing)
+      return
+    }
+    // El teléfono es opcional, pero si se escribe tiene que ser válido (fijo o celular).
+    if (phone.trim() && !normalizePhone(phone)) {
+      setError(PHONE_ERROR)
+      return
+    }
     setSaving(true)
     setError(null)
     try {
@@ -59,23 +70,48 @@ export function SupplierForm({ supplier, onSave, onCancel }: SupplierFormProps) 
       <div className="form-grid">
         <label>
           Nombre
-          <input value={name} onChange={(event) => setName(event.target.value)} required />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={MAX_LENGTH.name}
+            required
+          />
         </label>
         <label>
           Contacto
-          <input value={contactName} onChange={(event) => setContactName(event.target.value)} />
+          <input
+            value={contactName}
+            onChange={(event) => setContactName(event.target.value)}
+            maxLength={MAX_LENGTH.name}
+          />
         </label>
         <label>
           Teléfono
-          <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
+          <input
+            type="tel"
+            inputMode="tel"
+            placeholder="381 412-3456"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            maxLength={MAX_LENGTH.phone}
+          />
         </label>
         <label>
           Email
-          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            maxLength={MAX_LENGTH.email}
+          />
         </label>
         <label>
           Dirección
-          <input value={address} onChange={(event) => setAddress(event.target.value)} />
+          <input
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            maxLength={MAX_LENGTH.address}
+          />
         </label>
         <label>
           Qué vende
@@ -83,6 +119,7 @@ export function SupplierForm({ supplier, onSave, onCancel }: SupplierFormProps) 
             placeholder="Separado por comas: gas, sifones"
             value={products}
             onChange={(event) => setProducts(event.target.value)}
+            maxLength={MAX_LENGTH.text}
           />
         </label>
         <button type="submit" disabled={saving || !name.trim()}>

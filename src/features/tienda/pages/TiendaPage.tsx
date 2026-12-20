@@ -4,6 +4,13 @@ import { createStoreOrder, listStoreProducts } from '../api/tienda.api'
 import { LocationPicker, type Location } from '../components/LocationPicker'
 import type { Product, ProductCategory } from '@/features/productos/types'
 import type { PaymentMethod } from '@/features/pedidos/types'
+import {
+  MAX_LENGTH,
+  PHONE_ERROR,
+  cloudinaryImage,
+  missingRequired,
+  normalizePhone,
+} from '@/shared/utils'
 import './TiendaPage.css'
 
 const CATEGORY_ORDER: ProductCategory[] = ['AGUA', 'SODA', 'DISPENSER', 'OTRO']
@@ -94,15 +101,29 @@ function TiendaPage() {
       setSubmitError('Agregá al menos un producto al pedido')
       return
     }
+    const missing = missingRequired([
+      ['Nombre', customerName],
+      ['Teléfono', customerPhone],
+      ['Dirección', address],
+    ])
+    if (missing) {
+      setSubmitError(missing)
+      return
+    }
+    const phone = normalizePhone(customerPhone)
+    if (!phone) {
+      setSubmitError(PHONE_ERROR)
+      return
+    }
     setSubmitting(true)
     setSubmitError(null)
     try {
       await createStoreOrder({
-        customerName,
-        customerPhone: customerPhone || undefined,
-        address: address || undefined,
+        customerName: customerName.trim(),
+        customerPhone: phone,
+        address: address.trim(),
         ...(location ? { lat: location.lat, lng: location.lng } : {}),
-        note: note || undefined,
+        note: note.trim() || undefined,
         paymentMethod,
         items: cartItems.map((item) => ({
           product: item.product._id,
@@ -173,6 +194,14 @@ function TiendaPage() {
                       className={`store-card store-card--${category.toLowerCase()}`}
                     >
                       <span className="store-card-icon" aria-hidden="true" />
+                      {product.image && (
+                        <img
+                          className="store-card-image"
+                          src={cloudinaryImage(product.image.url, 600)}
+                          alt={product.name}
+                          loading="lazy"
+                        />
+                      )}
                       <div className="store-card-body">
                         <p className="store-category">{CATEGORY_LABELS[product.category]}</p>
                         <h3>{product.name}</h3>
@@ -248,20 +277,33 @@ function TiendaPage() {
                 <input
                   value={customerName}
                   onChange={(event) => setCustomerName(event.target.value)}
+                  maxLength={MAX_LENGTH.name}
+                  autoComplete="name"
                   required
                 />
               </label>
               <label>
                 Teléfono *
                 <input
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="381 412-3456"
                   value={customerPhone}
                   onChange={(event) => setCustomerPhone(event.target.value)}
+                  maxLength={MAX_LENGTH.phone}
+                  autoComplete="tel"
                   required
                 />
               </label>
               <label>
                 Dirección *
-                <input value={address} onChange={(event) => setAddress(event.target.value)} required />
+                <input
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  maxLength={MAX_LENGTH.address}
+                  autoComplete="street-address"
+                  required
+                />
               </label>
               <div className="store-location-field">
                 <span className="store-location-label">Ubicación de entrega (opcional)</span>
@@ -269,7 +311,11 @@ function TiendaPage() {
               </div>
               <label>
                 Nota
-                <input value={note} onChange={(event) => setNote(event.target.value)} />
+                <input
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  maxLength={MAX_LENGTH.text}
+                />
               </label>
               <label>
                 Pago

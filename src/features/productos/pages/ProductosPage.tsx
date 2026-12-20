@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import {
+  IMAGE_ACCEPT,
+  MAX_LENGTH,
+  cloudinaryImage,
+  missingRequired,
+  prepareImage,
+} from '@/shared/utils'
 import { productosApi } from '../api/productos.api'
 import type { Product, ProductCategory, ProductInput } from '../types'
+import './ProductosPage.css'
 
 const categories: ProductCategory[] = ['AGUA', 'SODA', 'DISPENSER', 'OTRO']
 
@@ -38,6 +46,20 @@ function ProductosPage() {
   const [visibleInStore, setVisibleInStore] = useState(true)
   const [active, setActive] = useState(true)
 
+  // Imagen: se elige un archivo local y se sube recién al guardar el producto.
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [removeImage, setRemoveImage] = useState(false)
+  const [preparingImage, setPreparingImage] = useState(false)
+
+  // Libera la vista previa local cuando cambia o se desmonta la página.
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview)
+    }
+  }, [imagePreview])
+
   // Cambio rápido de precio desde la tabla
   const [priceEditId, setPriceEditId] = useState<string | null>(null)
   const [newPrice, setNewPrice] = useState('')
@@ -57,7 +79,37 @@ function ProductosPage() {
     load()
   }, [load])
 
+  function clearImageSelection() {
+    setImageFile(null)
+    setImagePreview(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  function resetImage() {
+    clearImageSelection()
+    setRemoveImage(false)
+  }
+
+  async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setPreparingImage(true)
+    try {
+      const prepared = await prepareImage(file)
+      setImageFile(prepared)
+      setImagePreview(URL.createObjectURL(prepared))
+      setRemoveImage(false)
+      setError(null)
+    } catch (err) {
+      clearImageSelection()
+      setError(err instanceof Error ? err.message : 'No se pudo usar la imagen')
+    } finally {
+      setPreparingImage(false)
+    }
+  }
+
   function resetForm() {
+    resetImage()
     setEditingId(null)
     setName('')
     setCategory('AGUA')
@@ -70,6 +122,7 @@ function ProductosPage() {
   }
 
   function startEdit(product: Product) {
+    resetImage()
     setEditingId(product._id)
     setName(product.name)
     setCategory(product.category)
@@ -86,6 +139,11 @@ function ProductosPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const missing = missingRequired([['Nombre', name]])
+    if (missing) {
+      setError(missing)
+      return
+    }
     setSaving(true)
     const payload: ProductInput = {
       name: name.trim(),
@@ -99,10 +157,10 @@ function ProductosPage() {
     }
     try {
       if (editingId) {
-        await productosApi.update(editingId, payload)
+        await productosApi.update(editingId, payload, { image: imageFile, removeImage })
         setNotice(`Producto "${payload.name}" actualizado`)
       } else {
-        await productosApi.create(payload)
+        await productosApi.create(payload, imageFile)
         setNotice(`Producto "${payload.name}" creado`)
       }
       resetForm()
@@ -158,6 +216,9 @@ function ProductosPage() {
 
   const editingProduct = products.find((product) => product._id === editingId)
   const history = [...(editingProduct?.priceHistory ?? [])].reverse().slice(0, 10)
+  // Vista previa: la imagen nueva elegida o, si no se va a quitar, la actual.
+  const currentImage = editingProduct?.image && !removeImage ? editingProduct.image.url : null
+  const shownImage = imagePreview ?? (currentImage ? cloudinaryImage(currentImage, 320) : null)
   const term = search.trim().toLowerCase()
   const filtered = term
     ? products.filter(
@@ -182,7 +243,12 @@ function ProductosPage() {
         <form className="form-grid" onSubmit={handleSubmit}>
           <label>
             Nombre
-            <input value={name} onChange={(event) => setName(event.target.value)} required />
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={MAX_LENGTH.name}
+              required
+            />
           </label>
           <label>
             Categoría
@@ -258,7 +324,43 @@ function ProductosPage() {
               <option value="inactivo">Inactivo</option>
             </select>
           </label>
-          <button type="submit" disabled={saving}>
+          <div className="product-image-field">
+            <label>
+              Imagen
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={IMAGE_ACCEPT}
+                onChange={handleImageChange}
+                disabled={saving || preparingImage}
+              />
+            </label>
+            <p className="product-image-hint">
+              JPG, PNG o WebP. Se achica a 1600 px y se sube al guardar el producto.
+            </p>
+            {preparingImage && <p className="product-image-hint">Preparando imagen…</p>}
+            {shownImage && (
+              <div className="product-image-preview">
+                <img src={shownImage} alt="Vista previa del producto" />
+                <button
+                  type="button"
+                  onClick={imageFile ? clearImageSelection : () => setRemoveImage(true)}
+                  disabled={saving}
+                >
+                  {imageFile ? 'Descartar imagen nueva' : 'Quitar imagen'}
+                </button>
+              </div>
+            )}
+            {removeImage && (
+              <p className="product-image-hint">
+                La imagen se quitará al guardar.{' '}
+                <button type="button" onClick={() => setRemoveImage(false)} disabled={saving}>
+                  Deshacer
+                </button>
+              </p>
+            )}
+          </div>
+          <button type="submit" disabled={saving || preparingImage}>
             {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar producto'}
           </button>
           {editingId && (
@@ -323,8 +425,24 @@ function ProductosPage() {
             {filtered.map((product) => (
               <tr key={product._id}>
                 <td>
-                  {product.name}
-                  {!product.active && <span className="badge badge-anulado">inactivo</span>}
+                  <div className="product-name-cell">
+                    {product.image ? (
+                      <img
+                        className="product-thumb"
+                        src={cloudinaryImage(product.image.url, 96)}
+                        alt=""
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="product-thumb product-thumb--empty" aria-hidden="true" />
+                    )}
+                    <span>
+                      {product.name}
+                      {!product.active && <span className="badge badge-anulado">inactivo</span>}
+                    </span>
+                  </div>
                 </td>
                 <td>{product.category}</td>
                 <td>

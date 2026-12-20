@@ -108,6 +108,9 @@ input:focus, select:focus {
 
 /* Login */
 .login-screen {
+  --login-card-ancho: 380px;
+  position: relative;
+  overflow: hidden;
   min-height: 100vh;
   display: grid;
   place-items: center;
@@ -115,10 +118,32 @@ input:focus, select:focus {
   background: var(--cielo);
 }
 
+/* Logo de fondo: todo el alto y unos 300 px más ancho que la tarjeta, centrado detrás. */
+.login-screen::before {
+  content: '';
+  position: absolute;
+  border-right: 2px solid var(--azul);
+  border-left: 2px solid var(--azul);
+  inset: 0 auto;
+  left: 50%;
+  width: min(100%, calc(var(--login-card-ancho) + 300px));
+  transform: translateX(-50%);
+  /* Capa azul noche semitransparente encima para oscurecer el logo. */
+  background:
+    linear-gradient(rgb(7 29 43 / 0.45), rgb(7 29 43 / 0.45)),
+    url('../assets/imgs/logo.jpeg') center / cover no-repeat;
+}
+
+/* Tarjeta translúcida: deja ver el logo desenfocado detrás. */
 .login-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 380px;
-  background: var(--fondo);
+  max-width: var(--login-card-ancho);
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-radius: var(--radio-grande);
   box-shadow: var(--sombra);
   padding: 32px;

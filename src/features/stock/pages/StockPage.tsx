@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import { MAX_LENGTH, missingRequired } from '@/shared/utils'
 import type { Product } from '@/features/productos/types'
 import { stockApi } from '../api/stock.api'
 import type {
@@ -101,7 +102,7 @@ function StockPage() {
           articleType: 'product',
           article,
           quantity: Number(quantity),
-          reason,
+          reason: reason.trim(),
         }),
       'No se pudo registrar el movimiento',
     )
@@ -114,10 +115,15 @@ function StockPage() {
 
   async function handleCreateContainer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const missing = missingRequired([['Nombre del envase', containerName]])
+    if (missing) {
+      setError(missing)
+      return
+    }
     const ok = await run(
       () =>
         stockApi.createContainer({
-          name: containerName,
+          name: containerName.trim(),
           type: containerType,
           capacityLiters: Number(capacity),
           gasPerUnit: gasPerUnit === '' ? 0 : Number(gasPerUnit),
@@ -134,7 +140,8 @@ function StockPage() {
   async function handleRegisterEmpty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const ok = await run(
-      () => stockApi.registerEmpty(emptyContainer, Number(emptyQuantity), emptyReason || undefined),
+      () =>
+        stockApi.registerEmpty(emptyContainer, Number(emptyQuantity), emptyReason.trim() || undefined),
       'No se pudieron registrar los envases vacíos',
     )
     if (ok) {
@@ -261,6 +268,7 @@ function StockPage() {
             Motivo
             <input
               value={emptyReason}
+              maxLength={MAX_LENGTH.text}
               placeholder="Compra, devolución de clientes…"
               onChange={(event) => setEmptyReason(event.target.value)}
             />
@@ -320,6 +328,7 @@ function StockPage() {
             Nombre
             <input
               value={containerName}
+              maxLength={MAX_LENGTH.name}
               placeholder="Sifón 1.5 L"
               onChange={(event) => setContainerName(event.target.value)}
               required
@@ -397,7 +406,11 @@ function StockPage() {
           </label>
           <label>
             Motivo
-            <input value={reason} onChange={(event) => setReason(event.target.value)} />
+            <input
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              maxLength={MAX_LENGTH.text}
+            />
           </label>
           <button type="submit" disabled={saving}>
             {saving ? 'Registrando…' : 'Registrar movimiento'}
