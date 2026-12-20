@@ -42,8 +42,12 @@ export interface ContainerInput {
   type: ContainerType
   capacityLiters: number
   gasPerUnit?: number
+  cost?: number
   emptyStock?: number
 }
+
+// Datos editables de un envase. El stock no: cambia solo con movimientos de inventario.
+export type ContainerUpdate = Partial<Omit<ContainerInput, 'emptyStock'>> & { active?: boolean }
 
 export type TruckAction = 'cargar' | 'descargar'
 
