@@ -368,6 +368,14 @@ function TiendaPage() {
           </section>
         )}
       </main>
+
+      <footer className="store-footer">
+        <div className="store-footer-brand">
+          <strong>Azahares</strong>
+          <span>Agua y soda a domicilio</span>
+        </div>
+        <p className="store-footer-copy">© 2026 Azahares</p>
+      </footer>
     </div>
   )
 }

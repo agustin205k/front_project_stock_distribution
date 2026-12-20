@@ -448,3 +448,39 @@
   color: var(--suave);
   margin-bottom: 16px;
 }
+
+.store-footer {
+  position: relative;
+  padding: 28px 40px;
+  background: var(--noche);
+  color: #d7ebf5;
+  text-align: center;
+}
+
+.store-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--cerros);
+}
+
+.store-footer-brand strong {
+  display: block;
+  font-family: var(--titulo);
+  font-size: 24px;
+  color: #fff;
+}
+
+.store-footer-brand span {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brote);
+}
+
+.store-footer-copy {
+  margin-top: 12px;
+  font-size: var(--t-chico);
+  color: #9fc3d6;
+}
