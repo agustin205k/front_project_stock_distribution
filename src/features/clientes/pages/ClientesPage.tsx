@@ -1,36 +1,51 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
 import { LocationPicker, type Location } from '@/features/tienda/components/LocationPicker'
 import { clientesApi } from '../api/clientes.api'
+import { zonasApi } from '../api/zonas.api'
+import { AreaLayer } from '../components/AreaLayer'
 import { ClientFilters } from '../components/ClientFilters'
-import type { Client, Zone } from '../types'
-import { filterClients } from '../utils/filterClients'
-import { nearestZone } from '../utils/nearestZone'
+import type { Client, Department, Municipality } from '../types'
+import { departmentName, findArea, municipalityLabel, municipalityName } from '../utils/areas'
+import { clientDepartment, filterClients } from '../utils/filterClients'
 import { MAX_LENGTH, missingRequired, normalizePhone } from '@/shared/utils'
 import './ClientesPage.css'
 
+function clientLocation(client: Client): Location | null {
+  return typeof client.lat === 'number' && typeof client.lng === 'number'
+    ? { lat: client.lat, lng: client.lng }
+    : null
+}
+
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
-  const [zones, setZones] = useState<Zone[]>([])
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [municipalities, setMunicipalities] = useState<Municipality[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
-  const [zone, setZone] = useState('')
+  const [department, setDepartment] = useState('')
+  const [municipality, setMunicipality] = useState('')
   const [location, setLocation] = useState<Location | null>(null)
   const [search, setSearch] = useState('')
-  const [zoneFilter, setZoneFilter] = useState('')
+  const [departmentFilter, setDepartmentFilter] = useState('')
+  const [municipalityFilter, setMunicipalityFilter] = useState('')
   const [saving, setSaving] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const load = useCallback(async () => {
     try {
-      const [clientList, zoneList] = await Promise.all([
+      const [clientList, departmentList, municipalityList] = await Promise.all([
         clientesApi.list(),
-        clientesApi.listZones(),
+        zonasApi.listDepartments(),
+        zonasApi.listMunicipalities(),
       ])
       setClients(clientList)
-      setZones(zoneList)
+      setDepartments(departmentList)
+      setMunicipalities(municipalityList)
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los clientes')
@@ -43,11 +58,52 @@ function ClientesPage() {
     load()
   }, [load])
 
-  // Al marcar el mapa se propone la zona más cercana; después se puede cambiar a mano.
+  const municipalityByCode = (code: string) => municipalities.find((item) => item.code === code)
+
+  // Al marcar el mapa se eligen solos el departamento y el municipio donde cae el punto.
+  // Después se pueden cambiar a mano.
   function handleLocationChange(point: Location | null) {
     setLocation(point)
-    const suggested = point && nearestZone(point, zones)
-    if (suggested) setZone(suggested._id)
+    if (!point) return
+    const found = findArea(point, municipalities)
+    if (found) {
+      setDepartment(found.department)
+      setMunicipality(found.code)
+      return
+    }
+    // Zona sin gobierno local (algunas áreas de montaña): solo el departamento.
+    const foundDepartment = findArea(point, departments)
+    if (foundDepartment) {
+      setDepartment(foundDepartment.code)
+      setMunicipality('')
+    }
+  }
+
+  function handleDepartmentChange(code: string) {
+    setDepartment(code)
+    if (municipalityByCode(municipality)?.department !== code) setMunicipality('')
+  }
+
+  function resetForm() {
+    setEditingId(null)
+    setName('')
+    setPhone('')
+    setAddress('')
+    setDepartment('')
+    setMunicipality('')
+    setLocation(null)
+  }
+
+  function startEdit(client: Client) {
+    setEditingId(client._id)
+    setName(client.name)
+    setPhone(client.phone ?? '')
+    setAddress(client.address ?? '')
+    setDepartment(clientDepartment(client) ?? '')
+    setMunicipality(client.municipality ?? '')
+    setLocation(clientLocation(client))
+    setError(null)
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +119,11 @@ function ClientesPage() {
       return
     }
     const repeated =
-      whatsapp && clients.find((client) => client.phone && normalizePhone(client.phone) === whatsapp)
+      whatsapp &&
+      clients.find(
+        (client) =>
+          client._id !== editingId && client.phone && normalizePhone(client.phone) === whatsapp,
+      )
     if (repeated) {
       setError(`Ya hay un cliente con ese WhatsApp: ${repeated.name}`)
       return
@@ -71,37 +131,50 @@ function ClientesPage() {
     setSaving(true)
     setError(null)
     try {
-      await clientesApi.create({
+      const input = {
         name: name.trim(),
         phone: whatsapp,
         address: address.trim(),
-        lat: location?.lat,
-        lng: location?.lng,
-        zone: zone || null,
-      })
-      setName('')
-      setPhone('')
-      setAddress('')
-      setZone('')
-      setLocation(null)
+        municipality: municipality || null,
+      }
+      if (editingId) {
+        // Al editar se mandan siempre las coordenadas: null quita la ubicación.
+        await clientesApi.update(editingId, {
+          ...input,
+          lat: location?.lat ?? null,
+          lng: location?.lng ?? null,
+        })
+      } else {
+        await clientesApi.create({ ...input, lat: location?.lat, lng: location?.lng })
+      }
+      resetForm()
       await load()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No se pudo crear el cliente')
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : editingId
+            ? 'No se pudo actualizar el cliente'
+            : 'No se pudo crear el cliente',
+      )
     } finally {
       setSaving(false)
     }
   }
 
-  async function handleRemove(id: string) {
+  async function handleRemove(client: Client) {
+    if (!window.confirm(`¿Eliminar a "${client.name}"?`)) return
     try {
-      await clientesApi.remove(id)
+      await clientesApi.remove(client._id)
+      if (editingId === client._id) resetForm()
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo eliminar el cliente')
     }
   }
 
-  const visibleClients = filterClients(clients, search, zoneFilter)
+  const visibleClients = filterClients(clients, search, departmentFilter, municipalityFilter)
+  const municipalityOptions = municipalities.filter((item) => item.department === department)
 
   return (
     <section className="page">
@@ -112,7 +185,8 @@ function ClientesPage() {
 
       {error && <p className="alert">{error}</p>}
 
-      <form className="card form-grid" onSubmit={handleSubmit}>
+      <form ref={formRef} className="card form-grid" onSubmit={handleSubmit}>
+        <h2 className="client-form-title">{editingId ? 'Editar cliente' : 'Nuevo cliente'}</h2>
         <label>
           Nombre
           <input
@@ -142,30 +216,68 @@ function ClientesPage() {
           />
         </label>
         <label>
-          Zona
-          <select value={zone} onChange={(event) => setZone(event.target.value)}>
-            <option value="">Sin zona</option>
-            {zones.map((item) => (
-              <option key={item._id} value={item._id}>
+          Departamento
+          <select
+            value={department}
+            onChange={(event) => handleDepartmentChange(event.target.value)}
+          >
+            <option value="">Elegir departamento…</option>
+            {departments.map((item) => (
+              <option key={item.code} value={item.code}>
                 {item.name}
               </option>
             ))}
           </select>
         </label>
+        <label>
+          Municipio
+          <select
+            value={municipality}
+            onChange={(event) => setMunicipality(event.target.value)}
+            disabled={!department}
+          >
+            <option value="">{department ? 'Sin municipio' : 'Elegí un departamento'}</option>
+            {municipalityOptions.map((item) => (
+              <option key={item.code} value={item.code}>
+                {municipalityLabel(item)}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="client-location">
-          <LocationPicker value={location} onChange={handleLocationChange} />
+          <LocationPicker
+            key={editingId ?? 'new'}
+            value={location}
+            onChange={handleLocationChange}
+            hint="Tocá el mapa para marcar la ubicación de entrega: se eligen solos el departamento y el municipio."
+          >
+            <AreaLayer
+              departments={departments}
+              municipalities={municipalities}
+              department={department}
+              municipality={municipality}
+            />
+          </LocationPicker>
         </div>
         <button type="submit" disabled={saving}>
-          {saving ? 'Guardando…' : 'Agregar cliente'}
+          {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar cliente'}
         </button>
+        {editingId && (
+          <button type="button" onClick={resetForm} disabled={saving}>
+            Cancelar
+          </button>
+        )}
       </form>
 
       <ClientFilters
         search={search}
-        zoneId={zoneFilter}
-        zones={zones}
+        departmentCode={departmentFilter}
+        municipalityCode={municipalityFilter}
+        departments={departments}
+        municipalities={municipalities}
         onSearchChange={setSearch}
-        onZoneChange={setZoneFilter}
+        onDepartmentChange={setDepartmentFilter}
+        onMunicipalityChange={setMunicipalityFilter}
       />
 
       {loading ? (
@@ -179,7 +291,9 @@ function ClientesPage() {
               <th>Nombre</th>
               <th>WhatsApp</th>
               <th>Dirección</th>
-              <th>Zona</th>
+              <th>Departamento</th>
+              <th>Municipio</th>
+              <th>Ubicación</th>
               <th />
             </tr>
           </thead>
@@ -189,9 +303,14 @@ function ClientesPage() {
                 <td>{client.name}</td>
                 <td>{client.phone ?? '—'}</td>
                 <td>{client.address ?? '—'}</td>
-                <td>{client.zone?.name ?? '—'}</td>
+                <td>{departmentName(clientDepartment(client), departments)}</td>
+                <td>{municipalityName(client.municipality, municipalities)}</td>
+                <td>{clientLocation(client) ? 'Marcada' : 'Sin marcar'}</td>
                 <td>
-                  <button type="button" onClick={() => handleRemove(client._id)}>
+                  <button type="button" className="client-edit" onClick={() => startEdit(client)}>
+                    Editar
+                  </button>
+                  <button type="button" onClick={() => handleRemove(client)}>
                     Eliminar
                   </button>
                 </td>

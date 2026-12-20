@@ -13,7 +13,13 @@ export interface Order {
   customerName?: string
   customerPhone?: string
   address?: string
-  items: Array<{ product: { _id: string; name: string } | string; quantity: number; price: number }>
+  // product llega en null si el producto se borró; name es el nombre guardado al hacer el pedido.
+  items: Array<{
+    product: { _id: string; name: string } | string | null
+    name?: string
+    quantity: number
+    price: number
+  }>
   total: number
   status: OrderStatus
   paymentMethod?: PaymentMethod
