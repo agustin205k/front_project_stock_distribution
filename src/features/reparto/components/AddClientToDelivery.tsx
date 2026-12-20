@@ -108,9 +108,9 @@ function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) 
           </select>
         </label>
         <label>
-          Zona
+          Municipio
           <select value={zoneId} onChange={(event) => setZoneId(event.target.value)}>
-            <option value="">Todas las zonas</option>
+            <option value="">Todos los municipios</option>
             {zoneOptions.map((zone) => (
               <option key={zone._id} value={zone._id}>
                 {zone.name}
