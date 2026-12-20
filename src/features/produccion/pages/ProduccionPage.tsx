@@ -168,12 +168,11 @@ function ProduccionPage() {
                 </select>
               </label>
               <label>
-                Cantidad a llenar
+                Cantidad a llenar (vacíos disponibles: {selected?.emptyStock ?? 0})
                 <input
                   type="number"
                   min="1"
                   step="1"
-                  max={selected?.emptyStock}
                   value={fillQuantity}
                   onChange={(event) => setFillQuantity(event.target.value)}
                   required
