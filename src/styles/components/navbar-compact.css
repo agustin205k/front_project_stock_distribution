@@ -1,0 +1,82 @@
+/* Botones compactos del navbar */
+
+.navbar-azahares .navbar-boton-tema {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #ffffff;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: none;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.navbar-azahares .navbar-boton-tema:hover {
+  color: #d6ed78;
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(214, 237, 120, 0.55);
+  box-shadow: none;
+}
+
+/* Cerrar sesión: pequeño y redondeado */
+
+.navbar-azahares .navbar-boton-salir {
+  min-height: 32px;
+  padding: 5px 9px;
+  color: #ffffff;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  box-shadow: none;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.navbar-azahares .navbar-boton-salir:hover {
+  color: #d6ed78;
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(214, 237, 120, 0.55);
+  box-shadow: none;
+}
+
+
+@media (max-width: 991.98px) {
+  .navbar-azahares .navbar-boton-salir {
+    width: 100%;
+  }
+}
+/* Pestañas compactas y modernas del navbar */
+.navbar-azahares .navbar-nav .nav-link {
+  padding: 6px 10px;
+  margin: 0 2px;
+  border-radius: 12px;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+/* Efecto verde claro al pasar el mouse */
+.navbar-azahares .navbar-nav .nav-link:hover {
+  color: #092b3a;
+  background-color: #d6ed78;
+  border-radius: 12px;
+}
+
+/* Pestaña de la sección actual */
+.navbar-azahares .navbar-nav .nav-link.active {
+  border-radius: 12px;
+}
+
+/* En celular */
+@media (max-width: 991.98px) {
+  .navbar-azahares .navbar-nav .nav-link {
+    padding: 7px 10px;
+    margin: 1px 0;
+  }
+}

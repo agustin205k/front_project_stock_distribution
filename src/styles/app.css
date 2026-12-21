@@ -1,0 +1,13 @@
+@import "./pages/login.css";
+@import "./base/agua.css";
+@import "./components/navbar.css";
+@import "./components/layout.css";
+@import "./components/buttons.css";
+@import "./components/forms.css";
+@import "./pages/ventas.css";
+@import "./components/footer.css";
+@import "./pages/dashboard.css";
+@import "./pages/ingresar-mercaderia.css";
+@import "./components/tarjetas.css";
+@import "./components/accesos.css";
+@import "./components/mapa.css";

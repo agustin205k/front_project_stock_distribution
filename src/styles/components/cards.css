@@ -1,0 +1,31 @@
+/* ========================================
+   TARJETAS
+   ======================================== */
+
+.card {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.card.shadow-sm {
+  box-shadow: none;
+}
+
+.card .card-title {
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-weight: 700;
+}
+
+/* Recuadros sueltos de Bootstrap (border rounded) y listas */
+
+.border.rounded {
+  border-width: 2px !important;
+  border-radius: var(--radio-grande) !important;
+}
+
+.list-group {
+  --bs-list-group-border-radius: 14px;
+}

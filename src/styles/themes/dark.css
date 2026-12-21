@@ -1,0 +1,612 @@
+/* ========================================
+   MODO OSCURO
+   ======================================== */
+
+:root[data-theme="oscuro"] {
+  color-scheme: dark;
+
+  --azul-oscuro: #e2edf5;
+  --azul: #55b9e8;
+  --azul-hover: #83d0f3;
+  --celeste: #1d3a50;
+  --verde: #c5df70;
+  --rojo: #ff8a80;
+
+  --texto: #edf3f8;
+  --texto-secundario: #c0ccd7;
+  --fondo: #09151e;
+  --blanco: #0f2535;
+  --borde: #2a4458;
+  --superficie-secundaria: #0c1d2a;
+  --bs-body-bg-rgb: 38, 59, 76;
+  --sombra: 0 3px 12px rgba(0, 0, 0, 0.2);
+
+  /* Variables de Bootstrap para los dos temas */
+  --bs-body-color: var(--texto);
+  --bs-body-bg: var(--fondo);
+  --bs-secondary-color: var(--texto-secundario);
+  --bs-tertiary-bg: var(--superficie-secundaria);
+  --bs-border-color: var(--borde);
+  --bs-card-color: var(--texto);
+  --bs-card-bg: var(--blanco);
+  --bs-list-group-color: var(--texto);
+  --bs-list-group-bg: var(--blanco);
+  --bs-list-group-border-color: var(--borde);
+  --bs-table-color: var(--texto);
+  --bs-table-bg: var(--blanco);
+  --bs-table-border-color: var(--borde);
+
+  --bs-white-rgb: 15, 37, 53;
+
+  /* Colores de Bootstrap legibles sobre fondo oscuro */
+  --bs-primary: #55b9e8;
+  --bs-primary-rgb: 85, 185, 232;
+  --bs-success: #5fd068;
+  --bs-success-rgb: 95, 208, 104;
+  --bs-danger: #ff8a80;
+  --bs-danger-rgb: 255, 138, 128;
+  --bs-info: #55b9e8;
+  --bs-info-rgb: 85, 185, 232;
+  --bs-link-color: #8bd6fa;
+  --bs-link-hover-color: #b5e6ff;
+  --bs-light-rgb: 38, 55, 71;
+  --bs-dark-rgb: 237, 243, 248;
+}
+
+/* Fondo y textos generales */
+
+html[data-theme="oscuro"],
+html[data-theme="oscuro"] body,
+html[data-theme="oscuro"] #root,
+html[data-theme="oscuro"] main {
+  color: var(--texto);
+  background-color: var(--fondo);
+}
+
+/* Textos de Bootstrap */
+
+html[data-theme="oscuro"] .text-dark,
+html[data-theme="oscuro"] .text-black,
+html[data-theme="oscuro"] .text-body,
+html[data-theme="oscuro"] .text-body-secondary,
+html[data-theme="oscuro"] .text-secondary {
+  color: var(--texto);
+}
+
+/* Títulos */
+
+html[data-theme="oscuro"] h1,
+html[data-theme="oscuro"] h2,
+html[data-theme="oscuro"] h3,
+html[data-theme="oscuro"] h4,
+html[data-theme="oscuro"] h5,
+html[data-theme="oscuro"] h6,
+html[data-theme="oscuro"] .card-title {
+  color: var(--azul-oscuro);
+}
+
+/* layout.css (se carga después de dark.css) pinta h1-h4 de main con
+   --agua-texto (#092b45), ilegible sobre fondo oscuro. Esta regla
+   gana por especificidad y unifica los títulos de las secciones. */
+html[data-theme="oscuro"] main.flex-grow-1 h1,
+html[data-theme="oscuro"] main.flex-grow-1 h2,
+html[data-theme="oscuro"] main.flex-grow-1 h3,
+html[data-theme="oscuro"] main.flex-grow-1 h4 {
+  color: #ffffff;
+}
+
+/* Navbar: conserva el azul de marca en ambos temas */
+
+html[data-theme="oscuro"] .navbar-azahares {
+  color: #ffffff;
+  background-color: #092b3a;
+}
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-titulo,
+html[data-theme="oscuro"] .navbar-azahares .navbar-subtitulo,
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link:hover,
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link.active {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .navbar-boton-tema,
+html[data-theme="oscuro"] .navbar-boton-tema:hover {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] .navbar-boton-salir,
+html[data-theme="oscuro"] .navbar-boton-salir:hover {
+  color: #ffffff;
+  background-color: #263b4c;
+  border-color: #8bd6fa;
+}
+
+html[data-theme="oscuro"] .navbar-boton-salir:focus-visible {
+  color: #ffffff;
+  background-color: #263b4c;
+  outline: 2px solid #8bd6fa;
+  outline-offset: 2px;
+}
+
+/* Tarjetas */
+
+html[data-theme="oscuro"] .card {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: var(--borde);
+}
+
+html[data-theme="oscuro"] .card-header,
+html[data-theme="oscuro"] .card-footer {
+  color: var(--texto);
+  background-color: #263b4c;
+  border-color: var(--borde);
+}
+
+/* Formularios */
+
+html[data-theme="oscuro"] .form-label,
+html[data-theme="oscuro"] .form-check-label,
+html[data-theme="oscuro"] label {
+  color: var(--texto);
+}
+
+html[data-theme="oscuro"] .form-control,
+html[data-theme="oscuro"] .form-select,
+html[data-theme="oscuro"] .input-group-text {
+  color: var(--texto);
+  background-color: #17232f;
+  border-color: #526679;
+}
+
+html[data-theme="oscuro"] .form-control:focus,
+html[data-theme="oscuro"] .form-select:focus {
+  color: var(--texto);
+  background-color: #17232f;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 0.2rem rgba(85, 185, 232, 0.2);
+}
+
+html[data-theme="oscuro"] .form-control::placeholder {
+  color: #b9c7d4;
+  opacity: 1;
+}
+
+html[data-theme="oscuro"] .form-control:disabled,
+html[data-theme="oscuro"] .form-select:disabled {
+  color: #c0ccd7;
+  background-color: #263442;
+}
+
+html[data-theme="oscuro"] option {
+  color: var(--texto);
+  background-color: #17232f;
+}
+
+html[data-theme="oscuro"] .form-check-input {
+  background-color: #263747;
+  border-color: #8295a6;
+}
+
+html[data-theme="oscuro"] .form-check-input:checked {
+  background-color: #55b9e8;
+  border-color: #55b9e8;
+}
+
+/* Botones */
+
+html[data-theme="oscuro"] .btn-primary {
+  color: #10202c;
+  background-color: #72c9ef;
+  border-color: #72c9ef;
+}
+
+html[data-theme="oscuro"] .btn-primary:hover,
+html[data-theme="oscuro"] .btn-primary:focus-visible {
+  color: #10202c;
+  background-color: #9cddf8;
+  border-color: #9cddf8;
+}
+
+html[data-theme="oscuro"] .btn-outline-primary {
+  color: #8bd6fa;
+  border-color: #55b9e8;
+}
+
+html[data-theme="oscuro"] .btn-outline-primary:hover,
+html[data-theme="oscuro"] .btn-outline-primary:focus-visible {
+  color: #111a24;
+  background-color: #83d0f3;
+  border-color: #83d0f3;
+}
+
+html[data-theme="oscuro"] .btn-light {
+  color: var(--texto);
+  background-color: #263747;
+  border-color: #526679;
+}
+
+html[data-theme="oscuro"] .btn-light:hover,
+html[data-theme="oscuro"] .btn-light:focus-visible {
+  color: #ffffff;
+  background-color: #354e63;
+  border-color: #60788d;
+}
+
+html[data-theme="oscuro"] main .btn-outline-secondary {
+  color: #dce7f0;
+  border-color: #8295a6;
+}
+
+html[data-theme="oscuro"] main .btn-outline-secondary:hover,
+html[data-theme="oscuro"] main .btn-outline-secondary:focus-visible {
+  color: #ffffff;
+  background-color: #304557;
+  border-color: #8295a6;
+}
+
+/* Tablas */
+
+html[data-theme="oscuro"] .table {
+  --bs-table-color: var(--texto);
+  --bs-table-bg: var(--blanco);
+  --bs-table-border-color: #46596b;
+  --bs-table-striped-color: var(--texto);
+  --bs-table-striped-bg: #243443;
+  --bs-table-hover-color: #ffffff;
+  --bs-table-hover-bg: #304557;
+
+  color: var(--texto);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .table > :not(caption) > * > * {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .table thead th,
+html[data-theme="oscuro"] .table-light,
+html[data-theme="oscuro"] .table-light > th,
+html[data-theme="oscuro"] .table-light > td,
+html[data-theme="oscuro"] .table-light th,
+html[data-theme="oscuro"] .table-light td {
+  color: var(--texto);
+  background-color: #263b4c;
+}
+
+/* Listas */
+
+html[data-theme="oscuro"] .list-group-item {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .list-group-item-action:hover,
+html[data-theme="oscuro"] .list-group-item-action:focus {
+  color: #ffffff;
+  background-color: #304557;
+}
+
+/* Fondos de Bootstrap */
+
+html[data-theme="oscuro"] .bg-body-tertiary,
+html[data-theme="oscuro"] .bg-body-secondary,
+html[data-theme="oscuro"] .bg-body,
+html[data-theme="oscuro"] .bg-white,
+html[data-theme="oscuro"] .bg-light {
+  color: var(--texto);
+  background-color: var(--blanco);
+}
+
+/* Alertas */
+
+html[data-theme="oscuro"] main .alert,
+html[data-theme="oscuro"] main .alert-info,
+html[data-theme="oscuro"] main .alert-secondary,
+html[data-theme="oscuro"] main .alert-warning,
+html[data-theme="oscuro"] main .alert-light {
+  color: var(--texto);
+  background-color: #263747;
+  border-color: #526679;
+}
+
+/* Ventanas emergentes y menús */
+
+html[data-theme="oscuro"] .modal-content,
+html[data-theme="oscuro"] .offcanvas,
+html[data-theme="oscuro"] .popover,
+html[data-theme="oscuro"] .dropdown-menu,
+html[data-theme="oscuro"] .toast {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .modal-header,
+html[data-theme="oscuro"] .modal-footer,
+html[data-theme="oscuro"] .offcanvas-header,
+html[data-theme="oscuro"] .toast-header {
+  color: var(--texto);
+  background-color: #263b4c;
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .dropdown-item {
+  color: var(--texto);
+}
+
+html[data-theme="oscuro"] .dropdown-item:hover,
+html[data-theme="oscuro"] .dropdown-item:focus {
+  color: #ffffff;
+  background-color: #304557;
+}
+
+/* Acordeones y contenido desplegable */
+
+html[data-theme="oscuro"] .accordion,
+html[data-theme="oscuro"] .accordion-item,
+html[data-theme="oscuro"] .accordion-body {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] .accordion-button {
+  color: var(--texto);
+  background-color: #263b4c;
+  box-shadow: none;
+}
+
+html[data-theme="oscuro"] .accordion-button:not(.collapsed) {
+  color: #ffffff;
+  background-color: #304b60;
+}
+
+html[data-theme="oscuro"] .accordion-button::after {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="oscuro"] .collapse,
+html[data-theme="oscuro"] .collapsing {
+  color: var(--texto);
+}
+
+html[data-theme="oscuro"] .collapse > .card,
+html[data-theme="oscuro"] .collapsing > .card {
+  color: var(--texto);
+  background-color: var(--blanco);
+}
+
+/* Enlaces dentro del contenido */
+
+html[data-theme="oscuro"] main a:not(.btn) {
+  color: #8bd6fa;
+}
+
+html[data-theme="oscuro"] main a:not(.btn):hover {
+  color: #b5e6ff;
+}
+
+/* Separadores */
+
+html[data-theme="oscuro"] hr {
+  color: #8295a6;
+  border-color: #8295a6;
+}
+
+/* ========================================
+   VENTAS: TARJETAS DE CLIENTES
+   ======================================== */
+
+html[data-theme="oscuro"] main .ventas-cliente-card {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: 1px solid #46596b;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-cabecera {
+  width: 100%;
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: none;
+  text-align: left;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-titulo,
+html[data-theme="oscuro"] main .ventas-cliente-titulo strong {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-direccion,
+html[data-theme="oscuro"] main .ventas-cliente-meta,
+html[data-theme="oscuro"] main .ventas-cliente-meta span {
+  color: #cbd8e3;
+}
+
+html[data-theme="oscuro"] main .ventas-flecha {
+  color: #8bd6fa;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-abierto {
+  background-color: var(--blanco);
+  border-color: #55b9e8;
+}
+
+html[data-theme="oscuro"]
+  main
+  .ventas-cliente-abierto
+  .ventas-cliente-cabecera {
+  background-color: #263b4c;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle {
+  padding: 16px;
+  color: var(--texto);
+  background-color: #17232f;
+  border-top: 1px solid #46596b;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle h1,
+html[data-theme="oscuro"] main .ventas-cliente-detalle h2,
+html[data-theme="oscuro"] main .ventas-cliente-detalle h3,
+html[data-theme="oscuro"] main .ventas-cliente-detalle h4,
+html[data-theme="oscuro"] main .ventas-cliente-detalle h5,
+html[data-theme="oscuro"] main .ventas-cliente-detalle h6,
+html[data-theme="oscuro"] main .ventas-cliente-detalle strong,
+html[data-theme="oscuro"] main .ventas-cliente-detalle label {
+  color: var(--texto);
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle .card,
+html[data-theme="oscuro"] main .ventas-cliente-detalle .card-body {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle .ventas-dato-envases {
+  padding: 10px;
+  color: var(--texto);
+  background-color: #263b4c;
+  border: 1px solid #46596b;
+  border-radius: 8px;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle .list-group-item {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: #46596b;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle .form-control,
+html[data-theme="oscuro"] main .ventas-cliente-detalle .form-select,
+html[data-theme="oscuro"] main .ventas-cliente-detalle .input-group-text {
+  color: var(--texto);
+  background-color: #111a24;
+  border-color: #526679;
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-detalle .text-muted,
+html[data-theme="oscuro"] main .ventas-cliente-detalle .small,
+html[data-theme="oscuro"] main .ventas-cliente-detalle small {
+  color: var(--texto-secundario);
+}
+
+html[data-theme="oscuro"] main .ventas-cliente-cabecera:hover {
+  background-color: #263b4c;
+}
+
+html[data-theme="oscuro"] .ventas-producto-salida {
+  background-color: #17232f;
+  border-color: #46596b;
+}
+
+/* Correcciones de modo oscuro para la pantalla Clientes */
+
+html[data-theme="oscuro"] main .card-header.bg-body {
+  --bs-bg-opacity: 1;
+  color: var(--texto);
+  background-color: #263b4c;
+  background-image: none;
+}
+
+html[data-theme="oscuro"] main .card-header.bg-body .btn-link {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+html[data-theme="oscuro"] main .card-header.bg-body .btn-link strong,
+html[data-theme="oscuro"] main .card-header.bg-body .btn-link span {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] main .card-header.bg-body .btn-link:hover,
+html[data-theme="oscuro"] main .card-header.bg-body .btn-link:focus {
+  color: #ffffff;
+}
+
+html[data-theme="oscuro"] main .card-header.bg-body .badge {
+  color: #ffffff;
+}
+
+/* Listas de clientes y recorrido */
+html[data-theme="oscuro"] main .list-group-item {
+  color: var(--texto);
+  background-color: var(--blanco);
+  border-color: var(--borde);
+}
+
+/* Selectores de día */
+html[data-theme="oscuro"] main .form-select,
+html[data-theme="oscuro"] main select,
+html[data-theme="oscuro"] main option {
+  color: var(--texto);
+  background-color: #17232f;
+}
+
+/* Elementos de las listas de clientes y recorridos */
+html[data-theme="oscuro"] .list-group-item {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+
+/* Selectores de día y otros campos de Clientes */
+html[data-theme="oscuro"] select,
+html[data-theme="oscuro"] option {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+/* Mismo diseño en modo oscuro */
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-boton-tema,
+html[data-theme="oscuro"] .navbar-azahares .navbar-boton-salir {
+  color: #ffffff;
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-boton-tema:hover,
+html[data-theme="oscuro"] .navbar-azahares .navbar-boton-salir:hover {
+  color: #d6ed78;
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(214, 237, 120, 0.55);
+}
+
+/* Pestañas de la barra: mismo diseño que el modo claro
+   (dorado activo, lima al pasar el mouse, texto noche) */
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link:hover {
+  color: #071d2b;
+  background-color: #d6ed78;
+}
+
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link.active,
+html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link.active:hover {
+  color: #071d2b;
+  background-color: #e7ca0a;
+}
+
+/* Avisos de éxito y error */
+
+html[data-theme="oscuro"] main .alert-success {
+  color: var(--texto);
+  background-color: #123420;
+  border-color: #2f7d3a;
+}
+
+html[data-theme="oscuro"] main .alert-danger {
+  color: var(--texto);
+  background-color: #3b1c1a;
+  border-color: #b42318;
+}

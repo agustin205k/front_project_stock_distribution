@@ -1,0 +1,239 @@
+/* =========================
+   INGRESAR MERCADERÍA (stock)
+========================= */
+
+.im-pagina {
+  max-width: 900px;
+}
+
+.im-pagina > h1 {
+  margin-bottom: 4px;
+  font-size: 1.65rem;
+  letter-spacing: -0.5px;
+}
+
+.im-aclaracion {
+  color: var(--bs-body-color);
+  font-size: 0.92rem;
+  opacity: 0.8;
+}
+
+/* Selector de modo (compra / llenado / devolución) */
+
+.im-modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.im-modo {
+  flex: 1 1 10rem;
+  min-width: 9rem;
+  padding: 10px 12px;
+  color: var(--bs-body-color);
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.im-modo:hover:not(:disabled) {
+  border-color: var(--agua-azul);
+}
+
+.im-modo:focus-visible {
+  outline: 2px solid var(--agua-azul);
+  outline-offset: 1px;
+}
+
+.im-modo--activo {
+  color: #fff;
+  background-color: var(--agua-azul);
+  border-color: var(--agua-azul);
+}
+
+.im-modo--activo:hover:not(:disabled) {
+  color: #fff;
+  background-color: var(--agua-azul-oscuro);
+  border-color: var(--agua-azul-oscuro);
+}
+
+.im-modo:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Formulario */
+
+.im-formulario {
+  margin-bottom: 16px;
+  border-color: var(--agua-borde);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.im-fila {
+  margin-bottom: 14px;
+}
+
+.im-envases-cliente {
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  list-style: none;
+  background-color: var(--bs-tertiary-bg);
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--bs-body-color);
+}
+
+.im-envases-cliente li + li {
+  margin-top: 2px;
+}
+
+/* Depósito actual */
+
+.im-stock {
+  border-color: var(--agua-borde);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.im-stock-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.im-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 8px;
+}
+
+.im-saldo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 10px;
+}
+
+.im-saldo-sku {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.im-saldo-nombre {
+  font-size: 0.82rem;
+  color: var(--bs-body-color);
+  opacity: 0.85;
+}
+
+.im-saldo-valor {
+  font-size: 1.35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.im-saldo--alerta {
+  border-color: var(--oro);
+}
+
+@media (max-width: 576px) {
+  .im-modo {
+    flex: 1 1 100%;
+  }
+}
+
+/* Estilo de la demo: botones de modo, tarjetas de producto y depósito */
+
+.im-modo {
+  min-height: 52px;
+  color: var(--texto);
+  background-color: var(--celeste);
+  border: 0;
+  border-radius: 12px;
+}
+
+.im-modo:hover:not(:disabled) {
+  background-color: var(--celeste);
+  filter: brightness(0.97);
+}
+
+.im-modo--activo,
+.im-modo--activo:hover:not(:disabled) {
+  color: #ffffff;
+  background-color: var(--noche);
+  filter: none;
+}
+
+html[data-theme="oscuro"] .im-modo--activo,
+html[data-theme="oscuro"] .im-modo--activo:hover:not(:disabled) {
+  color: #071d2b;
+  background-color: #e7ca0a;
+}
+
+.im-formulario,
+.im-stock {
+  border-radius: var(--radio-grande);
+}
+
+.im-subtitulo {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.tarjeta-elegible {
+  min-height: 170px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tarjeta-elegible:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tarjeta-elegible:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.tarjeta-unica {
+  max-width: 220px;
+}
+
+.im-saldo {
+  align-items: center;
+  padding: 12px;
+  text-align: center;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.im-saldo .tarjeta-dibujo {
+  height: 64px;
+  margin-bottom: 4px;
+}
+
+.im-saldo-valor {
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+}
