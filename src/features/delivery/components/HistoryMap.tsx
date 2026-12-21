@@ -28,7 +28,7 @@ type MapHistoryProps = {
   } | null;
   day: string;
   // Visitas de esa fecha y ese día de reparto.
-  visitas: VisitMap[];
+  visits: VisitMap[];
 };
 
 // Los clientes se reutilizan sólo unos segundos (para no pedirlos de nuevo
@@ -149,7 +149,7 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
       address: client.address,
       usualDay: client.usualDay,
     })),
-    visitas: used,
+    visits: used,
     locations,
     day,
     positions: points,
@@ -172,7 +172,7 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
         cada cliente.
       </p>
 
-      <MapStops historial stops={stops} route={points} />
+      <MapStops history stops={stops} route={points} />
 
       <ul className="resumen-recorrido">
         <li>

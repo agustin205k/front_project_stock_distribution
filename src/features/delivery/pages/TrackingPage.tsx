@@ -162,7 +162,7 @@ function Tracking() {
 
   const stops = buildStops({
     clients,
-    visitas,
+    visits,
     locations,
     photos,
     day,

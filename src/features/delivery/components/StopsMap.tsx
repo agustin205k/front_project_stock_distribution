@@ -106,7 +106,7 @@ type MapStopsProps = {
   route?: Location[];
   // Modo historial: se muestra cómo quedó un reparto ya hecho (orden en
   // que se visitó, clientes que no se visitaron, recorrido del GPS).
-  historial?: boolean;
+  history?: boolean;
   // Mapa más bajo, para pantallas donde la lista es lo importante.
   height?: "normal" | "bajo";
   // Encuadra el mapa sobre el camión (si hay señal) en vez de sobre todas

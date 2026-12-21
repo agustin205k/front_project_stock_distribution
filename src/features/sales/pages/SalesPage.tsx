@@ -468,7 +468,7 @@ function Sales({
   // Paradas del recorrido para el mapa (mismo orden que la lista).
   const stops = buildStops({
     clients,
-    visitas,
+    visits,
     locations,
     day: dayActive,
     date: dateToday,

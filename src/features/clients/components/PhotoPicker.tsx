@@ -26,7 +26,7 @@ function SelectorPhoto({
   const entry = useRef<HTMLInputElement>(null);
   const [viewPreview, setViewPreview] = useState<string | null>(null);
 
-  function onChoose(event: ChangeEvent<HTMLInputElement>) {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
 
     // Se limpia para poder volver a elegir el mismo archivo.
@@ -69,7 +69,7 @@ function SelectorPhoto({
         type="file"
         accept="image/*"
         hidden
-        onChange={onChoose}
+        onChange={handleChange}
       />
 
       <div className="selector-foto-botones">

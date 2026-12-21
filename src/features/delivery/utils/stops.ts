@@ -122,7 +122,7 @@ export function changeSpecial(
 
 type DataStops = {
   clients: ClientBasico[];
-  visitas: VisitBasica[];
+  visits: VisitBasica[];
   locations: Record<string, Location>;
   day: string;
   date: string;
@@ -156,7 +156,7 @@ export function buildStops({
       (signature === undefined || visit.deliverySignature === signature),
   );
 
-  function statusOf(clientId: string): Stop["estado"] {
+  function statusOf(clientId: string): Stop["status"] {
     const statuses = visitsOfDate
       .filter((visit) => String(visit.clientId) === clientId)
       .map((visit) => visit.status);
@@ -230,7 +230,7 @@ function metersBetween(a: Location, b: Location): number {
 type DataStopsHistory = {
   clients: ClientBasico[];
   // Visitas de ese reparto (ya filtradas por fecha y reparto).
-  visitas: VisitHistory[];
+  visits: VisitHistory[];
   locations: Record<string, Location>;
   day: string;
   // Puntos por los que pasó el camión (vacío si no hay recorrido de GPS).
@@ -263,7 +263,7 @@ export function buildStopsHistory({
     if (!orderOfVisit.includes(id)) orderOfVisit.push(id);
   }
 
-  function statusOf(clientId: string): Stop["estado"] {
+  function statusOf(clientId: string): Stop["status"] {
     const statuses = visits
       .filter((visit) => String(visit.clientId) === clientId)
       .map((visit) => visit.status);

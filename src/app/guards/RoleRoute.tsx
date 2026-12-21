@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import { getUser, type User } from "../../shared/api/api";
 
 type RouteByRoleProps = {
-  roles: User["rol"][];
+  roles: User["role"][];
 };
 
 // Deja pasar sólo a los roles indicados; el resto vuelve al inicio.

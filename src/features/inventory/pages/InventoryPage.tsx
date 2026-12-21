@@ -97,7 +97,7 @@ type RecordHistoryDelivery = {
 type GroupDelivery = {
   key: string;
   date: string;
-  visitas: Visit[];
+  visits: Visit[];
   delivery: RecordHistoryDelivery | null;
   // Número del reparto dentro de su fecha (1 = el primero) y cuántos hubo.
   number: number;
@@ -170,9 +170,9 @@ function totalesFromVisits(visits: Visit[]): PaymentMethodTotals {
   }
 
   return {
-    efectivo,
-    transferencia,
-    fiado,
+    efectivo: cash,
+    transferencia: transfer,
+    fiado: credit,
     noMethod,
     collectedToday: cash + transfer + initialPaymentCredit,
     toCollect: Math.max(0, credit - initialPaymentCredit),
@@ -379,18 +379,18 @@ function Inventory() {
   // cierre se une al grupo de su misma firma.
   const groupsByKey = new Map<
     string,
-    { date: string; visitas: Visit[]; delivery: RecordHistoryDelivery | null }
+    { date: string; visits: Visit[]; delivery: RecordHistoryDelivery | null }
   >();
 
   for (const visit of visitsOfDay) {
     const key = `${visit.date}|${visit.deliverySignature}`;
     const group = groupsByKey.get(key) ?? {
       date: visit.date,
-      visitas: [],
+      visits: [],
       delivery: null,
     };
 
-    group.visitas.push(visit);
+    group.visits.push(visit);
     groupsByKey.set(key, group);
   }
 
@@ -425,7 +425,7 @@ function Inventory() {
     } else {
       groupsByKey.set(`${closing.date}|cierre:${closing.id}`, {
         date: closing.date,
-        visitas: [],
+        visits: [],
         delivery: closing,
       });
     }
@@ -436,7 +436,7 @@ function Inventory() {
     .map(([key, group]) => ({
       key,
       ...group,
-      order: group.visitas.reduce(
+      order: group.visits.reduce(
         (greater, visit) =>
           String(visit._id ?? "") > greater ? String(visit._id ?? "") : greater,
         "",
@@ -467,7 +467,7 @@ function Inventory() {
     return {
       key: group.key,
       date: group.date,
-      visitas: group.visitas,
+      visits: group.visits,
       delivery: group.delivery,
       number: total - previous,
       deliveriesOfDate: total,
@@ -715,7 +715,7 @@ function Inventory() {
         {groups.map((group) => {
           const date = group.date;
           const keyGroup = group.key;
-          const visitsOfDate = group.visitas;
+          const visitsOfDate = group.visits;
 
           const deliverySaved = group.delivery ?? undefined;
 
@@ -803,7 +803,7 @@ function Inventory() {
                           : null
                       }
                       day={deliverySaved?.day ?? daySelected}
-                      visitas={visitsOfDate}
+                      visits={visitsOfDate}
                     />
                   </Card.Body>
 

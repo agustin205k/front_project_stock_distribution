@@ -476,7 +476,7 @@ function Delivery() {
     0,
   );
 
-  function totalByMethod(paymentMethod: VisitSale["medioPago"]) {
+  function totalByMethod(paymentMethod: VisitSale["paymentMethod"]) {
     return salesOfDelivery.reduce(
       (total, visit) =>
         total +
