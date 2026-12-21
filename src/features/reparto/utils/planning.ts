@@ -1,7 +1,7 @@
-import type { Client, Zone } from '@/features/clientes/types'
+import type { Client } from '@/features/clientes/types'
 import type { Order } from '@/features/pedidos/types'
 import type { DeliveryStop, StopCandidate } from '../types'
-import { clientsForZones, WEEK_DAYS, zonesForDay } from './deliveryClients'
+import { clientsForDay, WEEK_DAYS } from './deliveryClients'
 
 const TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
@@ -23,16 +23,15 @@ export function unassignedOrders(orders: Order[], stops: DeliveryStop[]): Order[
   return orders.filter((order) => order.status === 'CONFIRMADO' && !assigned.has(order._id))
 }
 
-// Una parada por pedido, más los clientes sin pedido de las zonas que se visitan ese día.
+// Una parada por pedido, más los clientes sin pedido que tienen reparto ese día de la semana.
 export function stopCandidates(
   day: string,
   orders: Order[],
   clients: Client[],
-  zones: Zone[],
 ): StopCandidate[] {
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()
   const weekDay = WEEK_DAYS.find((item) => item.weekday === weekday)
-  const zoneIds = weekDay ? zonesForDay(zones, weekDay.value).map((zone) => zone._id) : []
+  const dayClients = weekDay ? clientsForDay(clients, weekDay.value) : []
   const clientsById = new Map(clients.map((client) => [client._id, client]))
 
   const candidates: StopCandidate[] = []
@@ -43,7 +42,7 @@ export function stopCandidates(
     withOrder.add(client._id)
     candidates.push(toCandidate(client, order._id))
   }
-  for (const client of clientsForZones(clients, zoneIds)) {
+  for (const client of dayClients) {
     if (!withOrder.has(client._id)) candidates.push(toCandidate(client))
   }
 

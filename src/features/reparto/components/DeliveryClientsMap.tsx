@@ -3,13 +3,13 @@ import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip } from 'r
 import 'leaflet/dist/leaflet.css'
 import { ApiError } from '@/shared/api'
 import { clientesApi } from '@/features/clientes/api/clientes.api'
-import type { Client, Zone } from '@/features/clientes/types'
+import type { Client } from '@/features/clientes/types'
 import {
   availableDays,
-  clientsForZones,
+  clientsForDay,
   dayFromDate,
   hasCoordinates,
-  zonesForDay,
+  zonesOfClients,
   type DeliveryDay,
 } from '../utils/deliveryClients'
 import { useOrigin } from '../hooks/useOrigin'
@@ -24,7 +24,6 @@ const DEFAULT_ZOOM = 13
 
 function DeliveryClientsMap() {
   const [clients, setClients] = useState<Client[]>([])
-  const [zones, setZones] = useState<Zone[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedDay, setSelectedDay] = useState<DeliveryDay | null>(null)
@@ -34,9 +33,7 @@ function DeliveryClientsMap() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [clientList, zoneList] = await Promise.all([clientesApi.list(), clientesApi.listZones()])
-      setClients(clientList)
-      setZones(zoneList)
+      setClients(await clientesApi.list())
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los clientes')
@@ -49,21 +46,22 @@ function DeliveryClientsMap() {
     load()
   }, [load])
 
-  // Los días ofrecidos salen de la configuración de las zonas. Si hoy no es un día de reparto,
+  // Los días ofrecidos salen del día marcado en cada cliente. Si hoy no es un día de reparto,
   // se muestra el primero disponible.
-  const days = availableDays(zones)
+  const days = availableDays(clients)
   const dayValues = days.map((item) => item.value)
   const day: DeliveryDay =
     selectedDay && dayValues.includes(selectedDay)
       ? selectedDay
       : (dayFromDate(new Date(), dayValues) ?? dayValues[0])
 
-  const dayZones = zonesForDay(zones, day)
+  // Clientes del día y, si se elige un municipio, solo los de ese municipio.
+  const allDayClients = clientsForDay(clients, day)
+  const dayZones = zonesOfClients(allDayClients)
   const selectedZones = zoneId ? dayZones.filter((zone) => zone._id === zoneId) : dayZones
-  const dayClients = clientsForZones(
-    clients,
-    selectedZones.map((zone) => zone._id),
-  )
+  const dayClients = zoneId
+    ? allDayClients.filter((client) => client.zone?._id === zoneId)
+    : allDayClients
   const mapped = dayClients.filter(hasCoordinates)
   const unmapped = dayClients.filter((client) => !hasCoordinates(client))
 
@@ -142,12 +140,13 @@ function DeliveryClientsMap() {
 
       {loading ? (
         <p className="page-loading">Cargando clientes…</p>
-      ) : error ? null : zones.length === 0 ? (
-        <p className="empty">Todavía no hay municipios con días de reparto. Un administrador debe cargarlos en Clientes.</p>
-      ) : dayZones.length === 0 ? (
-        <p className="empty">No hay municipios con reparto este día.</p>
+      ) : error ? null : !clients.some((client) => client.deliveryDay) ? (
+        <p className="empty">
+          Todavía ningún cliente tiene día de reparto. Se marca al registrar o editar el cliente en
+          Clientes.
+        </p>
       ) : dayClients.length === 0 ? (
-        <p className="empty">No hay clientes activos en los municipios de este día.</p>
+        <p className="empty">No hay clientes activos con reparto este día.</p>
       ) : (
         <>
           <p className="clients-map-summary">

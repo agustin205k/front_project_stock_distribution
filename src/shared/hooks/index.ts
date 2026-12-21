@@ -1,1 +1,1 @@
-export {}
+export { useScrollAfterRows } from './useScrollAfterRows'

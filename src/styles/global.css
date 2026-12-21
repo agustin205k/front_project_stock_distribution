@@ -291,7 +291,7 @@ input:focus, select:focus {
 .app-main {
   flex: 1;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 24px;
 }
@@ -825,5 +825,100 @@ input:focus, select:focus {
   /* Login */
   .login-card {
     padding: 24px 20px;
+  }
+}
+/* Tabla con scroll: se ven las primeras filas y el resto se scrollea (useScrollAfterRows) */
+.table-scroll {
+  overflow: auto;
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+  background: var(--fondo);
+}
+
+.table-scroll .table {
+  display: table;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* El encabezado queda fijo mientras se scrollea */
+.table-scroll .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Ventana modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(7 29 43 / 0.55);
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 24px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  font-size: var(--t-h2);
+  color: var(--noche);
+}
+
+.modal-close {
+  padding: 4px 10px;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+  color: var(--suave);
+  border: none;
+}
+
+.modal-close:hover:not(:disabled) {
+  background: transparent;
+  color: var(--noche);
+}
+
+.modal h3 {
+  margin: 20px 0 8px;
+  font-size: var(--t-texto);
+  color: var(--noche);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 16px;
   }
 }
