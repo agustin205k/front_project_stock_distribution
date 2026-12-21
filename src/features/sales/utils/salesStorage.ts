@@ -42,6 +42,8 @@ export type Visit = {
   deliverySignature: string;
   status: VisitStatus;
   quantities: Record<string, number>;
+  // Lo realmente cobrado por producto (con precio especial si lo hubo).
+  subtotals?: Record<string, number>;
   total: number;
   paymentMethod?: PaymentMethod;
   initialPayment?: number;
@@ -349,9 +351,11 @@ export function calculateBalanceClient(
 // pantallas de Ventas / Cobrar deuda / Dashboard.
 export function adaptSaleAVisit(sale: SaleApi): Visit {
   const quantities: Record<string, number> = {};
+  const subtotals: Record<string, number> = {};
 
   for (const product of sale.products) {
     quantities[product.productId] = product.quantity;
+    subtotals[product.productId] = product.subtotal;
   }
 
   return {
@@ -363,6 +367,7 @@ export function adaptSaleAVisit(sale: SaleApi): Visit {
     deliverySignature: sale.deliverySignature,
     status: sale.status,
     quantities,
+    subtotals,
     total: sale.total,
     paymentMethod: sale.paymentMethod,
     initialPayment: sale.initialPayment,
