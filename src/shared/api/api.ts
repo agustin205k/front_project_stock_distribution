@@ -703,6 +703,8 @@ export type PaymentMethodTotalsApi = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
+  // Deudas de otros días cobradas durante el reparto (ya en collectedToday).
+  debtCollected?: number;
 };
 
 export type DeliveryApi = {

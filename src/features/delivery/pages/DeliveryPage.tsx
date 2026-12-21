@@ -17,8 +17,13 @@ import ControlGps from "../components/GpsControl";
 import CreateDay from "../../clients/components/CreateDay";
 import type { DayWeek } from "../../../shared/utils/days";
 import { useDays } from "../../../shared/hooks/useDays";
-import { loadClients } from "../../sales/utils/salesStorage";
-import { API_URL, fetchAuth } from "../../../shared/api/api";
+import {
+  loadClients,
+  loadAccounts,
+  mergeMovements,
+  type AccountMovement,
+} from "../../sales/utils/salesStorage";
+import { API_URL, fetchAuth, getAllMovements } from "../../../shared/api/api";
 import {
   uniqueKeyDelivery,
   signatureOfDelivery,
@@ -78,6 +83,8 @@ type PaymentMethodTotals = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
+  // Deudas de otros días cobradas en este reparto (incluidas en collectedToday).
+  debtCollected: number;
 };
 
 type DifferenceReason =
@@ -209,7 +216,28 @@ function getVisits(): VisitSale[] {
 function Delivery() {
   const [items, setItems] = useState<DeliveryItem[]>(getItemsSaved);
 
+  // Cuentas de los clientes: de acá salen las deudas cobradas durante el
+  // reparto. Se vuelven a pedir al cambiar de etapa (por ejemplo, al llegar
+  // al reporte).
+  const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
+
   const [stage, setStage] = useState<Stage>(getStage);
+
+  useEffect(() => {
+    let live = true;
+
+    getAllMovements()
+      .then((api) => {
+        if (live) setAccounts(mergeMovements(api, loadAccounts()));
+      })
+      .catch(() => {
+        // Sin conexión: se usan los pagos guardados en este dispositivo.
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [stage]);
 
   const [day, setDay] = useState<Day>(
     (localStorage.getItem(DAY_KEY) as Day) || "Martes",
@@ -508,7 +536,18 @@ function Delivery() {
     0,
   );
 
-  const collectedToday = totalCash + totalTransfer + initialPaymentCredit;
+  // Deudas de otros días que el cliente pagó en este reparto (los pagos de
+  // deuda son movimientos "pago" de la fecha del reparto).
+  const debtPayments = accounts.filter(
+    (movement) => movement.type === "pago" && movement.date === date,
+  );
+  const debtCollected = debtPayments.reduce(
+    (total, movement) => total + (Number(movement.amount) || 0),
+    0,
+  );
+
+  const collectedToday =
+    totalCash + totalTransfer + initialPaymentCredit + debtCollected;
   const toCollect = Math.max(0, totalCredit - initialPaymentCredit);
 
   const paymentMethodTotals: PaymentMethodTotals = {
@@ -519,6 +558,7 @@ function Delivery() {
     collectedToday,
     toCollect,
     grandTotal: saleTotal,
+    debtCollected,
   };
 
   // Importe con "$" y puntos de miles (sólo para mostrar).
@@ -1041,6 +1081,10 @@ function Delivery() {
                 <dd>{money(totalCredit)}</dd>
               </div>
               <div>
+                <dt>Deudas cobradas</dt>
+                <dd>{money(debtCollected)}</dd>
+              </div>
+              <div>
                 <dt>Cobrado hoy</dt>
                 <dd>{money(collectedToday)}</dd>
               </div>
@@ -1051,8 +1095,8 @@ function Delivery() {
             </dl>
 
             <p className="text-muted small">
-              "Cobrado hoy" incluye los pagos iniciales de fiado. "A cobrar" es
-              el saldo de las ventas fiadas.
+              "Cobrado hoy" incluye los pagos iniciales de fiado y las deudas
+              cobradas. "A cobrar" es el saldo de las ventas fiadas.
             </p>
 
             {totalNoMethodPayment > 0 && (
@@ -1061,6 +1105,33 @@ function Delivery() {
                 indicado. Ese importe no está incluido en Efectivo,
                 Transferencia ni Fiado.
               </Alert>
+            )}
+
+            {debtPayments.length > 0 && (
+              <>
+                <h6 className="mt-3">Deudas cobradas en este reparto</h6>
+
+                <div className="ventas-lista-chica mb-3">
+                  {debtPayments.map((movement) => (
+                    <div key={movement.id} className="venta-fila">
+                      <div className="venta-fila-info">
+                        <b>
+                          {namesClients.get(String(movement.clientId)) ??
+                            "Cliente"}
+                        </b>
+                        <small>
+                          Pago de deuda anterior ·{" "}
+                          {movement.paymentMethod === "transferencia"
+                            ? "Transferencia"
+                            : "Efectivo"}
+                        </small>
+                      </div>
+
+                      <b>{money(Number(movement.amount) || 0)}</b>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
 
             <h6 className="mt-3">Ventas por cliente</h6>

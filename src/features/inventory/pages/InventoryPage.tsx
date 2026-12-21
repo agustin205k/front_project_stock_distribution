@@ -78,6 +78,8 @@ type PaymentMethodTotals = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
+  // Deudas de otros días cobradas durante el reparto (ya en collectedToday).
+  debtCollected?: number;
 };
 
 type RecordHistoryDelivery = {
@@ -977,9 +979,21 @@ function Inventory() {
 
                             <hr className="my-2" />
 
+                            {(totalesDelivery.debtCollected ?? 0) > 0 && (
+                              <div className="d-flex justify-content-between">
+                                <span>Deudas de otros días cobradas</span>
+                                <strong>
+                                  {formatPrice(
+                                    totalesDelivery.debtCollected ?? 0,
+                                  )}
+                                </strong>
+                              </div>
+                            )}
+
                             <div className="d-flex justify-content-between">
                               <span>
-                                Cobrado hoy (incluye pagos iniciales de fiado)
+                                Cobrado hoy (incluye pagos iniciales de fiado y
+                                deudas cobradas)
                               </span>
                               <strong>
                                 {formatPrice(totalesDelivery.collectedToday)}
