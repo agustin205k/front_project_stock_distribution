@@ -325,7 +325,7 @@ function Delivery() {
 
   function updateQuantity(
     productId: string,
-    field: "salida" | "vueltaLlenos" | "vueltaVacios",
+    field: "outgoing" | "returnedFull" | "returnedEmpty",
     value: string,
   ) {
     const quantity = value === "" ? 0 : Number(value);
@@ -870,7 +870,7 @@ function Delivery() {
                   detail={`$${item.price.toLocaleString("es-AR")} c/u`}
                   value={item.outgoing}
                   onChange={(fresh) =>
-                    updateQuantity(item.productId, "salida", String(fresh))
+                    updateQuantity(item.productId, "outgoing", String(fresh))
                   }
                 />
               ))}
@@ -948,7 +948,7 @@ function Delivery() {
                     onChange={(fresh) =>
                       updateQuantity(
                         item.productId,
-                        "vueltaLlenos",
+                        "returnedFull",
                         String(fresh),
                       )
                     }
@@ -960,7 +960,7 @@ function Delivery() {
                     onChange={(fresh) =>
                       updateQuantity(
                         item.productId,
-                        "vueltaVacios",
+                        "returnedEmpty",
                         String(fresh),
                       )
                     }
