@@ -6,6 +6,7 @@ import type {
   Expense,
   ExpenseInput,
   MonthlyExpenses,
+  MonthlyResult,
 } from '../types'
 
 export const cajaApi = {
@@ -20,4 +21,6 @@ export const cajaApi = {
     api.get<MonthlyExpenses>(`/settlements/expenses?month=${month}`),
   createExpense: (input: ExpenseInput) => api.post<Expense>('/settlements/expenses', input),
   cancelExpense: (id: string) => api.post<Expense>(`/settlements/expenses/${id}/cancel`),
+  getResult: (month: string) =>
+    api.get<MonthlyResult>(`/settlements/results?month=${month}`),
 }

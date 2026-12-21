@@ -85,3 +85,12 @@ export interface MonthlyExpenses {
   totalCents: number
   expenses: Expense[]
 }
+
+// Ganancia (positivo) o pérdida (negativo) del mes: vendido menos compras y gastos.
+export interface MonthlyResult {
+  month: string
+  soldCents: number
+  purchasesCents: number
+  expensesCents: number
+  resultCents: number
+}

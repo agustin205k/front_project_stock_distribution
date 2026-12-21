@@ -4,13 +4,15 @@ import { formatCents } from '@/shared/utils'
 import { cajaApi } from '../api/caja.api'
 import { ExpenseForm } from '../components/ExpenseForm'
 import { ExpensesTable } from '../components/ExpensesTable'
-import type { MonthlyExpenses } from '../types'
+import { MonthlyResultCard } from '../components/MonthlyResultCard'
+import type { MonthlyExpenses, MonthlyResult } from '../types'
 import { currentMonth, isMonth } from '../utils/expenses'
 
 function GastosPage() {
   const [month, setMonth] = useState(currentMonth)
   const [refreshCount, setRefreshCount] = useState(0)
   const [expenses, setExpenses] = useState<MonthlyExpenses | null>(null)
+  const [result, setResult] = useState<MonthlyResult | null>(null)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -21,13 +23,18 @@ function GastosPage() {
 
     async function load() {
       try {
-        const monthExpenses = await cajaApi.listExpenses(month)
+        const [monthExpenses, monthResult] = await Promise.all([
+          cajaApi.listExpenses(month),
+          cajaApi.getResult(month),
+        ])
         if (!active) return
         setExpenses(monthExpenses)
+        setResult(monthResult)
         setError(null)
       } catch (err) {
         if (!active) return
         setExpenses(null)
+        setResult(null)
         setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los gastos')
       }
     }
@@ -61,7 +68,7 @@ function GastosPage() {
   return (
     <section className="page">
       <header className="page-head">
-        <h1>Gastos</h1>
+        <h1>Gastos y resultado</h1>
         {expenses && <p>Total del mes: {formatCents(expenses.totalCents)}</p>}
       </header>
 
@@ -80,6 +87,8 @@ function GastosPage() {
           />
         </label>
       </div>
+
+      {result && <MonthlyResultCard result={result} />}
 
       {expenses ? (
         <ExpensesTable
