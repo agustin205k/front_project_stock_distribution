@@ -894,7 +894,7 @@ export async function finishDeliveryApi(
   data: FinishDeliveryData,
 ): Promise<{ delivery: DeliveryApi; alreadyApplied: boolean }> {
   const { status, body } = await requestDelivery(
-    `/deliveries/${encodeURIComponent(id)}/finalizar`,
+    `/deliveries/${encodeURIComponent(id)}/finish`,
     { method: "POST", ...inJson(data) },
   );
 

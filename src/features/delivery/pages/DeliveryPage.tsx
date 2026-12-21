@@ -10,7 +10,6 @@ import {
   Row,
   Table,
 } from "react-bootstrap";
-import { Link } from "react-router";
 import Sales from "../../sales/pages/SalesPage";
 import CounterSmall from "../../../shared/components/SmallCounter";
 import OptionsBig from "../../../shared/components/BigOptions";
@@ -672,12 +671,12 @@ function Delivery() {
 
     if (!result.pendiente && !hasClosingPendingDelivery()) {
       // Todo quedó guardado: se vuelve al inicio, sin el resumen en pantalla
-      // (queda en el Historial de ventas).
+      // (el administrador lo ve en el Historial de ventas).
       const ready = await startOtherDelivery();
 
       if (ready) {
         setMessage(
-          "Reparto finalizado. El resumen quedó guardado en el Historial de ventas y en el servidor.",
+          "Reparto finalizado. El cierre quedó guardado en el servidor.",
         );
       }
     } else {
@@ -1300,22 +1299,16 @@ function Delivery() {
             <h5>Reparto finalizado</h5>
 
             <p className="text-muted small">
-              El resumen quedó guardado en el Historial de ventas. Cuando
-              quieras, iniciá el próximo reparto.
+              El cierre quedó guardado. Cuando quieras, iniciá el próximo
+              reparto.
             </p>
 
-            <div className="d-flex flex-wrap gap-2">
-              <Button
-                variant="warning"
-                onClick={() => void startOtherDelivery()}
-              >
-                Iniciar reparto
-              </Button>
-
-              <Link to="/inventory" className="btn btn-outline-secondary">
-                Ver en el Historial de ventas
-              </Link>
-            </div>
+            <Button
+              variant="warning"
+              onClick={() => void startOtherDelivery()}
+            >
+              Iniciar reparto
+            </Button>
           </Card.Body>
         </Card>
       )}
