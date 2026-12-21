@@ -9,18 +9,12 @@ type Account = {
   active: boolean;
 };
 
-type Group = "admins" | "employees";
+type Group = "employees";
 
 const TEXTS: Record<
   Group,
   { title: string; singular: string; route: string; list: string }
 > = {
-  admins: {
-    title: "Administradores",
-    singular: "administrador",
-    route: "admins",
-    list: "administradores",
-  },
   employees: {
     title: "Repartidores",
     singular: "repartidor",
@@ -37,14 +31,13 @@ async function readMessage(response: Response, byDefault: string) {
   return data?.message ?? data?.message ?? byDefault;
 }
 
-// Cuentas de la app. El administrador crea y da de baja administradores y
-// repartidores.
-const groups: Group[] = ["admins", "employees"];
+// Cuentas de la app. Sólo hay administrador y repartidor: el administrador
+// crea y da de baja repartidores.
+const groups: Group[] = ["employees"];
 
 function Accounts() {
 
   const [lists, setLists] = useState<Record<Group, Account[]>>({
-    admins: [],
     employees: [],
   });
   const [loading, setLoading] = useState(true);
@@ -68,7 +61,6 @@ function Accounts() {
     async function load() {
       try {
         const result: Record<Group, Account[]> = {
-          admins: [],
           employees: [],
         };
 
@@ -126,8 +118,7 @@ function Accounts() {
     setError("");
 
     try {
-      const route = creating === "admins" ? "admins" : "registro";
-      const response = await fetchAuth(`${API_URL}/users/${route}`, {
+      const response = await fetchAuth(`${API_URL}/users/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password: password }),
