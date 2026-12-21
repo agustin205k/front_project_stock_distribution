@@ -8,6 +8,7 @@ import { cajaApi } from '../api/caja.api'
 import { CloseRegisterForm } from '../components/CloseRegisterForm'
 import { CurrentRegister } from '../components/CurrentRegister'
 import { OpenRegisterForm } from '../components/OpenRegisterForm'
+import { RegistersTable } from '../components/RegistersTable'
 import type { CashRegister, CurrentCashRegister } from '../types'
 import { deliveriesWithoutRegister, differenceLabel, registerDelivery } from '../utils/registers'
 import './CajaPage.css'
@@ -98,6 +99,16 @@ function CajaPage() {
             onOpened={handleOpened}
           />
         ))}
+
+      {data && (
+        <>
+          <h2>Cajas cerradas</h2>
+          <RegistersTable
+            registers={data.registers.filter((register) => register.status === 'CERRADO')}
+            deliveries={data.deliveries}
+          />
+        </>
+      )}
     </section>
   )
 }

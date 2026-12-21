@@ -20,6 +20,7 @@ export interface CashRegister extends CashTotals {
   openingCashCents: number
   countedCashCents: number
   differenceCents: number
+  returns: TruckReturn[]
   status: 'ABIERTO' | 'CERRADO'
   notes?: string
 }
@@ -41,4 +42,16 @@ export interface CloseRegisterInput {
   countedCashCents: number
   notes?: string
   returns: TruckReturnInput[]
+}
+
+// Comparación que hace el backend al cerrar: `missing` es lo vendido sin una venta anotada.
+export interface TruckReturn {
+  container: string
+  name: string
+  loaded: number
+  returnedFull: number
+  returnedEmpty: number
+  sold: number
+  registered: number
+  missing: number
 }

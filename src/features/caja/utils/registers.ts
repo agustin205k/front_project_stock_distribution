@@ -49,3 +49,14 @@ export function deliveriesWithoutRegister(
     (delivery) => delivery.status !== 'RENDIDO' && !used.has(delivery._id),
   )
 }
+
+// Envases que no coinciden con las ventas registradas durante la caja.
+export function missingLabels(register: CashRegister): string[] {
+  return register.returns
+    .filter((item) => item.missing !== 0)
+    .map((item) =>
+      item.missing > 0
+        ? `${item.missing} ${item.name} sin venta anotada`
+        : `${-item.missing} ${item.name} de más en las ventas`,
+    )
+}
