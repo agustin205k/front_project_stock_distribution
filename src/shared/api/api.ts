@@ -846,7 +846,7 @@ function inJson(data: unknown): RequestInit {
 export async function getDeliveryActive(): Promise<DeliveryApi | null> {
   const { status, body } = await requestDelivery("/deliveries/active");
 
-  if (status === 200 && body && "reparto" in body) {
+  if (status === 200 && body && "delivery" in body) {
     return body.delivery ?? null;
   }
 
