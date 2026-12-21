@@ -29,3 +29,16 @@ export interface CurrentCashRegister {
   register: CashRegister
   totals: CashTotals
 }
+
+// Conteo de lo que volvió en el camión para un envase.
+export interface TruckReturnInput {
+  container: string
+  full: number
+  empty: number
+}
+
+export interface CloseRegisterInput {
+  countedCashCents: number
+  notes?: string
+  returns: TruckReturnInput[]
+}

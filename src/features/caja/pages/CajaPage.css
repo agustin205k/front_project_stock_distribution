@@ -5,3 +5,14 @@
   gap: 12px;
   min-width: 0;
 }
+
+.cash-fields {
+  border: none;
+}
+
+.cash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
