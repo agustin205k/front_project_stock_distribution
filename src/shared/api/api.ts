@@ -1058,7 +1058,7 @@ export async function uploadPhotoClient(
 ): Promise<string> {
   const form = new FormData();
 
-  form.append("imagen", file);
+  form.append("image", file);
 
   const { status, data } = await requestJson(`${API_URL}/clients/${id}/photo`, {
     method: "PUT",
