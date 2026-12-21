@@ -1,5 +1,12 @@
+import { formatCents } from '@/shared/utils'
 import type { Delivery } from '@/features/reparto/types'
 import type { CashRegister } from '../types'
+
+// Diferencia entre el efectivo contado y el que tenía que haber.
+export function differenceLabel(cents: number): string {
+  if (cents === 0) return 'Sin diferencia'
+  return `${cents < 0 ? 'Faltan' : 'Sobran'} ${formatCents(Math.abs(cents))}`
+}
 
 const TIME_ZONE = 'America/Argentina/Buenos_Aires'
 
