@@ -36,6 +36,7 @@ const adminNav: NavEntry[] = [
     label: 'Finanzas',
     items: [
       { to: '/caja', label: 'Caja' },
+      { to: '/caja/gastos', label: 'Gastos y resultado' },
       { to: '/cuentas', label: 'Cuentas' },
       { to: '/informes', label: 'Informes' },
     ],

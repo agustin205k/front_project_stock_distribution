@@ -55,3 +55,33 @@ export interface TruckReturn {
   registered: number
   missing: number
 }
+
+export type ExpenseCategory =
+  | 'COMBUSTIBLE'
+  | 'SERVICIOS'
+  | 'EMPLEADOS'
+  | 'REPARACIONES'
+  | 'IMPUESTOS'
+  | 'OTROS'
+
+export type ExpensePaymentMethod = 'EFECTIVO' | 'TRANSFERENCIA'
+
+export interface ExpenseInput {
+  category: ExpenseCategory
+  description: string
+  amountCents: number
+  paymentMethod: ExpensePaymentMethod
+}
+
+export interface Expense extends ExpenseInput {
+  _id: string
+  date: string
+  cancelledAt?: string | null
+}
+
+// Gastos de un mes. El total no incluye los anulados.
+export interface MonthlyExpenses {
+  month: string
+  totalCents: number
+  expenses: Expense[]
+}
