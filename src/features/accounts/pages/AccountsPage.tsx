@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Container, Form, Modal } from "react-bootstrap";
-import { API_URL, isSuperadmin, fetchAuth, getUser } from "../../../shared/api/api";
+import { API_URL, fetchAuth } from "../../../shared/api/api";
 
 type Account = {
   id: string;
@@ -9,7 +9,7 @@ type Account = {
   active: boolean;
 };
 
-type Group = "admins" | "empleados";
+type Group = "admins" | "employees";
 
 const TEXTS: Record<
   Group,
@@ -24,7 +24,7 @@ const TEXTS: Record<
   employees: {
     title: "Repartidores",
     singular: "repartidor",
-    route: "empleados",
+    route: "employees",
     list: "empleados",
   },
 };
@@ -32,18 +32,16 @@ const TEXTS: Record<
 async function readMessage(response: Response, byDefault: string) {
   const data = (await response.json().catch(() => null)) as {
     message?: string;
-    message?: string;
   } | null;
 
   return data?.message ?? data?.message ?? byDefault;
 }
 
-// Cuentas de la app. El superadmin crea y da de baja administradores; el
-// administrador crea y da de baja repartidores (el superadmin también
-// puede ver y manejar a los repartidores).
+// Cuentas de la app. El administrador crea y da de baja administradores y
+// repartidores.
+const groups: Group[] = ["admins", "employees"];
+
 function Accounts() {
-  const superadmin = isSuperadmin(getUser());
-  const groups: Group[] = superadmin ? ["admins", "empleados"] : ["empleados"];
 
   const [lists, setLists] = useState<Record<Group, Account[]>>({
     admins: [],
@@ -74,9 +72,7 @@ function Accounts() {
           employees: [],
         };
 
-        for (const group of superadmin
-          ? (["admins", "empleados"] as Group[])
-          : (["empleados"] as Group[])) {
+        for (const group of groups) {
           const { route, list } = TEXTS[group];
           const response = await fetchAuth(`${API_URL}/users/${route}`);
 
@@ -113,7 +109,7 @@ function Accounts() {
     return () => {
       live = false;
     };
-  }, [superadmin, version]);
+  }, [version]);
 
   function openCreate(group: Group) {
     setName("");

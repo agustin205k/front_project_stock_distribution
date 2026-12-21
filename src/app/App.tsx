@@ -16,7 +16,6 @@ import Delivery from "../features/delivery/pages/DeliveryPage";
 import Clients from "../features/clients/pages/ClientsPage";
 import Tracking from "../features/delivery/pages/TrackingPage";
 import Accounts from "../features/accounts/pages/AccountsPage";
-import SobreNosotrosPage from "./page/SobreNosotros";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
@@ -87,12 +86,11 @@ function AppRoutes() {
               element={<HistoryClient />}
             />
 
-            <Route element={<RouteByRole roles={["admin", "superadmin"]} />}>
+            <Route element={<RouteByRole roles={["admin"]} />}>
               <Route path="/products" element={<Products />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/tracking" element={<Tracking />} />
               <Route path="/accounts" element={<Accounts />} />
-              <Route path="/sobre-nosotros" element={<SobreNosotrosPage />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
             <Route path="/inventory/receive" element={<EnterMerchandise />} />
