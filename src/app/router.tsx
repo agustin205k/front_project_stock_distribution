@@ -11,7 +11,7 @@ import { StockPage } from '@/features/stock'
 import { ProduccionPage } from '@/features/produccion'
 import { ProveedoresPage } from '@/features/proveedores'
 import { ComprasPage } from '@/features/compras'
-import { CajaPage } from '@/features/caja'
+import { CajaPage, GastosPage } from '@/features/caja'
 import { CuentasPage } from '@/features/cuentas'
 import { PlanDeliveryPage, RepartoPage, TruckTrackingPage } from '@/features/reparto'
 import { InformesPage } from '@/features/informes'
@@ -47,6 +47,7 @@ export const router = createBrowserRouter([
                   { path: 'proveedores', element: <ProveedoresPage /> },
                   { path: 'compras', element: <ComprasPage /> },
                   { path: 'caja', element: <CajaPage /> },
+                  { path: 'caja/gastos', element: <GastosPage /> },
                   { path: 'cuentas', element: <CuentasPage /> },
                   { path: 'reparto/planificar', element: <PlanDeliveryPage /> },
                   { path: 'reparto/seguimiento', element: <TruckTrackingPage /> },
