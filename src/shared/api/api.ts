@@ -2,7 +2,7 @@ import type { DayWeek } from "../utils/days";
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-export type Role = "superadmin" | "admin" | "employee";
+export type Role = "admin" | "employee";
 
 export type User = {
   id: string;
@@ -31,11 +31,7 @@ export function getUser(): User | null {
 }
 
 export function isAdmin(user: User | null): boolean {
-  return user?.role === "admin" || user?.role === "superadmin";
-}
-
-export function isSuperadmin(user: User | null): boolean {
-  return user?.role === "superadmin";
+  return user?.role === "admin";
 }
 
 export function logout(): void {
@@ -340,197 +336,6 @@ export async function updateSale(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-}
-
-/* =============================================
-   SOBRE NOSOTROS
-   ============================================= */
-
-export type Member = {
-  name?: string;
-  description?: string;
-  photoUrl?: string;
-  photoPublicId?: string;
-};
-
-export type PhotoGallery = {
-  _id: string;
-  url: string;
-  publicId: string;
-};
-
-export type AboutUs = {
-  members: Member[];
-  gallery: PhotoGallery[];
-};
-
-const MAX_BYTES_IMAGE = 5 * 1024 * 1024;
-const TYPES_IMAGE_ALLOWED = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-
-// Devuelve el mensaje del problema o null si el archivo se puede subir.
-export function validateImage(file: File): string | null {
-  if (!TYPES_IMAGE_ALLOWED.has(file.type)) {
-    return "Formato de imagen no admitido. Usá JPG, PNG o WEBP";
-  }
-
-  if (file.size > MAX_BYTES_IMAGE) {
-    return "La imagen supera el tamaño máximo de 5 MB";
-  }
-
-  return null;
-}
-
-function isContent(data: unknown): data is AboutUs {
-  if (!data || typeof data !== "object") return false;
-
-  const possible = data as Partial<AboutUs>;
-
-  return Array.isArray(possible.members) && Array.isArray(possible.gallery);
-}
-
-// El GET devuelve el contenido directo; las escrituras devuelven
-// `{ message, sobreNosotros }`. En error, el backend responde con
-// `message` (o `mensaje` en los middlewares de auth/rol).
-async function requestContent(
-  url: string,
-  init: RequestInit = {},
-): Promise<AboutUs> {
-  let response: Response;
-
-  try {
-    response = await fetchAuth(url, init);
-  } catch {
-    throw new Error("No se pudo conectar con el servidor.");
-  }
-
-  const data: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const errorApi = data as {
-      message?: string;
-      message?: string;
-      errors?: Array<{ msg?: string }>;
-    } | null;
-
-    // Los errores de express-validator traen el detalle en `errors`.
-    const detailValidacion = errorApi?.errors?.[0]?.msg;
-
-    throw new Error(
-      detailValidacion ??
-        errorApi?.message ??
-        errorApi?.message ??
-        "No se pudo completar la operación.",
-    );
-  }
-
-  const content = isContent(data)
-    ? data
-    : (data as { aboutUs?: unknown } | null)?.aboutUs;
-
-  if (!isContent(content)) {
-    throw new Error("La respuesta del servidor no es válida.");
-  }
-
-  return content;
-}
-
-async function sendImage(
-  url: string,
-  method: string,
-  file: File,
-): Promise<AboutUs> {
-  // FormData sin Content-Type: el navegador arma el boundary del multipart.
-  const formData = new FormData();
-  formData.append("imagen", file);
-
-  return await requestContent(url, { method, body: formData });
-}
-
-function sendJson(
-  url: string,
-  method: string,
-  body: unknown,
-): Promise<AboutUs> {
-  return requestContent(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
-
-export async function getAboutUs(): Promise<AboutUs> {
-  return await requestContent(`${API_URL}/sobre-nosotros`);
-}
-
-export async function updateMember(
-  index: number,
-  data: { name?: string; description?: string },
-): Promise<AboutUs> {
-  return await sendJson(
-    `${API_URL}/sobre-nosotros/integrantes/${index}`,
-    "PUT",
-    data,
-  );
-}
-
-export async function uploadPhotoMember(
-  index: number,
-  file: File,
-): Promise<AboutUs> {
-  return await sendImage(
-    `${API_URL}/sobre-nosotros/integrantes/${index}/photo`,
-    "POST",
-    file,
-  );
-}
-
-export async function removePhotoMember(
-  index: number,
-): Promise<AboutUs> {
-  return await requestContent(
-    `${API_URL}/sobre-nosotros/integrantes/${index}/photo`,
-    { method: "DELETE" },
-  );
-}
-
-export async function addPhotoGallery(
-  file: File,
-): Promise<AboutUs> {
-  return await sendImage(`${API_URL}/sobre-nosotros/galeria`, "POST", file);
-}
-
-export async function replacePhotoGallery(
-  photoId: string,
-  file: File,
-): Promise<AboutUs> {
-  return await sendImage(
-    `${API_URL}/sobre-nosotros/galeria/${photoId}`,
-    "PATCH",
-    file,
-  );
-}
-
-export async function deletePhotoGallery(
-  photoId: string,
-): Promise<AboutUs> {
-  return await requestContent(
-    `${API_URL}/sobre-nosotros/galeria/${photoId}`,
-    { method: "DELETE" },
-  );
-}
-
-export async function reorderGallery(
-  order: string[],
-): Promise<AboutUs> {
-  return await sendJson(
-    `${API_URL}/sobre-nosotros/galeria/orden`,
-    "PUT",
-    { order },
-  );
 }
 
 /* =============================================

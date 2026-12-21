@@ -20,13 +20,12 @@ const ACCESSES: Access[] = [
   { route: "/tracking", text: "Seguimiento GPS", icono: "gps", onlyAdmin: true },
   { route: "/inventory/receive", text: "Stock", icono: "stock" },
   { route: "/accounts", text: "Cuentas", icono: "clientes", onlyAdmin: true },
-  { route: "/sobre-nosotros", text: "Sobre nosotros", icono: "nosotros", onlyAdmin: true },
 ];
 
 function GridAccesses() {
   const { pathname } = useLocation();
   const role = getUser()?.role;
-  const canTodo = role === "admin" || role === "superadmin";
+  const canTodo = role === "admin";
   const accesses = ACCESSES.filter((access) => canTodo || !access.onlyAdmin);
 
   function isActive(route: string): boolean {
