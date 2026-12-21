@@ -28,12 +28,12 @@ export type MappableClient = Client & { lat: number; lng: number }
 export type WeekDay = (typeof WEEK_DAYS)[number]
 
 // Días que se ofrecen en el selector: los habilitados por defecto más cualquier día que
-// una zona activa ya tenga configurado (así lunes o domingo aparecen en cuanto una zona los usa).
-export function availableDays(zones: Zone[]): WeekDay[] {
+// un cliente activo ya tenga marcado (así lunes o domingo aparecen en cuanto alguien los usa).
+export function availableDays(clients: Client[]): WeekDay[] {
   return WEEK_DAYS.filter(
     (day) =>
       ENABLED_DELIVERY_DAYS.includes(day.value) ||
-      zones.some((zone) => zone.active && zone.deliveryDays.includes(day.value)),
+      clients.some((client) => client.active && client.deliveryDay === day.value),
   )
 }
 
@@ -45,12 +45,18 @@ export function dayFromDate(
   return day && allowed.includes(day.value) ? day.value : null
 }
 
-export function zonesForDay(zones: Zone[], day: DeliveryDay): Zone[] {
-  return zones.filter((zone) => zone.active && zone.deliveryDays.includes(day))
+// Clientes activos a los que se les reparte ese día (lo marca cada cliente en Clientes).
+export function clientsForDay(clients: Client[], day: DeliveryDay): Client[] {
+  return clients.filter((client) => client.active && client.deliveryDay === day)
 }
 
-export function clientsForZones(clients: Client[], zoneIds: string[]): Client[] {
-  return clients.filter((client) => client.active && !!client.zone && zoneIds.includes(client.zone._id))
+// Municipios (configuración de reparto de cada uno) de una lista de clientes, sin repetir y por nombre.
+export function zonesOfClients(clients: Client[]): Zone[] {
+  const byId = new Map<string, Zone>()
+  for (const client of clients) {
+    if (client.zone) byId.set(client.zone._id, client.zone)
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 export function hasCoordinates(client: Client): client is MappableClient {

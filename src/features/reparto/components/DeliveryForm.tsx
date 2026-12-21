@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
-import type { Client, Zone } from '@/features/clientes/types'
+import type { Client } from '@/features/clientes/types'
 import type { Order } from '@/features/pedidos/types'
 import { repartoApi } from '../api/reparto.api'
 import type { Driver, StopCandidate } from '../types'
@@ -12,7 +12,6 @@ interface DeliveryFormProps {
   drivers: Driver[]
   orders: Order[]
   clients: Client[]
-  zones: Zone[]
   onCreated: () => Promise<void>
 }
 
@@ -23,7 +22,7 @@ interface Unfinished {
   nextIndex: number
 }
 
-export function DeliveryForm({ drivers, orders, clients, zones, onCreated }: DeliveryFormProps) {
+export function DeliveryForm({ drivers, orders, clients, onCreated }: DeliveryFormProps) {
   const [day, setDay] = useState(todayInputValue)
   const [driver, setDriver] = useState('')
   const [vehicle, setVehicle] = useState('')
@@ -33,7 +32,7 @@ export function DeliveryForm({ drivers, orders, clients, zones, onCreated }: Del
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
-  const candidates = day ? stopCandidates(day, orders, clients, zones) : []
+  const candidates = day ? stopCandidates(day, orders, clients) : []
   const chosen = candidates.filter((item) => selected.includes(item.key))
   const ordersWithoutClient = orders.filter((order) => !order.client).length
 
