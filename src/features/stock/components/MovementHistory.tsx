@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useScrollAfterRows } from '@/shared/hooks'
 import type { ContainerStockKind, InventoryMovement } from '../types'
 
 // Filas visibles antes de que aparezca el scroll.
@@ -26,39 +26,14 @@ interface MovementHistoryProps {
 }
 
 export function MovementHistory({ movements }: MovementHistoryProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  const tableRef = useRef<HTMLTableElement>(null)
-
-  // La altura se mide sobre las filas reales: en pantallas chicas un motivo largo
-  // puede ocupar dos líneas, así que no alcanza con una altura fija.
-  useLayoutEffect(() => {
-    const wrapper = wrapperRef.current
-    const table = tableRef.current
-    if (!wrapper || !table) return
-
-    const fit = () => {
-      const rows = table.tBodies[0]?.rows ?? []
-      if (rows.length <= VISIBLE_ROWS) {
-        wrapper.style.maxHeight = ''
-        return
-      }
-      const header = table.tHead?.offsetHeight ?? 0
-      const lastVisible = rows[VISIBLE_ROWS - 1]
-      wrapper.style.maxHeight = `${header + lastVisible.offsetTop + lastVisible.offsetHeight - (rows[0]?.offsetTop ?? 0)}px`
-    }
-
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(table)
-    return () => observer.disconnect()
-  }, [movements])
+  const { wrapperRef, tableRef } = useScrollAfterRows(VISIBLE_ROWS, [movements])
 
   if (movements.length === 0) {
     return <p className="empty">Todavía no hay movimientos.</p>
   }
 
   return (
-    <div ref={wrapperRef} className="stock-history">
+    <div ref={wrapperRef} className="table-scroll">
       <table ref={tableRef} className="table">
         <thead>
           <tr>

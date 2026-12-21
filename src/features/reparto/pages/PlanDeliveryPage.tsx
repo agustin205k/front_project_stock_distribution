@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { clientesApi } from '@/features/clientes/api/clientes.api'
-import type { Client, Zone } from '@/features/clientes/types'
+import type { Client } from '@/features/clientes/types'
 import { pedidosApi } from '@/features/pedidos/api/pedidos.api'
 import type { Order } from '@/features/pedidos/types'
 import { stockApi } from '@/features/stock/api/stock.api'
@@ -16,18 +16,16 @@ function PlanDeliveryPage() {
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [clients, setClients] = useState<Client[]>([])
-  const [zones, setZones] = useState<Zone[]>([])
   const [containers, setContainers] = useState<Container[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [driverList, orderList, clientList, zoneList, deliveries, containerList] = await Promise.all([
+      const [driverList, orderList, clientList, deliveries, containerList] = await Promise.all([
         repartoApi.listDrivers(),
         pedidosApi.list(),
         clientesApi.list(),
-        clientesApi.listZones(),
         repartoApi.listDeliveries(),
         stockApi.listContainers(),
       ])
@@ -37,7 +35,6 @@ function PlanDeliveryPage() {
       setDrivers(driverList)
       setOrders(unassignedOrders(orderList, stops.flat()))
       setClients(clientList)
-      setZones(zoneList)
       setContainers(containerList.filter((container) => container.active))
       setError(null)
     } catch (err) {
@@ -68,7 +65,6 @@ function PlanDeliveryPage() {
             drivers={drivers}
             orders={orders}
             clients={clients}
-            zones={zones}
             onCreated={load}
           />
           <TruckLoad containers={containers} onLoaded={load} />

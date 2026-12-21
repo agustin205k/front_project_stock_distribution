@@ -6,6 +6,7 @@ import AddClientToDelivery from '../components/AddClientToDelivery'
 import DeliveryClientsMap from '../components/DeliveryClientsMap'
 import DeliveryStopsMap from '../components/DeliveryStopsMap'
 import DeliveryTrackingPanel from '../components/DeliveryTrackingPanel'
+import StopContainersModal from '../components/StopContainersModal'
 import { useClientStatus } from '../hooks/useClientStatus'
 import { useGpsTracking } from '../hooks/useGpsTracking'
 import { useOrigin } from '../hooks/useOrigin'
@@ -66,6 +67,8 @@ function RepartoPage() {
   const [trackingAttempt, setTrackingAttempt] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Parada cuyos envases y productos prestados (entregados, devueltos, no devueltos) se registran.
+  const [containersStop, setContainersStop] = useState<DeliveryStop | null>(null)
 
   const positionsRequest = useRef(0)
   const stopsRequest = useRef(0)
@@ -199,9 +202,11 @@ function RepartoPage() {
     }
   }
 
-  async function changeStopStatus(id: string, status: StopStatus) {
+  async function changeStopStatus(stop: DeliveryStop, status: StopStatus) {
     try {
-      await repartoApi.updateStopStatus(id, status)
+      await repartoApi.updateStopStatus(stop._id, status)
+      // Al completar la visita se registran los envases que se dejaron y los que volvieron.
+      if (status === 'VISITADO') setContainersStop(stop)
       if (selectedId) await loadStops(selectedId)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo actualizar la parada')
@@ -397,17 +402,20 @@ function RepartoPage() {
                             {STOP_STATUS_LABELS[stop.status]}
                           </span>
                           {stop.status !== 'VISITADO' && (
-                            <button type="button" onClick={() => changeStopStatus(stop._id, 'VISITADO')}>
+                            <button type="button" onClick={() => changeStopStatus(stop, 'VISITADO')}>
                               Visitado (compró)
                             </button>
                           )}
                           {stop.status !== 'NO_COMPRO' && (
-                            <button type="button" onClick={() => changeStopStatus(stop._id, 'NO_COMPRO')}>
+                            <button type="button" onClick={() => changeStopStatus(stop, 'NO_COMPRO')}>
                               No compró
                             </button>
                           )}
+                          <button type="button" onClick={() => setContainersStop(stop)}>
+                            Envases
+                          </button>
                           {stop.status !== 'VOLVER_MAS_TARDE' && (
-                            <button type="button" onClick={() => changeStopStatus(stop._id, 'VOLVER_MAS_TARDE')}>
+                            <button type="button" onClick={() => changeStopStatus(stop, 'VOLVER_MAS_TARDE')}>
                               Volver más tarde
                             </button>
                           )}
@@ -420,6 +428,16 @@ function RepartoPage() {
             )}
           </div>
         </div>
+      )}
+
+      {containersStop && (
+        <StopContainersModal
+          stopId={containersStop._id}
+          clientId={stopClientId(containersStop)}
+          clientName={stopClientName(containersStop).name}
+          onClose={() => setContainersStop(null)}
+          onSaved={() => setContainersStop(null)}
+        />
       )}
     </section>
   )

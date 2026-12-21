@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError } from '@/shared/api'
 import { clientesApi } from '@/features/clientes/api/clientes.api'
-import type { Client, Zone } from '@/features/clientes/types'
+import type { Client } from '@/features/clientes/types'
 import { repartoApi } from '../api/reparto.api'
 import { useClientStatus } from '../hooks/useClientStatus'
 import { ordersText, previousVisitText } from '../utils/clientStatus'
-import { availableDays, zonesForDay, type DeliveryDay } from '../utils/deliveryClients'
+import { availableDays, clientsForDay, zonesOfClients, type DeliveryDay } from '../utils/deliveryClients'
 import './AddClientToDelivery.css'
 
 // Cantidad máxima de clientes que se listan a la vez (y se consultan al servidor).
@@ -28,7 +28,6 @@ function matches(client: Client, text: string): boolean {
 // día o si hicieron pedidos recientes, para decidir antes de agregarlos.
 function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) {
   const [clients, setClients] = useState<Client[]>([])
-  const [zones, setZones] = useState<Zone[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [day, setDay] = useState<DeliveryDay | ''>('')
@@ -39,9 +38,7 @@ function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [clientList, zoneList] = await Promise.all([clientesApi.list(), clientesApi.listZones()])
-      setClients(clientList)
-      setZones(zoneList)
+      setClients(await clientesApi.list())
       setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los clientes')
@@ -54,8 +51,8 @@ function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) 
     load()
   }, [load])
 
-  const days = availableDays(zones)
-  const zoneOptions = day ? zonesForDay(zones, day) : zones.filter((zone) => zone.active)
+  const days = availableDays(clients)
+  const zoneOptions = zonesOfClients(day ? clientsForDay(clients, day) : clients)
 
   const candidates = useMemo(() => {
     const existing = new Set(existingClientIds)
@@ -63,7 +60,7 @@ function AddClientToDelivery({ deliveryId, existingClientIds, onAdded }: Props) 
       (client) =>
         client.active &&
         !existing.has(client._id) &&
-        (!day || !!client.zone?.deliveryDays.includes(day)) &&
+        (!day || client.deliveryDay === day) &&
         (!zoneId || client.zone?._id === zoneId) &&
         matches(client, search.trim()),
     )
