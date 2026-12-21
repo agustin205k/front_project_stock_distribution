@@ -22,10 +22,16 @@ import {
   API_URL,
   fetchAuth,
   getClosingsDelivery,
+  getAllMovements,
   type DeliveryClosingApi,
 } from "../../../shared/api/api";
 import { amountOfProduct, chargedUnitPrice } from "../../../shared/utils/visitAmount";
-import { loadProducts as loadItemsDelivery } from "../../sales/utils/salesStorage";
+import {
+  loadProducts as loadItemsDelivery,
+  loadAccounts,
+  mergeMovements,
+  type AccountMovement,
+} from "../../sales/utils/salesStorage";
 
 type Day = DayWeek;
 
@@ -273,6 +279,25 @@ function Inventory() {
   const [namesProducts, setNamesProducts] = useState<
     Record<string, string>
   >(() => namesLocals());
+
+  // Cuentas de los clientes: de acá salen las deudas cobradas cada día.
+  const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
+
+  useEffect(() => {
+    let live = true;
+
+    getAllMovements()
+      .then((api) => {
+        if (live) setAccounts(mergeMovements(api, loadAccounts()));
+      })
+      .catch(() => {
+        // Sin conexión: se usan los pagos guardados en este dispositivo.
+      });
+
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const [pricesProducts, setPricesProducts] = useState<
     Record<string, number>
@@ -768,8 +793,30 @@ function Inventory() {
 
           const deliverySaved = group.delivery ?? undefined;
 
-          const totalesDelivery = deliverySaved
+          // Deudas de otros días que se cobraron ese día (aunque el cliente
+          // sea de otro día, el cobro cuenta el día en que se hizo).
+          const debtPayments = accounts.filter(
+            (movement) => movement.type === "pago" && movement.date === date,
+          );
+          const debtOfDate = debtPayments.reduce(
+            (total, movement) => total + (Number(movement.amount) || 0),
+            0,
+          );
+
+          const totalesBase = deliverySaved
             ? totalesOfClosing(deliverySaved, visitsOfDate)
+            : null;
+
+          // Los cierres guardados antes de registrar las deudas cobradas no
+          // las traen: se suman desde las cuentas para que no se pierdan.
+          const totalesDelivery: PaymentMethodTotals | null = totalesBase
+            ? totalesBase.debtCollected === undefined
+              ? {
+                  ...totalesBase,
+                  debtCollected: debtOfDate,
+                  collectedToday: totalesBase.collectedToday + debtOfDate,
+                }
+              : totalesBase
             : null;
 
           const totalDate = visitsOfDate.reduce(
@@ -1049,6 +1096,34 @@ function Inventory() {
                         día. El resumen aparecerá acá cuando finalices y guardes
                         el reparto desde la pantalla Reparto.
                       </p>
+                    </Card.Body>
+                  )}
+
+                  {debtPayments.length > 0 && (
+                    <Card.Body className="border-bottom">
+                      <h6 className="mb-2">Deudas cobradas este día</h6>
+
+                      <ListGroup>
+                        {debtPayments.map((movement) => (
+                          <ListGroup.Item
+                            key={movement.id}
+                            className="d-flex justify-content-between gap-2"
+                          >
+                            <span>
+                              {nameClient(movement.clientId as number)}
+                              <small className="d-block text-muted">
+                                Pago de deuda anterior ·{" "}
+                                {movement.paymentMethod === "transferencia"
+                                  ? "Transferencia"
+                                  : "Efectivo"}
+                              </small>
+                            </span>
+                            <strong>
+                              {formatPrice(Number(movement.amount) || 0)}
+                            </strong>
+                          </ListGroup.Item>
+                        ))}
+                      </ListGroup>
                     </Card.Body>
                   )}
 
