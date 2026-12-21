@@ -43,7 +43,7 @@ const TYPE_TO_MODE: Record<Mode, StockMovementType> = {
   compra: "compra-envase",
   llenado: "llenado",
   devolucion: "recepcion-vacio",
-  writeOff: "baja",
+  baja: "baja",
 };
 
 const ACLARACION_TO_MODE: Record<Mode, string> = {
@@ -56,7 +56,7 @@ const ACLARACION_TO_MODE: Record<Mode, string> = {
   devolucion:
     "Recibí envases o dispensers de un cliente: entran al depósito y baja " +
     "el contador de la ficha del cliente.",
-  writeOff:
+  baja:
     "Sacá de circulación un envase o equipo que se rompió o se perdió: se " +
     "descuenta del depósito y queda registrado como baja.",
 };
@@ -65,14 +65,14 @@ const LABEL_ENVIO: Record<Mode, string> = {
   compra: "Registrar compra",
   llenado: "Registrar llenado",
   devolucion: "Registrar devolución",
-  writeOff: "Registrar baja",
+  baja: "Registrar baja",
 };
 
 const SKUS_TO_MODE: Record<Mode, SkuStock[]> = {
   compra: ["VA-12", "VA-20", "VA-SODA", "DSP-NAT", "DSP-FRI"],
   llenado: ["LL-12", "LL-20", "LL-SODA"],
   devolucion: ["VA-12", "VA-20", "VA-SODA", "DSP-NAT", "DSP-FRI"],
-  writeOff: [
+  baja: [
     "LL-12",
     "LL-20",
     "LL-SODA",
@@ -120,28 +120,28 @@ const DRAWING_SKU: Record<SkuStock, { key: KeyDrawing; empty: boolean }> = {
 };
 
 type ContainerField =
-  | "envases12L"
-  | "envases20L"
-  | "envasesSoda"
-  | "dispenserNatural"
-  | "dispenserFrioCalor";
+  | "containers12L"
+  | "containers20L"
+  | "sodaContainers"
+  | "naturalDispenser"
+  | "hotColdDispenser";
 
 const FIELD_CONTAINER: Partial<Record<SkuStock, ContainerField>> = {
-  "VA-12": "envases12L",
-  "VA-20": "envases20L",
-  "VA-SODA": "envasesSoda",
-  "DSP-NAT": "dispenserNatural",
-  "DSP-FRI": "dispenserFrioCalor",
+  "VA-12": "containers12L",
+  "VA-20": "containers20L",
+  "VA-SODA": "sodaContainers",
+  "DSP-NAT": "naturalDispenser",
+  "DSP-FRI": "hotColdDispenser",
 };
 
 // La ficha siempre muestra los 5 contadores; el marker "← se recibe"
 // señala sólo el que corresponde al SKU elegido (CAMPO_ENVASE).
 const CONTAINERS_CLIENT: Array<{ field: ContainerField; label: string }> = [
-  { field: "envases12L", label: "Bidón 12 L" },
-  { field: "envases20L", label: "Bidón 20 L" },
-  { field: "envasesSoda", label: "Soda 1,5 L" },
-  { field: "dispenserNatural", label: "Dispenser natural" },
-  { field: "dispenserFrioCalor", label: "Dispenser frío/calor" },
+  { field: "containers12L", label: "Bidón 12 L" },
+  { field: "containers20L", label: "Bidón 20 L" },
+  { field: "sodaContainers", label: "Soda 1,5 L" },
+  { field: "naturalDispenser", label: "Dispenser natural" },
+  { field: "hotColdDispenser", label: "Dispenser frío/calor" },
 ];
 
 // Normaliza para comparar búsquedas con nombres: minúsculas, sin acentos,

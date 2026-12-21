@@ -28,17 +28,17 @@ const SHAPES: Record<NameIcon, ReactNode> = {
       <path d="M8 20h8M12 16v4M7 11l3-3 3 3 4-4" />
     </>
   ),
-  sales: <path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0" />,
+  ventas: <path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0" />,
   pedidos: <path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0" />,
-  products: <path d="M4 8l8-5 8 5v8l-8 5-8-5zM4 8l8 5 8-5M12 13v8" />,
+  productos: <path d="M4 8l8-5 8 5v8l-8 5-8-5zM4 8l8 5 8-5M12 13v8" />,
   historial: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />,
-  clients: (
+  clientes: (
     <>
       <circle cx="9" cy="8" r="3.5" />
       <path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 1 3 3 3 6" />
     </>
   ),
-  delivery: (
+  reparto: (
     <>
       <path d="M2 7h12v10H2zM14 11h4l4 3v3h-8zM8 2v3M6.5 3.5h3" />
       <circle cx="6" cy="19" r="2" />

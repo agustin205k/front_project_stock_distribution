@@ -236,7 +236,7 @@ function HistoryClient() {
     );
   }
 
-  function nameStatus(status: Visit["estado"]) {
+  function nameStatus(status: Visit["status"]) {
     switch (status) {
       case "compro":
         return "Compró";
@@ -249,7 +249,7 @@ function HistoryClient() {
     }
   }
 
-  function colorStatus(status: Visit["estado"]) {
+  function colorStatus(status: Visit["status"]) {
     switch (status) {
       case "compro":
         return "success";

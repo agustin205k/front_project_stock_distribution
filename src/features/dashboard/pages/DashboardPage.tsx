@@ -239,7 +239,7 @@ function Dashboard() {
 
   const visitsToday = visits.filter((visit) => visit.date === today);
 
-  function clientsDistinct(statuses: Visit["estado"][]): number {
+  function clientsDistinct(statuses: Visit["status"][]): number {
     return new Set(
       visitsToday
         .filter((visit) => statuses.includes(visit.status))
@@ -265,7 +265,7 @@ function Dashboard() {
 
   const stops = buildStops({
     clients,
-    visitas: inProgress !== null && !ofDeliveryInProgress ? [] : visits,
+    visits: inProgress !== null && !ofDeliveryInProgress ? [] : visits,
     locations,
     photos,
     day: dayMap,
