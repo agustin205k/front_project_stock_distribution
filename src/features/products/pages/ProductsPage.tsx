@@ -173,20 +173,20 @@ function Products() {
 
       const url = editing ? `${API_URL}/${editingId}` : API_URL;
 
-      // FormData para que el backend reciba también el campo "imagen".
+      // FormData para que el backend reciba también el campo "image".
       // No se fija Content-Type: el navegador arma el boundary del multipart.
       const formData = new FormData();
-      formData.append("nombre", name);
-      formData.append("precio", String(price));
+      formData.append("name", name);
+      formData.append("price", String(price));
 
       if (!editing) {
-        formData.append("activo", "true");
+        formData.append("active", "true");
       }
 
       if (imageFile) {
-        formData.append("imagen", imageFile);
+        formData.append("image", imageFile);
       } else if (editing && removeImage) {
-        formData.append("quitarImagen", "true");
+        formData.append("removeImage", "true");
       }
 
       const response = await fetchAuth(url, {
