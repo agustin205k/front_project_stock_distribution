@@ -14,8 +14,8 @@ export function CurrentRegister({ current, delivery }: CurrentRegisterProps) {
     { label: 'Efectivo inicial', cents: register.openingCashCents },
     { label: 'Ventas en efectivo', cents: totals.cashTotalCents },
     { label: 'Cobros a clientes en efectivo', cents: totals.clientPaymentsCents },
-    { label: 'Pagos a proveedores en efectivo', cents: -totals.supplierPaymentsCents },
-    { label: 'Gastos en efectivo', cents: -totals.expensesCents },
+    { label: 'Pagos a proveedores en efectivo', cents: totals.supplierPaymentsCents, out: true },
+    { label: 'Gastos en efectivo', cents: totals.expensesCents, out: true },
   ]
 
   return (
@@ -30,7 +30,10 @@ export function CurrentRegister({ current, delivery }: CurrentRegisterProps) {
           {rows.map((row) => (
             <tr key={row.label}>
               <td>{row.label}</td>
-              <td>{formatCents(row.cents)}</td>
+              <td>
+                {row.out && row.cents > 0 ? '− ' : ''}
+                {formatCents(row.cents)}
+              </td>
             </tr>
           ))}
           <tr>
