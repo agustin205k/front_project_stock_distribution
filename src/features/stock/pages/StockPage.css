@@ -40,25 +40,3 @@
 .stock-hint.is-error {
   color: var(--rojo);
 }
-
-/* Historial: se ven las primeras filas y el resto con scroll (la altura la calcula MovementHistory) */
-.stock-history {
-  overflow: auto;
-  border-radius: var(--radio-grande);
-  box-shadow: var(--sombra);
-  background: var(--fondo);
-}
-
-.stock-history .table {
-  display: table;
-  overflow: visible;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-/* El encabezado queda fijo mientras se scrollea */
-.stock-history .table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}

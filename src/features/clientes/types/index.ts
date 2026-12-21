@@ -23,6 +23,8 @@ export interface Client {
   municipality?: string | null
   department?: string | null
   zone?: Zone | null
+  // Día de la semana en que se le reparte (LUNES, MARTES…), uno solo. El reparto de ese día lo propone.
+  deliveryDay?: string | null
   creditLimit: number
   active: boolean
 }
@@ -35,6 +37,7 @@ export interface ClientInput {
   lat?: number | null
   lng?: number | null
   municipality?: string | null
+  deliveryDay?: string | null
 }
 
 // Anillo de un polígono GeoJSON: puntos [lng, lat]. El primero es el borde; los siguientes, huecos.
@@ -57,4 +60,55 @@ export interface Municipality {
   department: string
   center: [number, number]
   geometry: AreaGeometry
+}
+
+// ---------- Envases y productos en poder del cliente ----------
+
+export type ContainerLossReason = 'ROTO' | 'PERDIDO' | 'OTRO'
+
+// Lo que se le presta al cliente: un envase (sifón, bidón) o un producto (por ejemplo un dispenser).
+export type HeldItemKind = 'container' | 'product'
+
+// Unidades de un envase o producto que el cliente tiene y debe devolver.
+export interface ContainerBalance {
+  kind: HeldItemKind
+  itemId: string
+  name: string
+  held: number
+}
+
+// Envases o productos que no volvieron y ya no se le piden al cliente, con su motivo.
+export interface ContainerException {
+  date: string
+  kind: HeldItemKind
+  itemId: string
+  name: string
+  quantity: number
+  reason: ContainerLossReason | null
+  note?: string
+}
+
+export interface ClientContainers {
+  clientId: string
+  name: string
+  balances: ContainerBalance[]
+  exceptions: ContainerException[]
+  lastVisitAt: string | null
+}
+
+// Un envase o un producto en una visita (se manda uno de los dos): lo que se deja, lo que vuelve
+// y lo que no vuelve.
+export interface ContainerVisitItem {
+  container?: string
+  product?: string
+  delivered: number
+  returned: number
+  missing: number
+  missingReason?: ContainerLossReason | null
+  note?: string
+}
+
+export interface ContainerVisitInput {
+  stop?: string | null
+  items: ContainerVisitItem[]
 }

@@ -28,6 +28,8 @@ type LocationPickerProps = {
   hint?: string
   // Capas extra dentro del mapa, por ejemplo los límites de los departamentos.
   children?: ReactNode
+  // Texto debajo del mapa y arriba de las coordenadas, por ejemplo el lugar elegido.
+  details?: ReactNode
 }
 
 function ClickHandler({ onChange }: { onChange: (value: Location) => void }) {
@@ -45,6 +47,7 @@ export function LocationPicker({
   onChange,
   hint = 'Tocá el mapa para marcar la ubicación de entrega.',
   children,
+  details,
 }: LocationPickerProps) {
   return (
     <div className="store-location">
@@ -75,6 +78,7 @@ export function LocationPicker({
           />
         )}
       </MapContainer>
+      {details}
       {value && (
         <div className="store-location-coords">
           <span>

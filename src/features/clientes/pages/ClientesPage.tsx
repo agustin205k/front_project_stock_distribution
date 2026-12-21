@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '@/shared/api'
+import { useScrollAfterRows } from '@/shared/hooks'
 import { LocationPicker, type Location } from '@/features/tienda/components/LocationPicker'
+import { WEEK_DAYS } from '@/features/reparto/utils/deliveryClients'
 import { clientesApi } from '../api/clientes.api'
 import { zonasApi } from '../api/zonas.api'
 import { AreaLayer } from '../components/AreaLayer'
+import ClientContainersModal from '../components/ClientContainersModal'
 import { ClientFilters } from '../components/ClientFilters'
 import type { Client, Department, Municipality } from '../types'
 import { departmentName, findArea, municipalityLabel, municipalityName } from '../utils/areas'
 import { clientDepartment, filterClients } from '../utils/filterClients'
+import { reverseGeocode } from '../utils/reverseGeocode'
 import { MAX_LENGTH, missingRequired, normalizePhone } from '@/shared/utils'
 import './ClientesPage.css'
 
@@ -17,12 +21,19 @@ function clientLocation(client: Client): Location | null {
     : null
 }
 
+// Nombre del día de reparto del cliente, o "Sin día".
+function dayLabel(day: string | null | undefined): string {
+  return WEEK_DAYS.find((item) => item.value === day)?.label ?? 'Sin día'
+}
+
 function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [municipalities, setMunicipalities] = useState<Municipality[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Cliente cuyos envases se están viendo en el modal.
+  const [containersClient, setContainersClient] = useState<Client | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -30,6 +41,9 @@ function ClientesPage() {
   const [department, setDepartment] = useState('')
   const [municipality, setMunicipality] = useState('')
   const [location, setLocation] = useState<Location | null>(null)
+  // Búsqueda de la calle del punto marcado; se cancela si se vuelve a tocar el mapa.
+  const geocodeAbort = useRef<AbortController | null>(null)
+  const [deliveryDay, setDeliveryDay] = useState('')
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [municipalityFilter, setMunicipalityFilter] = useState('')
@@ -62,9 +76,30 @@ function ClientesPage() {
 
   // Al marcar el mapa se eligen solos el departamento y el municipio donde cae el punto.
   // Después se pueden cambiar a mano.
+  function cancelAddressLookup() {
+    geocodeAbort.current?.abort()
+    geocodeAbort.current = null
+  }
+
+  // Cada vez que se marca el mapa, la Dirección se reemplaza por la calle del punto.
+  // Después se puede corregir a mano (por ejemplo, la altura).
+  async function fillAddressFrom(point: Location) {
+    cancelAddressLookup()
+    const controller = new AbortController()
+    geocodeAbort.current = controller
+    const found = await reverseGeocode(point, controller.signal)
+    if (controller.signal.aborted) return
+    geocodeAbort.current = null
+    if (found) setAddress(found.slice(0, MAX_LENGTH.address))
+  }
+
   function handleLocationChange(point: Location | null) {
     setLocation(point)
-    if (!point) return
+    if (!point) {
+      cancelAddressLookup()
+      return
+    }
+    void fillAddressFrom(point)
     const found = findArea(point, municipalities)
     if (found) {
       setDepartment(found.department)
@@ -92,6 +127,8 @@ function ClientesPage() {
     setDepartment('')
     setMunicipality('')
     setLocation(null)
+    setDeliveryDay('')
+    cancelAddressLookup()
   }
 
   function startEdit(client: Client) {
@@ -102,6 +139,8 @@ function ClientesPage() {
     setDepartment(clientDepartment(client) ?? '')
     setMunicipality(client.municipality ?? '')
     setLocation(clientLocation(client))
+    setDeliveryDay(client.deliveryDay ?? '')
+    cancelAddressLookup()
     setError(null)
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -136,6 +175,7 @@ function ClientesPage() {
         phone: whatsapp,
         address: address.trim(),
         municipality: municipality || null,
+        deliveryDay: deliveryDay || null,
       }
       if (editingId) {
         // Al editar se mandan siempre las coordenadas: null quita la ubicación.
@@ -174,6 +214,8 @@ function ClientesPage() {
   }
 
   const visibleClients = filterClients(clients, search, departmentFilter, municipalityFilter)
+  // La tabla muestra los primeros 5 clientes y el resto con scroll.
+  const { wrapperRef: tableWrapperRef, tableRef } = useScrollAfterRows(5, [visibleClients.length, loading])
   const municipalityOptions = municipalities.filter((item) => item.department === department)
 
   return (
@@ -213,6 +255,7 @@ function ClientesPage() {
             value={address}
             onChange={(event) => setAddress(event.target.value)}
             maxLength={MAX_LENGTH.address}
+            placeholder="Se completa al marcar el mapa"
           />
         </label>
         <label>
@@ -244,12 +287,44 @@ function ClientesPage() {
             ))}
           </select>
         </label>
+        <fieldset className="client-days">
+          <legend>Día de reparto</legend>
+          <div className="client-days-options">
+            {[{ value: '', label: 'Sin día' }, ...WEEK_DAYS].map((day) => (
+              <label key={day.value || 'none'} className="client-day">
+                <input
+                  type="radio"
+                  name="deliveryDay"
+                  checked={deliveryDay === day.value}
+                  onChange={() => setDeliveryDay(day.value)}
+                />
+                {day.label}
+              </label>
+            ))}
+          </div>
+          <p className="client-days-hint">
+            {deliveryDay
+              ? 'El reparto de ese día lo va a proponer.'
+              : 'Sin día de reparto: el reparto no lo va a proponer solo, pero se puede agregar a mano.'}
+          </p>
+        </fieldset>
         <div className="client-location">
           <LocationPicker
             key={editingId ?? 'new'}
             value={location}
             onChange={handleLocationChange}
             hint="Tocá el mapa para marcar la ubicación de entrega: se eligen solos el departamento y el municipio."
+            details={
+              <p className="client-location-place">
+                <span>
+                  <strong>Departamento:</strong> {department ? departmentName(department, departments) : 'Sin elegir'}
+                </span>
+                <span>
+                  <strong>Municipio:</strong>{' '}
+                  {municipality ? municipalityName(municipality, municipalities) : 'Sin elegir'}
+                </span>
+              </p>
+            }
           >
             <AreaLayer
               departments={departments}
@@ -285,39 +360,48 @@ function ClientesPage() {
       ) : visibleClients.length === 0 ? (
         <p className="empty">No hay clientes para mostrar.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>WhatsApp</th>
-              <th>Dirección</th>
-              <th>Departamento</th>
-              <th>Municipio</th>
-              <th>Ubicación</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {visibleClients.map((client) => (
-              <tr key={client._id}>
-                <td>{client.name}</td>
-                <td>{client.phone ?? '—'}</td>
-                <td>{client.address ?? '—'}</td>
-                <td>{departmentName(clientDepartment(client), departments)}</td>
-                <td>{municipalityName(client.municipality, municipalities)}</td>
-                <td>{clientLocation(client) ? 'Marcada' : 'Sin marcar'}</td>
-                <td>
-                  <button type="button" className="client-edit" onClick={() => startEdit(client)}>
-                    Editar
-                  </button>
-                  <button type="button" onClick={() => handleRemove(client)}>
-                    Eliminar
-                  </button>
-                </td>
+        <div ref={tableWrapperRef} className="table-scroll">
+          <table ref={tableRef} className="table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>WhatsApp</th>
+                <th>Dirección</th>
+                <th>Departamento</th>
+                <th>Municipio</th>
+                <th>Reparto</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {visibleClients.map((client) => (
+                <tr key={client._id}>
+                  <td>{client.name}</td>
+                  <td>{client.phone ?? '—'}</td>
+                  <td>{client.address || '—'}</td>
+                  <td>{departmentName(clientDepartment(client), departments)}</td>
+                  <td>{municipalityName(client.municipality, municipalities)}</td>
+                  <td>{dayLabel(client.deliveryDay)}</td>
+                  <td className="client-actions">
+                    <button type="button" className="client-containers" onClick={() => setContainersClient(client)}>
+                      Envases
+                    </button>
+                    <button type="button" className="client-edit" onClick={() => startEdit(client)}>
+                      Editar
+                    </button>
+                    <button type="button" onClick={() => handleRemove(client)}>
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {containersClient && (
+        <ClientContainersModal client={containersClient} onClose={() => setContainersClient(null)} />
       )}
     </section>
   )
