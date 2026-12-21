@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Container, Form, Modal } from "react-bootstrap";
+import {
+  Alert,
+  Badge,
+  Button,
+  Container,
+  Form,
+  InputGroup,
+  Modal,
+} from "react-bootstrap";
 import { API_URL, fetchAuth } from "../../../shared/api/api";
 
 type Account = {
@@ -22,6 +30,47 @@ const TEXTS: Record<
     list: "empleados",
   },
 };
+
+// Mismas reglas que valida el back al crear la cuenta.
+const EMAIL_REGEX =
+  /^[A-Za-z0-9._%+-]{2,20}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const PASSWORD_REGEX = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{2,20}$/;
+
+function emailError(email: string): string {
+  if (email === "") return "";
+
+  return EMAIL_REGEX.test(email)
+    ? ""
+    : "Correo inválido. Usá el formato nombre@dominio.com (el nombre de 2 a 20 caracteres).";
+}
+
+function passwordError(password: string): string {
+  if (password === "") return "";
+
+  return PASSWORD_REGEX.test(password)
+    ? ""
+    : "De 2 a 20 caracteres, con un número, una mayúscula y una minúscula.";
+}
+
+function EyeIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {!open && <path d="M3 3l18 18" />}
+    </svg>
+  );
+}
 
 async function readMessage(response: Response, byDefault: string) {
   const data = (await response.json().catch(() => null)) as {
@@ -50,6 +99,7 @@ function Accounts() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Se suma 1 para volver a pedir las cuentas después de crear o dar de baja.
@@ -107,6 +157,7 @@ function Accounts() {
     setName("");
     setEmail("");
     setPassword("");
+    setShowPassword(false);
     setError("");
     setCreating(group);
   }
@@ -265,24 +316,56 @@ function Accounts() {
               <Form.Control
                 type="email"
                 value={email}
+                isInvalid={emailError(email) !== ""}
                 onChange={(event) => setEmail(event.target.value)}
                 disabled={saving}
               />
+              <Form.Control.Feedback type="invalid">
+                {emailError(email)}
+              </Form.Control.Feedback>
             </Form.Group>
             <Form.Group className="mb-3">
               <Form.Label>Contraseña</Form.Label>
-              <Form.Control
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={saving}
-              />
+              <InputGroup hasValidation>
+                <Form.Control
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={password}
+                  isInvalid={passwordError(password) !== ""}
+                  onChange={(event) => setPassword(event.target.value)}
+                  disabled={saving}
+                />
+                <Button
+                  type="button"
+                  variant="outline-secondary"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
+                  title={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
+                >
+                  <EyeIcon open={showPassword} />
+                </Button>
+                <Form.Control.Feedback type="invalid">
+                  {passwordError(password)}
+                </Form.Control.Feedback>
+              </InputGroup>
+              <Form.Text className="text-muted">
+                De 2 a 20 caracteres, con un número, una mayúscula y una
+                minúscula.
+              </Form.Text>
             </Form.Group>
             <Button
               type="submit"
               variant="warning"
-              disabled={saving || !name || !email || !password}
+              disabled={
+                saving ||
+                !name.trim() ||
+                !EMAIL_REGEX.test(email) ||
+                !PASSWORD_REGEX.test(password)
+              }
             >
               {saving ? "Creando..." : "Crear cuenta"}
             </Button>
