@@ -85,16 +85,16 @@ function classOf(status: StatusStop, history: boolean): string {
 // Encuadra el mapa para que entren todos los puntos. Sólo se vuelve a
 // encuadrar cuando cambian las posiciones, no con cada actualización de
 // estado (así no se pierde el zoom que hizo el usuario).
-function Frame({ key }: { key: string }) {
+function Frame({ pointsKey }: { pointsKey: string }) {
   const map = useMap();
 
   useEffect(() => {
-    const points = JSON.parse(key) as Location[];
+    const points = JSON.parse(pointsKey) as Location[];
 
     if (points.length === 0) return;
 
     map.fitBounds(points, { padding: [30, 30], maxZoom: 16 });
-  }, [map, key]);
+  }, [map, pointsKey]);
 
   return null;
 }
@@ -243,7 +243,7 @@ function MapStops({
             attribution="© OpenStreetMap"
           />
 
-          <Frame key={key} />
+          <Frame pointsKey={key} />
 
           {!history && routeDone.length > 1 && (
             <Polyline
