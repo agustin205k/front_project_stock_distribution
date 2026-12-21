@@ -674,7 +674,7 @@ function Sales({
 
   function openScreenClient(
     clientId: string,
-    screen: "registrar" | "deuda" | "envases" | "historial",
+    screen: "register" | "debt" | "containers" | "history",
   ) {
     navigate(`/sales/${clientId}/${screen}`, {
       state: {
@@ -1272,7 +1272,7 @@ function Sales({
                       type="button"
                       className="accion-tile principal"
                       onClick={() =>
-                        openScreenClient(clientCurrent.id, "registrar")
+                        openScreenClient(clientCurrent.id, "register")
                       }
                     >
                       <Icon name="ventas" />
@@ -1282,7 +1282,7 @@ function Sales({
                       type="button"
                       className="accion-tile"
                       onClick={() =>
-                        openScreenClient(clientCurrent.id, "deuda")
+                        openScreenClient(clientCurrent.id, "debt")
                       }
                     >
                       <Icon name="dinero" />
@@ -1292,7 +1292,7 @@ function Sales({
                       type="button"
                       className="accion-tile"
                       onClick={() =>
-                        openScreenClient(clientCurrent.id, "envases")
+                        openScreenClient(clientCurrent.id, "containers")
                       }
                     >
                       <Icon name="envase" />
@@ -1302,7 +1302,7 @@ function Sales({
                       type="button"
                       className="accion-tile"
                       onClick={() =>
-                        openScreenClient(clientCurrent.id, "historial")
+                        openScreenClient(clientCurrent.id, "history")
                       }
                     >
                       <Icon name="historial" />

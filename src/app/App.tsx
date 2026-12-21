@@ -34,7 +34,7 @@ type StatusWithBackground = {
 };
 
 const ACCION_CLIENT =
-  /^\/ventas\/[^/]+\/(registrar|deuda|envases|historial)$/;
+  /^\/sales\/[^/]+\/(register|debt|containers|history)$/;
 
 function AppRoutes() {
   const location = useLocation();
