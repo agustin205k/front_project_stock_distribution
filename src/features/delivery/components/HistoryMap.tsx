@@ -202,10 +202,17 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
         )}
 
         {noLocation > 0 && (
-          <li className="text-muted">
-            {noLocation === 1
-              ? "1 cliente no tiene ubicación y no se dibuja en el mapa."
-              : `${noLocation} clientes no tienen ubicación y no se dibujan en el mapa.`}
+          <li className="text-warning-emphasis">
+            <b>
+              {noLocation === 1
+                ? "1 cliente no tiene ubicación y no se dibuja en el mapa: "
+                : `${noLocation} clientes no tienen ubicación y no se dibujan en el mapa: `}
+            </b>
+            {stops
+              .filter((stop) => stop.position === null)
+              .map((stop) => stop.name)
+              .join(", ")}
+            . Marcala desde Clientes para que aparezca.
           </li>
         )}
       </ul>

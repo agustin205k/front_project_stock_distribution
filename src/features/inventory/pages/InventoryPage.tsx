@@ -24,6 +24,7 @@ import {
   getClosingsDelivery,
   type DeliveryClosingApi,
 } from "../../../shared/api/api";
+import { amountOfProduct, chargedUnitPrice } from "../../../shared/utils/visitAmount";
 import { loadProducts as loadItemsDelivery } from "../../sales/utils/salesStorage";
 
 type Day = DayWeek;
@@ -49,6 +50,7 @@ type Visit = {
   deliverySignature: string;
   status: VisitStatus;
   quantities: Record<string, number>;
+  subtotals?: Record<string, number>;
   total: number;
   paymentMethod?: PaymentMethod;
   initialPayment?: number;
@@ -222,6 +224,19 @@ function namesLocals(): Record<string, string> {
   return names;
 }
 
+// Precios de lista de los productos (para reconocer los precios especiales).
+function pricesLocals(): Record<string, number> {
+  const prices: Record<string, number> = {};
+
+  for (const item of loadItemsDelivery()) {
+    const key = String(item.productId);
+
+    if (key && Number.isFinite(item.price)) prices[key] = item.price;
+  }
+
+  return prices;
+}
+
 // Cierres de reparto: MongoDB es la fuente principal; los del
 // localStorage quedan como respaldo (cierres anteriores a esta versión o
 // pendientes de subir). Si un id está en ambos, gana el del servidor.
@@ -256,6 +271,10 @@ function Inventory() {
   const [namesProducts, setNamesProducts] = useState<
     Record<string, string>
   >(() => namesLocals());
+
+  const [pricesProducts, setPricesProducts] = useState<
+    Record<string, number>
+  >(() => pricesLocals());
 
   const [historyLocal] = useState<RecordHistoryDelivery[]>(() =>
     loadData<RecordHistoryDelivery>(DELIVERIES_KEY),
@@ -313,9 +332,22 @@ function Inventory() {
         const data = (await response.json()) as Array<{
           _id: string;
           name: string;
+          price?: number;
         }>;
 
         if (!live) return;
+
+        setPricesProducts((current) => {
+          const next = { ...current };
+
+          for (const product of data) {
+            if (typeof product.price === "number") {
+              next[String(product._id)] = product.price;
+            }
+          }
+
+          return next;
+        });
 
         setNamesProducts((current) => {
           const next = { ...current };
@@ -494,6 +526,21 @@ function Inventory() {
     const key = String(productId);
 
     return namesProducts[key] ?? `Producto ${key}`;
+  }
+
+  // Se cobró un precio distinto al de lista (cliente con precio especial).
+  function isSpecialPrice(visit: Visit, productId: string): boolean {
+    const list = pricesProducts[productId];
+
+    if (typeof list !== "number") return false;
+
+    return (
+      Math.abs(
+        chargedUnitPrice(visit, productId, list) -
+          list,
+      ) > 0.005 &&
+      amountOfProduct(visit, productId, list) > 0
+    );
   }
 
   function textStatus(status: VisitStatus) {
@@ -1158,6 +1205,38 @@ function Inventory() {
                                                     <span>
                                                       {nameProduct(
                                                         productId,
+                                                      )}
+                                                      {isSpecialPrice(
+                                                        visit,
+                                                        productId,
+                                                      ) && (
+                                                        <>
+                                                          {" "}
+                                                          <Badge
+                                                            bg="info"
+                                                            text="dark"
+                                                          >
+                                                            Precio especial
+                                                          </Badge>
+                                                          <small className="d-block text-muted">
+                                                            Se cobró{" "}
+                                                            {formatPrice(
+                                                              chargedUnitPrice(
+                                                                visit,
+                                                                productId,
+                                                                pricesProducts[
+                                                                  productId
+                                                                ],
+                                                              ),
+                                                            )}{" "}
+                                                            c/u en vez de{" "}
+                                                            {formatPrice(
+                                                              pricesProducts[
+                                                                productId
+                                                              ],
+                                                            )}
+                                                          </small>
+                                                        </>
                                                       )}
                                                     </span>
                                                     <strong>
