@@ -1,0 +1,930 @@
+/* ========================================
+   TARJETAS TÁCTILES (estilo de la demo)
+   Cantidades con − / + y opciones en botones grandes,
+   pensadas para usar con el dedo en el reparto.
+   ======================================== */
+
+.tarjetas-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.tarjeta-cant {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 200px;
+  padding: 12px;
+  color: var(--texto);
+  text-align: center;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.tarjeta-cant.activa {
+  background-color: var(--crema);
+  border-color: var(--oro);
+}
+
+.tarjeta-cant.excede {
+  border-color: var(--rojo);
+}
+
+.tarjeta-dibujo {
+  width: 100%;
+  height: 88px;
+  margin-bottom: 4px;
+}
+
+.tarjeta-dibujo.vacio {
+  opacity: 0.45;
+  filter: saturate(0.35);
+}
+
+.tarjeta-cant-titulo {
+  line-height: 1.15;
+}
+
+.tarjeta-cant-sub,
+.tarjeta-cant-detalle {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+.tarjeta-cant-sub {
+  flex: 1;
+}
+
+.tarjeta-cant-detalle {
+  margin-top: 2px;
+}
+
+.tarjeta-cant-aviso {
+  margin-top: 4px;
+  color: var(--rojo);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tarjeta-cant-control {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 4px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.tarjeta-cant-control button {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  color: var(--texto);
+  background-color: var(--superficie-secundaria);
+  border: 0;
+  border-radius: 12px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tarjeta-cant-control button:active {
+  transform: scale(0.94);
+}
+
+.tarjeta-cant.activa .tarjeta-mas {
+  color: var(--noche);
+  background-color: var(--oro);
+}
+
+.tarjeta-cant-control input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  color: var(--texto);
+  text-align: center;
+  background: none;
+  border: 0;
+  font-size: 22px;
+  font-weight: 700;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.tarjeta-cant-control input::-webkit-inner-spin-button,
+.tarjeta-cant-control input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.tarjeta-cant-control input:focus {
+  outline: 3px solid var(--azul);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* Opciones grandes (en lugar de un select) */
+
+.opciones-grandes {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.opciones-grandes legend {
+  float: none;
+  width: auto;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.opciones-grandes > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.opciones-grandes label {
+  position: relative;
+  margin: 0;
+}
+
+.opciones-grandes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opciones-grandes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 14px;
+  color: var(--texto);
+  text-align: center;
+  line-height: 1.15;
+  background-color: var(--celeste);
+  border-radius: 12px;
+  font-weight: 600;
+  transition: background-color 0.12s ease;
+}
+
+.opciones-grandes input:checked + span {
+  color: #ffffff;
+  background-color: var(--noche);
+}
+
+.opciones-grandes input:focus-visible + span {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* Modo oscuro */
+
+html[data-theme="oscuro"] .tarjeta-cant.activa {
+  background-color: #2a2a14;
+}
+
+html[data-theme="oscuro"] .opciones-grandes input:checked + span {
+  color: #071d2b;
+  background-color: #e7ca0a;
+}
+
+@media (max-width: 575.98px) {
+  .tarjetas-grilla {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tarjeta-cant {
+    min-height: 180px;
+    padding: 8px;
+  }
+
+  .tarjeta-dibujo {
+    height: 70px;
+  }
+}
+
+/* Número grande en tarjetas de sólo lectura (envases del cliente) */
+
+.tarjeta-cant-numero {
+  margin-top: 4px;
+  color: var(--noche);
+  font-family: var(--titulo);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html[data-theme="oscuro"] .tarjeta-cant-numero {
+  color: var(--texto);
+}
+
+/* Botones de acción con ícono */
+
+.icono {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.acciones-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.accion-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  padding: 10px;
+  color: var(--texto);
+  text-align: center;
+  line-height: 1.1;
+  background-color: var(--celeste);
+  border: 0;
+  border-radius: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease;
+}
+
+.accion-tile:active {
+  transform: scale(0.96);
+}
+
+.accion-tile:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.accion-tile.principal {
+  color: var(--noche);
+  background-color: var(--oro);
+}
+
+/* Días de la semana como botones */
+
+.dias-botones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.dias-botones button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 8px 4px;
+  color: var(--texto);
+  line-height: 1.1;
+  background-color: var(--celeste);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dias-botones button b {
+  font-size: 1rem;
+}
+
+.dias-botones button span {
+  font-size: 13px;
+}
+
+.dias-botones button[aria-pressed="true"] {
+  color: #ffffff;
+  background-color: var(--noche);
+}
+
+.dias-botones button:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+html[data-theme="oscuro"] .accion-tile.principal {
+  color: #071d2b;
+}
+
+html[data-theme="oscuro"] .dias-botones button[aria-pressed="true"] {
+  color: #071d2b;
+  background-color: #e7ca0a;
+}
+
+/* Productos como tarjetas (estilo de la demo) */
+
+.productos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.producto-tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.producto-imagen {
+  display: block;
+  width: 100%;
+  height: 140px;
+  margin-bottom: 10px;
+  object-fit: contain;
+  background-color: #ffffff;
+  border-radius: 14px;
+}
+
+.producto-sin-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background-color: var(--superficie-secundaria);
+}
+
+.producto-sin-imagen .tarjeta-dibujo {
+  height: 100%;
+  margin: 0;
+}
+
+.producto-nombre {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.producto-precio {
+  margin: 4px 0 10px;
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.producto-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.producto-acciones .btn {
+  flex: 1 1 auto;
+}
+
+/* Clientes como tarjetas (pantalla Clientes) */
+
+.clientes-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.cliente-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px;
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.cliente-nombre {
+  margin-bottom: 4px;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.cliente-dato {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.cliente-envases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.cliente-envases span {
+  padding: 3px 9px;
+  background-color: var(--celeste);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Listas de movimientos y visitas como tarjetas */
+
+.movimientos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.movimiento-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--texto);
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.movimiento-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.movimiento-fecha,
+.movimiento-detalle {
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.movimiento-importe {
+  flex: none;
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.movimiento-importe.debe,
+.cifras dd.debe {
+  color: var(--rojo);
+}
+
+.movimiento-importe.favor,
+.cifras dd.favor {
+  color: var(--verde-hoja);
+}
+
+html[data-theme="oscuro"] .movimiento-importe.favor,
+html[data-theme="oscuro"] .cifras dd.favor {
+  color: #5fd068;
+}
+
+/* Barra inferior fija con el total y el botón principal */
+
+.barra-total {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px calc(-1 * var(--bs-card-spacer-x, 1rem))
+    calc(-1 * var(--bs-card-spacer-y, 1rem));
+  padding: 12px var(--bs-card-spacer-x, 1rem);
+  background-color: var(--blanco);
+  border-top: 2px solid var(--borde);
+  border-radius: 0 0 var(--radio-grande) var(--radio-grande);
+}
+
+.barra-total-monto small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.barra-total-monto b {
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+/* Precio especial dentro de la tarjeta de un producto */
+
+.precio-especial-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.precio-especial-edicion {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.precio-especial-edicion input {
+  width: 100%;
+  min-height: 38px;
+  color: var(--texto);
+  text-align: center;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: 10px;
+}
+
+/* Lista de clientes en cuadros chicos (como la demo) */
+
+.buscar-clientes {
+  max-width: 460px;
+  margin-bottom: 12px;
+}
+
+.dias-chicos {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  max-width: 640px;
+}
+
+.dias-chicos button {
+  min-height: 40px;
+}
+
+.clientes-mini-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.cliente-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 10px;
+  color: var(--texto);
+  font: inherit;
+  text-align: center;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+  cursor: pointer;
+}
+
+.cliente-mini:hover {
+  border-color: var(--azul);
+}
+
+.cliente-mini:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.cliente-mini b {
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cliente-mini small {
+  color: var(--texto-secundario);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cliente-mini-debe {
+  margin-top: 4px;
+  color: var(--rojo);
+  font-weight: 700;
+}
+
+/* Formulario de cliente compacto */
+
+.form-compacto .form-label {
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.form-compacto .form-control,
+.form-compacto .form-select {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 15px;
+}
+
+.opciones-grandes.compactas {
+  margin-bottom: 8px;
+}
+
+.opciones-grandes.compactas legend {
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.opciones-grandes.compactas > div {
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.opciones-grandes.compactas span {
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.contador-chico {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.contador-chico > span {
+  font-size: 14px;
+}
+
+.contador-chico-control {
+  display: grid;
+  grid-template-columns: 34px 54px 34px;
+  gap: 4px;
+}
+
+.contador-chico-control button {
+  height: 34px;
+  padding: 0;
+  color: var(--texto);
+  font-size: 20px;
+  line-height: 1;
+  background-color: var(--superficie-secundaria);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.contador-chico-control input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  color: var(--texto);
+  font-weight: 700;
+  text-align: center;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: 10px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.contador-chico-control input::-webkit-inner-spin-button,
+.contador-chico-control input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Foto de la casa del cliente */
+
+.selector-foto-marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  overflow: hidden;
+  color: var(--texto-secundario);
+  background-color: var(--superficie-secundaria);
+  border: 2px dashed var(--borde);
+  border-radius: 14px;
+}
+
+.selector-foto-marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selector-foto-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cliente-foto {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+/* Reparto en formato compacto */
+
+.cifras-chicas {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  margin-bottom: 0;
+}
+
+.cifras-chicas > div {
+  padding: 6px 10px 6px 0;
+}
+
+.cifras-chicas dt {
+  font-size: 13px;
+}
+
+.cifras-chicas dd {
+  font-size: 18px;
+}
+
+.contador-chico > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.contador-chico > span small {
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+.contador-chico.excede > span,
+.contador-chico.excede .contador-chico-control input {
+  color: var(--rojo);
+}
+
+.contador-chico.excede .contador-chico-control input {
+  border-color: var(--rojo);
+}
+
+.lista-contadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  column-gap: 28px;
+}
+
+.lista-llegada {
+  display: flex;
+  flex-direction: column;
+}
+
+.fila-llegada {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.fila-llegada .contador-chico {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.fila-llegada-nombre {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.fila-llegada-nombre small {
+  color: var(--texto-secundario);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .fila-llegada {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* Resumen final del reparto en formato compacto */
+
+.ventas-lista-chica {
+  display: flex;
+  flex-direction: column;
+}
+
+.venta-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.venta-fila-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.venta-fila-info small {
+  color: var(--texto-secundario);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.tabla-compacta {
+  font-size: 14px;
+}
+
+.tabla-compacta th,
+.tabla-compacta td {
+  padding: 4px 8px;
+  vertical-align: middle;
+}
+
+/* Aviso cuando lo cargado a mano difiere del cálculo automático */
+
+.fila-llegada-nombre .llegada-corregido {
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+/* Botón "Crear día" */
+
+.crear-dia {
+  margin-top: 4px;
+}
+
+/* Productos: versión compacta */
+
+.productos-grilla {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.producto-tarjeta {
+  padding: 10px;
+  font-size: 0.9rem;
+}
+
+.producto-imagen {
+  height: 90px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+}
+
+.producto-precio {
+  margin: 2px 0 8px;
+  font-size: 16px;
+}
+
+.producto-acciones {
+  gap: 6px;
+}
+
+.producto-acciones .btn {
+  padding: 2px 6px;
+  font-size: 0.8rem;
+}
+
+/* Imagen del producto (la cargada en Productos) donde antes iba el dibujo */
+
+.imagen-producto {
+  display: block;
+  object-fit: contain;
+  border-radius: 10px;
+}

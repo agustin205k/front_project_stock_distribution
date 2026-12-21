@@ -1,0 +1,17 @@
+/* =========================
+   PIE DE PÁGINA
+========================= */
+
+footer.bg-light {
+  background-color: var(--agua-blanco) !important;
+  border-color: var(--agua-borde) !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  border-top: 3px solid transparent !important;
+  border-image: var(--cerros) 1;
+}
+
+footer p {
+  color: var(--agua-texto-secundario);
+  font-size: 13px;
+}
