@@ -64,6 +64,7 @@ type VisitSale = {
   deliverySignature: string;
   status: string;
   quantities: Record<string, number>;
+  subtotals?: Record<string, number>;
   total: number;
   paymentMethod?: "efectivo" | "transferencia" | "fiado";
   initialPayment?: number;
@@ -190,6 +191,31 @@ function getDateLocal(): string {
 
 function saveItems(items: DeliveryItem[]) {
   localStorage.setItem(DELIVERY_KEY, JSON.stringify(items));
+}
+
+// Lo cobrado por un producto en una venta. Si la venta no guardó el detalle
+// (ventas viejas) y tiene un solo producto, es el total de la venta; si no,
+// cantidad por precio de lista.
+function amountOfProduct(
+  visit: VisitSale,
+  productId: string,
+  listPrice: number,
+): number {
+  const quantity = Number(visit.quantities?.[productId]) || 0;
+
+  if (quantity <= 0) return 0;
+
+  const subtotal = visit.subtotals?.[productId];
+
+  if (typeof subtotal === "number") return subtotal;
+
+  const withQuantity = Object.values(visit.quantities ?? {}).filter(
+    (value) => Number(value) > 0,
+  );
+
+  if (withQuantity.length === 1) return Number(visit.total) || 0;
+
+  return quantity * listPrice;
 }
 
 function getVisits(): VisitSale[] {
@@ -538,9 +564,35 @@ function Delivery() {
       sold,
       soldByReturn,
       difference: soldByReturn - sold,
-      amount: sold * item.price,
+      amount: salesOfDelivery.reduce(
+        (total, visit) =>
+          total + amountOfProduct(visit, String(item.productId), item.price),
+        0,
+      ),
     };
   });
+
+  // Ventas donde se cobró un precio distinto al de lista (precio especial).
+  function specialPricesOf(visit: VisitSale): string[] {
+    const notes: string[] = [];
+
+    for (const item of items) {
+      const quantity = Number(visit.quantities?.[item.productId]) || 0;
+
+      if (quantity <= 0) continue;
+
+      const charged =
+        amountOfProduct(visit, String(item.productId), item.price) / quantity;
+
+      if (Math.abs(charged - item.price) > 0.005) {
+        notes.push(
+          `${item.name}: ${money(charged)} c/u en vez de ${money(item.price)}`,
+        );
+      }
+    }
+
+    return notes;
+  }
 
   const hasDifferences = itemsSummary.some((item) => item.difference !== 0);
 
@@ -1058,6 +1110,15 @@ function Delivery() {
                           </Badge>
                         )}
                       </b>
+
+                      {specialPricesOf(visit).length > 0 && (
+                        <div>
+                          <Badge bg="info" text="dark">
+                            Precio especial
+                          </Badge>{" "}
+                          <small>{specialPricesOf(visit).join(" · ")}</small>
+                        </div>
+                      )}
 
                       <small>
                         {Object.entries(visit.quantities ?? {})

@@ -88,9 +88,11 @@ function adaptClientApi(clientApi: ClientApi): ClientSale {
 
 function adaptVisit(sale: SaleApi): VisitSale {
   const quantities: Record<string, number> = {};
+  const subtotals: Record<string, number> = {};
 
   for (const product of sale.products) {
     quantities[product.productId] = product.quantity;
+    subtotals[product.productId] = product.subtotal;
   }
 
   return {
@@ -102,6 +104,7 @@ function adaptVisit(sale: SaleApi): VisitSale {
     deliverySignature: sale.deliverySignature,
     status: sale.status,
     quantities,
+    subtotals,
     total: sale.total,
     paymentMethod: sale.paymentMethod,
     initialPayment: sale.initialPayment,
