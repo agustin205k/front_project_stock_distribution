@@ -55,7 +55,10 @@ export async function fetchAuth(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(url, { ...init, headers });
+  // Sin conexión el navegador da un texto en inglés: se usa el código propio.
+  const response = await fetch(url, { ...init, headers }).catch(() => {
+    throw new Error("CONEXION");
+  });
 
   // La sesión venció. Si era la de administración se vuelve a la de reparto;
   // si no, hay que habilitar el celular de nuevo. Lo que quedó pendiente de
