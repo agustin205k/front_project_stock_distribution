@@ -332,7 +332,9 @@ export function breakdownDebtClient(
   const missing = debtsMissing(visitsClient, movementsClient);
 
   const totalDebt = debtMovements + missing;
-  const balance = Math.max(0, totalDebt - paid);
+  // Se redondea a centavos: sin esto 100,1 + 200,2 da 300,29999… y el
+  // formulario de cobro no deja pagar el total.
+  const balance = Math.max(0, Math.round((totalDebt - paid) * 100) / 100);
 
   return { debtMovements, paid, missing, totalDebt, balance };
 }

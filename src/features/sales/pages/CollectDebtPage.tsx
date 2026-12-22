@@ -260,7 +260,10 @@ function CollectDebt() {
   const id = clientId ?? "";
 
   function returnASales() {
-    navigate("/sales", {
+    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
+    const { integrated } = (location.state ?? {}) as { integrated?: boolean };
+
+    navigate(integrated ? "/delivery" : "/sales", {
       state: {
         ...(location.state ?? {}),
         clientId: client?.id ?? clientId,
@@ -615,8 +618,11 @@ function CollectDebt() {
         }
       } else if (code === "VALIDACION") {
         // Rechazo definitivo: no se guardó nada; se retira el
-        // intento para no bloquear los próximos cobros.
+        // intento (y su copia local, si la había) para no bloquear los
+        // próximos cobros ni descontar un pago que no existe.
         removePending(uniqueKey);
+        withdrawMirrorLocal(uniqueKey);
+        await refrescarMovements();
         setTypeMessage("warning");
         setMessage(detail ?? "Los datos del pago no son válidos para el servidor.");
         reloadPending();
