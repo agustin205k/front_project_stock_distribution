@@ -14,7 +14,7 @@ import { API_URL as API_BASE, isAdmin, fetchAuth, getUser } from "../../../share
 
 const API_URL = `${API_BASE}/products`;
 
-const MAX_BYTES_IMAGE = 5 * 1024 * 1024;
+const MAX_BYTES_IMAGE = 4 * 1024 * 1024;
 const TYPES_IMAGE_ALLOWED = new Set([
   "image/jpeg",
   "image/png",
@@ -123,7 +123,7 @@ function Products() {
     }
 
     if (file.size > MAX_BYTES_IMAGE) {
-      setError("La imagen supera el tamaño máximo de 5 MB");
+      setError("La imagen supera el tamaño máximo de 4 MB");
       event.target.value = "";
       return;
     }
@@ -401,7 +401,7 @@ function Products() {
                 />
   
                 <Form.Text>
-                  Formatos admitidos: JPG, PNG o WEBP. Hasta 5 MB.
+                  Formatos admitidos: JPG, PNG o WEBP. Hasta 4 MB.
                 </Form.Text>
               </Form.Group>
   
