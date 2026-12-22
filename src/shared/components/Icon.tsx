@@ -17,7 +17,9 @@ export type NameIcon =
   | "zonas"
   | "pedidos"
   | "caja"
-  | "gastos";
+  | "gastos"
+  | "proveedores"
+  | "compras";
 
 // Los trazos son los del set de íconos de la demo (admin.js), para que se
 // vean igual. "nosotros" y "reloj" no existen en la demo y son propios.
@@ -86,6 +88,14 @@ const SHAPES: Record<NameIcon, ReactNode> = {
     <>
       <path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" />
       <circle cx="12" cy="9" r="2.5" />
+    </>
+  ),
+  proveedores: <path d="M3 21V9l9-6 9 6v12zM8 21v-8h8v8M8 17h8" />,
+  compras: (
+    <>
+      <path d="M3 4h2l2.5 11h10L20 7H6" />
+      <circle cx="9" cy="19" r="1.5" />
+      <circle cx="16" cy="19" r="1.5" />
     </>
   ),
   zonas: (
