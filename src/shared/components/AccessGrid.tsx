@@ -13,7 +13,6 @@ type Access = {
 const ACCESSES: Access[] = [
   { route: "/dashboard", text: "Inicio", icono: "inicio" },
   { route: "/sales", text: "Ventas", icono: "ventas" },
-  { route: "/products", text: "Productos", icono: "productos", onlyAdmin: true },
   { route: "/inventory", text: "Historial de ventas", icono: "historial", onlyAdmin: true },
   { route: "/clients", text: "Clientes", icono: "clientes" },
   { route: "/delivery", text: "Reparto", icono: "reparto" },
@@ -23,6 +22,7 @@ const ACCESSES: Access[] = [
   { route: "/purchases", text: "Compras", icono: "compras", onlyAdmin: true },
   { route: "/cash", text: "Caja", icono: "caja", onlyAdmin: true },
   { route: "/expenses", text: "Gastos", icono: "gastos", onlyAdmin: true },
+  { route: "/transfers", text: "Transferencias", icono: "dinero", onlyAdmin: true },
   { route: "/orders", text: "Pedidos", icono: "pedidos", onlyAdmin: true },
 ];
 

@@ -10,6 +10,7 @@ export type PurchaseItemInput = {
 export type PurchaseInput = {
   supplier: string;
   items: PurchaseItemInput[];
+  invoiceNumber?: string;
   notes?: string;
 };
 
@@ -23,6 +24,7 @@ export type Purchase = {
     subtotalCents: number;
   }>;
   totalCents: number;
+  invoiceNumber?: string;
   notes?: string;
   date: string;
 };

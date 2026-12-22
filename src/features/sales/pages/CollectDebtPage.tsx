@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Container, Form } from "react-bootstrap";
+import AccountStatement from "../../../shared/components/AccountStatement";
+import MoneyInput from "../../../shared/components/MoneyInput";
+import AliasPicker from "../../transfers/components/AliasPicker";
+import { clientStatement } from "../utils/clientStatement";
 import OptionsBig from "../../../shared/components/BigOptions";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
@@ -110,6 +114,7 @@ function payloadMatches(
     a.type === b.type &&
     a.amount === b.amount &&
     a.paymentMethod === b.paymentMethod &&
+    a.transferAlias === b.transferAlias &&
     a.description === b.description
   );
 }
@@ -127,6 +132,7 @@ function movementMatchesWithPayload(
     doc.type === payload.type &&
     doc.amount === payload.amount &&
     (doc.paymentMethod ?? undefined) === (payload.paymentMethod ?? undefined) &&
+    (doc.transferAlias ?? undefined) === (payload.transferAlias ?? undefined) &&
     doc.description.trim() === payload.description.trim()
   );
 }
@@ -154,6 +160,7 @@ function asegurarMirrorLocal(payload: AccountMovementData): void {
       type: "pago",
       amount: payload.amount,
       paymentMethod: payload.paymentMethod ?? "efectivo",
+      transferAlias: payload.transferAlias,
       description: payload.description,
       reference: key,
     };
@@ -291,6 +298,7 @@ function CollectDebt() {
   const [paymentMethod, setPaymentMethod] = useState<
     "efectivo" | "transferencia"
   >("efectivo");
+  const [transferAlias, setTransferAlias] = useState("");
   const [message, setMessage] = useState("");
   const [typeMessage, setTypeMessage] = useState<
     "success" | "warning"
@@ -421,8 +429,7 @@ function CollectDebt() {
 
   // Misma fórmula (función compartida) que usa la cartilla de Ventas
   // y el Dashboard.
-  const { balance, totalDebt, paid: totalPaid, missing } =
-    breakdownDebtClient(visits, movements, id);
+  const { balance } = breakdownDebtClient(visits, movements, id);
 
   // Reenvía los pendientes de ESTE cliente con sus mismas claves.
   async function retryPending(): Promise<void> {
@@ -498,12 +505,20 @@ function CollectDebt() {
       return;
     }
 
+    if (paymentMethod === "transferencia" && !transferAlias) {
+      setTypeMessage("warning");
+      setMessage("Elegí a qué alias transfirió, o agendá uno.");
+      return;
+    }
+
     const payloadBase = {
       clientId: clientIdText,
       date: getDateLocal(),
       type: "pago" as const,
       amount: payment,
       paymentMethod,
+      transferAlias:
+        paymentMethod === "transferencia" ? transferAlias : undefined,
       description: `Pago de deuda mediante ${paymentMethod}`,
     };
 
@@ -667,7 +682,7 @@ function CollectDebt() {
         ← Volver a Ventas
       </Button>
 
-      <h1 className="h3">Deuda del cliente</h1>
+      <h1 className="h3">Cuenta corriente</h1>
       <p className="text-muted">{client.name}</p>
 
       {paymentsOutdated && (
@@ -719,22 +734,7 @@ function CollectDebt() {
                 {formatPrice(balance)}
               </dd>
             </div>
-            <div>
-              <dt>Total de deudas registradas</dt>
-              <dd>{formatPrice(totalDebt)}</dd>
-            </div>
-            <div>
-              <dt>Total de pagos registrados</dt>
-              <dd>{formatPrice(totalPaid)}</dd>
-            </div>
           </dl>
-
-          {missing > 0 && (
-            <div className="text-muted mt-3">
-              Incluye {formatPrice(missing)} de ventas fiadas que todavía
-              no tienen movimiento de deuda registrado.
-            </div>
-          )}
         </Card.Body>
       </Card>
 
@@ -746,13 +746,9 @@ function CollectDebt() {
             <Form onSubmit={(event) => void registerPayment(event)}>
               <Form.Group className="mb-3">
                 <Form.Label>Importe del pago</Form.Label>
-                <Form.Control
-                  type="number"
-                  min="0.01"
-                  max={balance}
-                  step="0.01"
+                <MoneyInput
                   value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
+                  onChange={setAmount}
                   required
                   disabled={sending}
                 />
@@ -768,6 +764,14 @@ function CollectDebt() {
                   { value: "transferencia", text: "Transferencia" },
                 ]}
               />
+
+              {paymentMethod === "transferencia" && (
+                <AliasPicker
+                  value={transferAlias}
+                  onChange={setTransferAlias}
+                  disabled={sending}
+                />
+              )}
 
               <Button
                 type="submit"
@@ -788,45 +792,13 @@ function CollectDebt() {
 
       <Card>
         <Card.Body>
-          <h2 className="h5">Movimientos de cuenta</h2>
-
-          {movements.length === 0 ? (
-            <p className="text-muted mb-0">
-              Todavía no hay movimientos registrados.
-            </p>
-          ) : (
-            <div className="movimientos-lista">
-              {[...movements]
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((movement) => (
-                  <div key={movement.id} className="movimiento-tarjeta">
-                    <div className="movimiento-info">
-                      <span className="movimiento-fecha">
-                        {movement.date}
-                      </span>
-                      <strong>
-                        {movement.type === "deuda"
-                          ? "Deuda"
-                          : movement.type === "pago"
-                            ? "Pago de deuda"
-                            : "Venta cobrada"}
-                      </strong>
-                      <span className="movimiento-detalle">
-                        {movement.description}
-                        {movement.type !== "deuda" &&
-                          ` · ${movement.paymentMethod}`}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`movimiento-importe ${movement.type === "deuda" ? "debe" : "favor"}`}
-                    >
-                      {formatPrice(movement.amount)}
-                    </span>
-                  </div>
-                ))}
-            </div>
-          )}
+          <h2 className="h5">Movimientos</h2>
+          <AccountStatement
+            name={client.name}
+            phone={client.phone}
+            balanceLabel="Saldo pendiente"
+            statement={clientStatement(visits, movements)}
+          />
         </Card.Body>
       </Card>
     </Container>

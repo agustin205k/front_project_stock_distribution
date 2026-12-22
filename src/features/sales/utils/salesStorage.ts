@@ -1,4 +1,8 @@
-import type { AccountMovementApi, SaleApi } from "../../../shared/api/api";
+import type {
+  AccountMovementApi,
+  ReturnedContainers,
+  SaleApi,
+} from "../../../shared/api/api";
 import type { DayWeek } from "../../../shared/utils/days";
 
 export type Day = DayWeek;
@@ -48,6 +52,12 @@ export type Visit = {
   paymentMethod?: PaymentMethod;
   initialPayment?: number;
   debtReference?: string;
+  transferAlias?: string;
+  returnedContainers?: ReturnedContainers;
+  receiptNumber?: number;
+  createdAt?: string;
+  // Productos en texto: "Soda × 6, Bidón 20 L × 2".
+  detail?: string;
 };
 
 export type AccountMovement = {
@@ -58,6 +68,8 @@ export type AccountMovement = {
   amount: number;
   detailProducts?: string[];
   paymentMethod: "efectivo" | "transferencia";
+  transferAlias?: string;
+  createdAt?: string;
   description: string;
   reference?: string;
 };
@@ -209,10 +221,13 @@ export function combineVisits(
 // `clienteId-fecha-repartoFirma`: sólo puede corresponderle a la visita
 // más antigua de esa clave. Los nuevos usan
 // `clienteId-fecha-repartoFirma-_id`, uno por venta.
-export function debtsMissing(
+//
+// Devuelve, por cada venta fiada, su movimiento de deuda (undefined si no
+// tiene). Las ventas que no son fiadas no aparecen.
+export function debtMovements(
   visits: Visit[],
   movements: AccountMovement[],
-): number {
+): Map<Visit, AccountMovement | undefined> {
   const groups = new Map<string, Visit[]>();
 
   for (const visit of visits) {
@@ -242,7 +257,7 @@ export function debtsMissing(
     }
   }
 
-  let total = 0;
+  const result = new Map<Visit, AccountMovement | undefined>();
 
   for (const visit of visits) {
     if (visit.status !== "compro") continue;
@@ -254,7 +269,7 @@ export function debtsMissing(
 
     const referenceArrival = `${visit.clientId}-${visit.date}-${visit.deliverySignature}`;
 
-    const debtAlreadyRegistrada = movements.some((movement) => {
+    const registered = movements.find((movement) => {
       if (movement.type !== "deuda") return false;
 
       // Movimiento nuevo: uno por venta (la referencia lleva el _id).
@@ -279,12 +294,28 @@ export function debtsMissing(
       );
     });
 
-    if (debtAlreadyRegistrada) continue;
+    result.set(visit, registered);
+  }
 
-    const saleTotal = Math.max(0, Number(visit.total) || 0);
-    const initialPaymentVisit = Math.max(0, Number(visit.initialPayment) || 0);
+  return result;
+}
 
-    total += Math.max(0, saleTotal - initialPaymentVisit);
+// Lo que quedó a deber en una venta fiada.
+export function debtOfVisit(visit: Visit): number {
+  const saleTotal = Math.max(0, Number(visit.total) || 0);
+  const initialPayment = Math.max(0, Number(visit.initialPayment) || 0);
+
+  return Math.max(0, saleTotal - initialPayment);
+}
+
+export function debtsMissing(
+  visits: Visit[],
+  movements: AccountMovement[],
+): number {
+  let total = 0;
+
+  for (const [visit, movement] of debtMovements(visits, movements)) {
+    if (!movement) total += debtOfVisit(visit);
   }
 
   return total;
@@ -374,6 +405,13 @@ export function adaptSaleAVisit(sale: SaleApi): Visit {
     paymentMethod: sale.paymentMethod,
     initialPayment: sale.initialPayment,
     debtReference: sale.debtReference,
+    transferAlias: sale.transferAlias,
+    returnedContainers: sale.returnedContainers,
+    receiptNumber: sale.receiptNumber,
+    createdAt: sale.createdAt,
+    detail: sale.products
+      .map((product) => `${product.name} × ${product.quantity}`)
+      .join(", "),
   };
 }
 
@@ -412,6 +450,8 @@ export function adaptMovementApi(
     type: doc.type,
     amount: doc.amount,
     paymentMethod: doc.paymentMethod ?? "efectivo",
+    transferAlias: doc.transferAlias,
+    createdAt: doc.createdAt,
     description: doc.description,
     reference: doc.reference ?? doc.uniqueKey,
   };

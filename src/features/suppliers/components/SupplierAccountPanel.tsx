@@ -1,20 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Alert, Button, Form, Table } from "react-bootstrap";
+import { Alert, Button, Form } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
-import { formatCents, formatDay, toCents } from "../../../shared/utils/money";
+import AccountStatement from "../../../shared/components/AccountStatement";
+import MoneyInput from "../../../shared/components/MoneyInput";
+import { formatCents, toCents } from "../../../shared/utils/money";
 import {
   getSupplierAccount,
   registerSupplierPayment,
+  type Supplier,
   type SupplierAccount,
   type SupplierPaymentMethod,
 } from "../api/suppliers.api";
+import { supplierStatement } from "../utils/supplierStatement";
 
-const PAYMENT_LABELS: Record<SupplierPaymentMethod, string> = {
-  EFECTIVO: "Efectivo",
-  TRANSFERENCIA: "Transferencia",
-};
-
-function SupplierAccountPanel({ supplierId }: { supplierId: string }) {
+function SupplierAccountPanel({ supplier }: { supplier: Supplier }) {
+  const supplierId = supplier._id;
   const [account, setAccount] = useState<SupplierAccount | null>(null);
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] =
@@ -92,12 +92,9 @@ function SupplierAccountPanel({ supplierId }: { supplierId: string }) {
             <div className="d-flex flex-wrap align-items-end gap-2">
               <Form.Group controlId="payment-amount">
                 <Form.Label>Importe ($)</Form.Label>
-                <Form.Control
-                  type="number"
-                  min="0.01"
-                  step="0.01"
+                <MoneyInput
                   value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
+                  onChange={setAmount}
                   disabled={saving}
                   required
                 />
@@ -130,43 +127,12 @@ function SupplierAccountPanel({ supplierId }: { supplierId: string }) {
             </div>
           </Form>
 
-          {account.movements.length === 0 ? (
-            <p className="text-muted mb-0">Todavía no hay compras ni pagos.</p>
-          ) : (
-            <Table responsive size="sm" className="mb-0">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Detalle</th>
-                  <th>Compra</th>
-                  <th>Pago</th>
-                </tr>
-              </thead>
-              <tbody>
-                {account.movements.map((movement) => (
-                  <tr key={movement._id}>
-                    <td>{formatDay(movement.date)}</td>
-                    <td>
-                      {movement.notes ||
-                        (movement.type === "cargo" ? "Compra" : "Pago")}
-                      {movement.paymentMethod &&
-                        ` · ${PAYMENT_LABELS[movement.paymentMethod]}`}
-                    </td>
-                    <td>
-                      {movement.type === "cargo"
-                        ? formatCents(movement.amountCents)
-                        : "—"}
-                    </td>
-                    <td>
-                      {movement.type === "pago"
-                        ? formatCents(movement.amountCents)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          )}
+          <AccountStatement
+            name={supplier.name}
+            phone={supplier.phone}
+            balanceLabel={account.balanceCents < 0 ? "Saldo a favor" : "Saldo a pagar"}
+            statement={supplierStatement(account)}
+          />
         </>
       )}
     </>

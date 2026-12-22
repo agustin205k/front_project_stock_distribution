@@ -1,6 +1,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, Container, Form } from "react-bootstrap";
+import MoneyInput from "../../../shared/components/MoneyInput";
+import { CONTAINERS, containerOf } from "../../../shared/utils/containers";
+import AliasPicker from "../../transfers/components/AliasPicker";
 import CardQuantity from "../../../shared/components/QuantityCard";
 import OptionsBig from "../../../shared/components/BigOptions";
 import { chooseDrawing } from "../../../shared/utils/drawings";
@@ -9,6 +12,7 @@ import { DAYS_OF__WEEK } from "../../../shared/utils/days";
 import { signatureOfDelivery } from "../../delivery/utils/deliverySync";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
+  adaptSaleAVisit,
   loadClients,
   loadProducts,
   loadVisits,
@@ -39,6 +43,7 @@ import {
   ErrorSale,
   type ClientApi,
   type CreateSaleData,
+  type ReturnedContainers,
   type SaleApi,
 } from "../../../shared/api/api";
 
@@ -83,32 +88,6 @@ function adaptClientApi(clientApi: ClientApi): ClientSale {
     sodaContainers: clientApi.sodaContainers,
     containers12L: clientApi.containers12L,
     containers20L: clientApi.containers20L,
-  };
-}
-
-function adaptVisit(sale: SaleApi): VisitSale {
-  const quantities: Record<string, number> = {};
-  const subtotals: Record<string, number> = {};
-
-  for (const product of sale.products) {
-    quantities[product.productId] = product.quantity;
-    subtotals[product.productId] = product.subtotal;
-  }
-
-  return {
-    _id: sale._id,
-    clientId: sale.clientId,
-    date: sale.date,
-    dayVisit: sale.day,
-    visitType: sale.type,
-    deliverySignature: sale.deliverySignature,
-    status: sale.status,
-    quantities,
-    subtotals,
-    total: sale.total,
-    paymentMethod: sale.paymentMethod,
-    initialPayment: sale.initialPayment,
-    debtReference: sale.debtReference,
   };
 }
 
@@ -175,6 +154,12 @@ function matchesSent(sale: SaleApi, data: CreateSaleData): boolean {
   return (
     sale.status === data.status &&
     (data.status !== "compro" || sale.paymentMethod === data.paymentMethod) &&
+    (sale.transferAlias ?? "") === (data.transferAlias ?? "") &&
+    CONTAINERS.every(
+      ({ field }) =>
+        (sale.returnedContainers?.[field] ?? 0) ===
+        (data.returnedContainers?.[field] ?? 0),
+    ) &&
     sale.products.length === data.products.length &&
     data.products.every((sent) =>
       sale.products.some(
@@ -185,6 +170,12 @@ function matchesSent(sale: SaleApi, data: CreateSaleData): boolean {
     )
   );
 }
+
+const NO_CONTAINERS: ReturnedContainers = {
+  sodaContainers: 0,
+  containers12L: 0,
+  containers20L: 0,
+};
 
 function RegisterSale() {
   const { clientId } = useParams();
@@ -208,6 +199,11 @@ function RegisterSale() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [status, setStatus] = useState<VisitStatus>("compro");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("efectivo");
+  const [transferAlias, setTransferAlias] = useState("");
+  // Una compra se carga en dos pasos: lo que se vende y los envases que
+  // devuelve el cliente.
+  const [step, setStep] = useState<"venta" | "envases">("venta");
+  const [returned, setReturned] = useState(NO_CONTAINERS);
   // Edición del precio especial de un producto (un producto a la vez).
   const [editingPrice, setEditingPrice] = useState<string | null>(null);
   const [priceNew, setPriceNew] = useState("");
@@ -283,7 +279,7 @@ function RegisterSale() {
         if (!active) return;
 
         const remote = visitsOfDelivery(
-          salesApi.map(adaptVisit),
+          salesApi.map(adaptSaleAVisit),
           clientId,
           dateVisit,
           signatureDelivery,
@@ -313,12 +309,13 @@ function RegisterSale() {
   // Si el backend rechazó la creación porque ya había una visita
   // pendiente, se carga esa visita para poder actualizarla.
   function reloadVisitPending() {
+    setStep("venta");
     if (!clientId) return;
 
     getSalesByClient(clientId)
       .then((salesApi) => {
         const remote = visitsOfDelivery(
-          salesApi.map(adaptVisit),
+          salesApi.map(adaptSaleAVisit),
           clientId,
           dateVisit,
           signatureDelivery,
@@ -426,7 +423,7 @@ function RegisterSale() {
   }
 
   function applyPrice(productId: string) {
-    const value = Number(priceNew.replace(",", "."));
+    const value = Number(priceNew);
 
     if (!Number.isFinite(value) || value <= 0) {
       setMessage("El precio especial tiene que ser mayor a cero.");
@@ -512,6 +509,16 @@ function RegisterSale() {
       }
     }
 
+    if (status === "compro" && step === "venta") {
+      if (paymentMethod === "transferencia" && !transferAlias) {
+        setMessage("Elegí a qué alias transfirió, o agendá uno.");
+        return;
+      }
+
+      setStep("envases");
+      return;
+    }
+
     const total = products.reduce((sum, product) => {
       const quantity = quantities[product.productId] ?? 0;
       const price =
@@ -548,6 +555,11 @@ function RegisterSale() {
       products: productsSale,
       paymentMethod: status === "compro" ? paymentMethod : undefined,
       initialPayment: status === "compro" ? payment : undefined,
+      transferAlias:
+        status === "compro" && paymentMethod === "transferencia"
+          ? transferAlias
+          : undefined,
+      returnedContainers: status === "compro" ? returned : undefined,
     };
 
     const modeEdition = visitAEdit !== null;
@@ -569,7 +581,7 @@ function RegisterSale() {
           ? await updateSale(String(visitAEdit._id), data)
           : await createSale({ ...data, requestId });
 
-      const newVisit = adaptVisit(sale);
+      const newVisit = adaptSaleAVisit(sale);
 
       try {
         const locals = loadVisits();
@@ -658,7 +670,7 @@ function RegisterSale() {
         setRequestId(createRequestId());
         setQuantities({});
         setMessage(
-          `El intento anterior sí se había guardado, por ${formatPrice(sale.total)} y con otros datos. Tus últimos cambios no se guardaron: revisá el historial del cliente.`,
+          `El intento anterior sí se había guardado, por ${formatPrice(sale.total)} y con otros datos. Tus últimos cambios no se guardaron: revisá la cuenta corriente del cliente.`,
         );
         setSaving(false);
         reloadVisitPending();
@@ -713,6 +725,21 @@ function RegisterSale() {
 
     return sum + (quantities[product.productId] ?? 0) * price;
   }, 0);
+
+  const inContainers = status === "compro" && step === "envases";
+  const taken = (field: keyof ReturnedContainers) =>
+    products
+      .filter(
+        (product) =>
+          containerOf(
+            assetOf(product.productId, product.name),
+            product.name,
+          ) === field,
+      )
+      .reduce(
+        (sum, product) => sum + (quantities[product.productId] ?? 0),
+        0,
+      );
 
   const purchasesPrevias = visitsDelivery.filter(
     (visit) => visit.status === "compro",
@@ -775,6 +802,31 @@ function RegisterSale() {
       <Card>
         <Card.Body>
           <Form onSubmit={saveSale}>
+            {inContainers && (
+              <>
+                <h2 className="h5">¿Cuántos envases vacíos devuelve?</h2>
+                <div className="tarjetas-grilla">
+                  {CONTAINERS.map(({ field, name, drawing }) => (
+                    <CardQuantity
+                      key={field}
+                      title={name}
+                      subtitle={`Se lleva ${taken(field)} · tenía ${client[field] ?? 0}`}
+                      drawing={drawing}
+                      empty
+                      value={returned[field]}
+                      onChange={(quantity) =>
+                        setReturned((current) => ({
+                          ...current,
+                          [field]: Math.floor(quantity),
+                        }))
+                      }
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {!inContainers && (
             <OptionsBig<VisitStatus>
               title="Resultado de la visita"
               value={status}
@@ -786,8 +838,9 @@ function RegisterSale() {
                 { value: "repasar", text: "Repasar más tarde" },
               ]}
             />
+            )}
 
-            {status === "compro" && (
+            {status === "compro" && !inContainers && (
               <>
                 <h2 className="h5 mt-4">Productos vendidos</h2>
 
@@ -819,23 +872,12 @@ function RegisterSale() {
 
                             {editingPrice === product.productId ? (
                               <div className="precio-especial-edicion">
-                                <input
-                                  type="number"
-                                  min="1"
-                                  step="any"
-                                  inputMode="decimal"
+                                <MoneyInput
                                   value={priceNew}
                                   autoFocus
                                   aria-label={`Precio especial de ${product.name}`}
-                                  onChange={(event) =>
-                                    setPriceNew(event.target.value)
-                                  }
-                                  onKeyDown={(event) => {
-                                    if (event.key === "Enter") {
-                                      event.preventDefault();
-                                      applyPrice(product.productId);
-                                    }
-                                  }}
+                                  onChange={setPriceNew}
+                                  onEnter={() => applyPrice(product.productId)}
                                 />
 
                                 <div className="precio-especial-acciones">
@@ -926,8 +968,14 @@ function RegisterSale() {
                       { value: "fiado", text: "Fiado" },
                     ]}
                   />
+                  {paymentMethod === "transferencia" && (
+                    <AliasPicker
+                      value={transferAlias}
+                      onChange={setTransferAlias}
+                      disabled={saving}
+                    />
+                  )}
                 </div>
-
               </>
             )}
 
@@ -950,19 +998,25 @@ function RegisterSale() {
                 >
                   {saving
                     ? "Guardando..."
-                    : visitAEdit
-                      ? "Actualizar visita"
-                      : "Guardar visita"}
+                    : inContainers
+                      ? "Terminar compra"
+                      : status === "compro"
+                        ? "Seguir: envases"
+                        : visitAEdit
+                          ? "Actualizar visita"
+                          : "Guardar visita"}
                 </Button>
 
                 <Button
                   type="button"
                   variant="outline-secondary"
                   size="lg"
-                  onClick={returnASales}
+                  onClick={() =>
+                    inContainers ? setStep("venta") : returnASales()
+                  }
                   disabled={saving}
                 >
-                  Cancelar
+                  {inContainers ? "Volver" : "Cancelar"}
                 </Button>
               </div>
             </div>
