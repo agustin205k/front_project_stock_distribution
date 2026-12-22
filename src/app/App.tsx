@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router";
 
+import { getUser, isAdmin } from "../shared/api/api";
 import Login from "../features/auth/pages/LoginPage";
 import Dashboard from "../features/dashboard/pages/DashboardPage";
 import Sales from "../features/sales/pages/SalesPage";
@@ -39,6 +40,13 @@ type StatusWithBackground = {
 
 const ACCION_CLIENT =
   /^\/sales\/[^/]+\/(register|debt|containers|history)$/;
+
+// La app abre en el reparto; en administración, en el panel.
+function Start() {
+  return (
+    <Navigate to={isAdmin(getUser()) ? "/dashboard" : "/delivery"} replace />
+  );
+}
 
 function AppRoutes() {
   const location = useLocation();
@@ -106,8 +114,10 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        {/* La raíz y cualquier dirección que no existe van al inicio (sin
-            sesión, ProtectedRoute manda al login). */}
+        <Route path="/" element={<Start />} />
+
+        {/* Cualquier dirección que no existe va al inicio (sin sesión,
+            ProtectedRoute manda al login). */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 
