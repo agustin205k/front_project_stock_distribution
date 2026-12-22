@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Container, Navbar as BootstrapNavbar, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router";
+import AdminAccess from "./AdminAccess";
 import { getUser, logout, type User } from "../../shared/api/api";
 
 type Theme = "claro" | "oscuro";
@@ -65,6 +66,8 @@ function Navbar() {
         </BootstrapNavbar.Brand>
 
         <div className="navbar-acciones">
+          <AdminAccess />
+
           <Button
             type="button"
             variant="outline-light"
