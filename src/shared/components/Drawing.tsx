@@ -1,14 +1,16 @@
 import { DRAWINGS, type KeyDrawing } from "../utils/drawings";
 
 type DrawingProps = {
-  key: KeyDrawing;
+  // El dibujo se pasa como prop normal: "key" es una prop especial de
+  // React y nunca llega al componente (React avisa y queda undefined).
+  drawing: KeyDrawing;
   empty?: boolean;
 };
 
-function Drawing({ key, empty = false }: DrawingProps) {
+function Drawing({ drawing, empty = false }: DrawingProps) {
   const content =
     '<ellipse cx="100" cy="198" rx="54" ry="5" fill="#073047" opacity=".14"/>' +
-    DRAWINGS[key];
+    DRAWINGS[drawing];
 
   return (
     <svg
