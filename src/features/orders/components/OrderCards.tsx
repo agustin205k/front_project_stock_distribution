@@ -1,4 +1,4 @@
-import { Button } from "react-bootstrap";
+import { Badge, Button } from "react-bootstrap";
 import { formatDateTime, formatPesos } from "../../../shared/utils/money";
 import {
   customerName,
@@ -38,7 +38,12 @@ function OrderCards({
 
           return (
             <article key={order._id} className="cliente-tarjeta">
-              <h3 className="h6">{name}</h3>
+              <h3 className="h6">
+                {name}{" "}
+                {order.origin === "TIENDA_WEB" && (
+                  <Badge bg="info">Tienda web</Badge>
+                )}
+              </h3>
               <p className="text-muted mb-2">
                 {formatDateTime(order.createdAt)}
               </p>
@@ -46,6 +51,16 @@ function OrderCards({
                 {order.client?.address || order.address || "Sin dirección"} ·{" "}
                 {order.client?.phone || order.customerPhone || "Sin teléfono"}
               </div>
+              {order.lat !== undefined && order.lng !== undefined && (
+                <a
+                  className="d-inline-block mb-2"
+                  href={`https://www.google.com/maps/search/?api=1&query=${order.lat},${order.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ver ubicación en el mapa
+                </a>
+              )}
               <ul className="list-unstyled mb-2">
                 {order.items.map((item) => (
                   <li key={item.product}>
