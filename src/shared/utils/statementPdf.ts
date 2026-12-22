@@ -54,10 +54,10 @@ async function createPdf(data: StatementDocument): Promise<File> {
     styles: { fontSize: 9 },
     headStyles: { fillColor: [7, 48, 71] },
     footStyles: { fillColor: [221, 240, 249], textColor: [7, 48, 71] },
-    columnStyles: {
-      3: { halign: "right", cellWidth: 26 },
-      4: { halign: "right", cellWidth: 26 },
-      5: { halign: "right", cellWidth: 26 },
+    columnStyles: { 3: { cellWidth: 26 }, 4: { cellWidth: 26 }, 5: { cellWidth: 26 } },
+    // Los importes a la derecha, también en el encabezado y los totales.
+    didParseCell: ({ cell, column }) => {
+      if (column.index >= 3) cell.styles.halign = "right";
     },
   });
 
