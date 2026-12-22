@@ -32,7 +32,7 @@ export async function request<T>(
 }
 
 // En los errores de validación el detalle dice qué campo está mal.
-function errorMessage(data: unknown): string {
+export function errorMessage(data: unknown): string {
   const { message, details } = (data ?? {}) as {
     message?: string;
     details?: Array<string | { message?: string }>;
