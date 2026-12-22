@@ -39,7 +39,7 @@ function Login() {
 
     try {
       await login(data.email, data.password)
-      navigate('/dashboard')
+      navigate('/')
     } catch (error) {
       const code =
         error instanceof Error ? error.message : 'ERROR-SERVIDOR'
@@ -78,6 +78,11 @@ function Login() {
 
               <p className="login-subtitle">
                 Sistema de gestión y reparto
+              </p>
+
+              <p className="mb-0">
+                El administrador ingresa una sola vez para habilitar este
+                celular.
               </p>
             </div>
 

@@ -2,8 +2,8 @@ import type { DayWeek } from "../utils/days";
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-// La cuenta es una sola. La sesión empieza como "employee" y pasa a
-// "admin" al ingresar el código de seguridad.
+// La cuenta es una sola: el administrador ingresa una vez en cada celular y
+// queda habilitado como "employee" (reparto). Pasa a "admin" con el código.
 export type Role = "admin" | "employee";
 
 export type User = {
@@ -57,11 +57,12 @@ export async function fetchAuth(
 
   const response = await fetch(url, { ...init, headers });
 
-  // La sesión venció: se pide ingresar de nuevo. Lo que quedó pendiente de
+  // La sesión venció. Si era la de administración se vuelve a la de reparto;
+  // si no, hay que habilitar el celular de nuevo. Lo que quedó pendiente de
   // enviar (reparto, cobros) sigue guardado en este dispositivo.
   if (response.status === 401 && token && token === getToken()) {
-    logout();
-    window.location.assign("/login?expired=1");
+    leaveAdmin();
+    window.location.assign(getToken() ? "/" : "/login?expired=1");
   }
 
   return response;

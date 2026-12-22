@@ -9,8 +9,8 @@ import {
 import { messageOf } from "../../shared/api/request";
 
 // Recarga la app para que todas las pantallas tomen el permiso nuevo.
-function reload() {
-  window.location.assign("/dashboard");
+function reload(path: string) {
+  window.location.assign(path);
 }
 
 // Botón de la barra: pide el código de seguridad para entrar a la
@@ -29,7 +29,7 @@ function AdminAccess() {
         className="navbar-boton-salir"
         onClick={() => {
           leaveAdmin();
-          reload();
+          reload("/");
         }}
       >
         Salir de administración
@@ -50,7 +50,7 @@ function AdminAccess() {
 
     try {
       await enterAdmin(code);
-      reload();
+      reload("/dashboard");
     } catch (errorEnter) {
       setError(messageOf(errorEnter));
       setCode("");
