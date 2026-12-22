@@ -1,0 +1,55 @@
+/* ========================================
+   TEXTOS Y ENLACES
+   ======================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.45rem, 3vw, 1.75rem);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+h4 {
+  font-size: 1.15rem;
+}
+
+h5 {
+  font-size: 1.05rem;
+}
+
+p {
+  line-height: 1.6;
+}
+
+a {
+  color: var(--azul);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--azul-hover);
+}
+
+footer {
+  color: var(--texto-secundario);
+}

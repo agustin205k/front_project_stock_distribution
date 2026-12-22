@@ -1,0 +1,14 @@
+@import "./themes/dark.css";
+@import "./base/root.css";
+@import "./base/base.css";
+@import "./base/typography.css";
+@import "./components/navbar-azahares.css";
+@import "./components/cards.css";
+@import "./components/forms-core.css";
+@import "./components/buttons-core.css";
+@import "./components/tables.css";
+@import "./components/badges.css";
+@import "./themes/light.css";
+@import "./base/transitions.css";
+@import "./base/responsive.css";
+@import "./components/navbar-compact.css";
