@@ -59,6 +59,7 @@ html[data-theme="oscuro"] .grilla-accesos a[aria-current] {
 @media (max-width: 1000px) {
   .grilla-accesos {
     display: flex;
+    width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }

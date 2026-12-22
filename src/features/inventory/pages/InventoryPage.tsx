@@ -21,45 +21,31 @@ import ImageProduct from "../../../shared/components/ProductImage";
 import {
   API_URL,
   fetchAuth,
-  getClosingsDelivery,
   getAllMovements,
+  getAllSales,
+  getClients,
+  getClosingsDelivery,
   type DeliveryClosingApi,
 } from "../../../shared/api/api";
 import { amountOfProduct, chargedUnitPrice } from "../../../shared/utils/visitAmount";
 import {
   loadProducts as loadItemsDelivery,
+  adaptSaleAVisit,
+  combineVisits,
   loadAccounts,
+  loadVisits,
   mergeMovements,
   type AccountMovement,
+  type PaymentMethod,
+  type Visit,
+  type VisitStatus,
 } from "../../sales/utils/salesStorage";
 
 type Day = DayWeek;
 
-type VisitStatus = "compro" | "no-compro" | "no-domicilio" | "repasar";
-
-type PaymentMethod = "efectivo" | "transferencia" | "fiado";
-
-type VisitType = "Habitual" | "Especial";
-
 type Client = {
-  id: number;
+  id: string | number;
   name: string;
-};
-
-type Visit = {
-  // Id de MongoDB: su primera parte lleva la hora de la venta.
-  _id?: string;
-  clientId: number;
-  date: string;
-  dayVisit: Day;
-  visitType?: VisitType;
-  deliverySignature: string;
-  status: VisitStatus;
-  quantities: Record<string, number>;
-  subtotals?: Record<string, number>;
-  total: number;
-  paymentMethod?: PaymentMethod;
-  initialPayment?: number;
 };
 
 type ItemHistoryDelivery = {
@@ -116,7 +102,6 @@ type GroupDelivery = {
 
 
 const CLIENTS_KEY = "agua-y-soda-clientes";
-const VISITS_KEY = "agua-y-soda-ventas-visitas";
 const DELIVERIES_KEY = "agua-y-soda-repartos";
 
 function loadData<T>(key: string): T[] {
@@ -268,13 +253,50 @@ function Inventory() {
   const [dateSearch, setDateSearch] = useState("");
   const [dateBuscada, setDateBuscada] = useState("");
 
-  const [visits] = useState<Visit[]>(() =>
-    loadData<Visit>(VISITS_KEY),
-  );
+  const [visits, setVisits] = useState<Visit[]>(loadVisits);
+  const [noticeVisits, setNoticeVisits] = useState("");
 
-  const [clients] = useState<Client[]>(() =>
+  const [clients, setClients] = useState<Client[]>(() =>
     loadData<Client>(CLIENTS_KEY),
   );
+
+  // Las ventas y los nombres salen del servidor: lo guardado en este
+  // dispositivo puede no tener lo que se cargó desde otro.
+  useEffect(() => {
+    let live = true;
+
+    getAllSales()
+      .then((sales) => {
+        if (live) {
+          setVisits(combineVisits(loadVisits(), sales.map(adaptSaleAVisit)));
+        }
+      })
+      .catch(() => {
+        if (live) {
+          setNoticeVisits(
+            "No se pudieron cargar las ventas del servidor: se muestran sólo las guardadas en este dispositivo.",
+          );
+        }
+      });
+
+    getClients()
+      .then((list) => {
+        if (!live) return;
+
+        // Se agregan a los locales, que conservan los clientes eliminados.
+        setClients((current) => [
+          ...list.map(({ _id, name }) => ({ id: _id, name })),
+          ...current,
+        ]);
+      })
+      .catch(() => {
+        // Sin conexión: se usan los nombres guardados en este dispositivo.
+      });
+
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const [namesProducts, setNamesProducts] = useState<
     Record<string, string>
@@ -543,8 +565,10 @@ function Inventory() {
     (visit) => visit.status === "compro",
   ).length;
 
-  function nameClient(clientId: number) {
-    const client = clients.find((item) => item.id === clientId);
+  function nameClient(clientId: string | number) {
+    const client = clients.find(
+      (item) => String(item.id) === String(clientId),
+    );
 
     return client?.name ?? `Cliente eliminado (${clientId})`;
   }
@@ -669,6 +693,12 @@ function Inventory() {
       {noticeClosings && (
         <Alert variant="warning" className="mb-3">
           {noticeClosings}
+        </Alert>
+      )}
+
+      {noticeVisits && (
+        <Alert variant="warning" className="mb-3">
+          {noticeVisits}
         </Alert>
       )}
 
@@ -1110,7 +1140,7 @@ function Inventory() {
                             className="d-flex justify-content-between gap-2"
                           >
                             <span>
-                              {nameClient(movement.clientId as number)}
+                              {nameClient(movement.clientId)}
                               <small className="d-block text-muted">
                                 Pago de deuda anterior ·{" "}
                                 {movement.paymentMethod === "transferencia"
