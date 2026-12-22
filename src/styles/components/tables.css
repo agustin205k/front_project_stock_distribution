@@ -31,3 +31,9 @@
   color: var(--azul-oscuro);
   background-color: var(--celeste);
 }
+
+/* El detalle de la cuenta corriente no se aplasta en el celular: la tabla
+   se desliza de costado. */
+.cuenta-corriente .cuenta-detalle {
+  min-width: 170px;
+}

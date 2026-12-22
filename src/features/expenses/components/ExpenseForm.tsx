@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
+import MoneyInput from "../../../shared/components/MoneyInput";
 import { toCents } from "../../../shared/utils/money";
 import {
   EXPENSE_CATEGORIES,
@@ -82,14 +83,7 @@ function ExpenseForm({ onSave }: ExpenseFormProps) {
       </Form.Group>
       <Form.Group className="mb-2" controlId="expense-amount">
         <Form.Label>Importe ($)</Form.Label>
-        <Form.Control
-          type="number"
-          min="0.01"
-          step="0.01"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          disabled={saving}
-        />
+        <MoneyInput value={amount} onChange={setAmount} disabled={saving} />
       </Form.Group>
       <Form.Group className="mb-3" controlId="expense-payment">
         <Form.Label>Medio de pago</Form.Label>

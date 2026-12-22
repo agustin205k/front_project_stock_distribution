@@ -70,7 +70,9 @@ function CardQuantity({
           min="0"
           step="1"
           inputMode="numeric"
-          value={value}
+          // El cero va como ayuda y no como número: así se puede borrar.
+          value={value === 0 ? "" : value}
+          placeholder="0"
           aria-label={`Cantidad de ${title}`}
           onChange={(event) =>
             onChange(Math.max(0, Number(event.target.value) || 0))

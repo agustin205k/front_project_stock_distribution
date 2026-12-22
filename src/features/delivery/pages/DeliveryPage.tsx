@@ -23,7 +23,14 @@ import {
   mergeMovements,
   type AccountMovement,
 } from "../../sales/utils/salesStorage";
-import { API_URL, fetchAuth, getAllMovements } from "../../../shared/api/api";
+import {
+  API_URL,
+  fetchAuth,
+  getAllMovements,
+  type ReturnedContainers,
+} from "../../../shared/api/api";
+import { containerOf } from "../../../shared/utils/containers";
+import { useAssetsProducts } from "../../../shared/utils/productImages";
 import { amountOfProduct } from "../../../shared/utils/visitAmount";
 import {
   uniqueKeyDelivery,
@@ -73,6 +80,7 @@ type VisitSale = {
   total: number;
   paymentMethod?: "efectivo" | "transferencia" | "fiado";
   initialPayment?: number;
+  returnedContainers?: ReturnedContainers;
 };
 
 // Desglose por medio de pago persistido en el cierre guardado.
@@ -213,6 +221,7 @@ function getVisits(): VisitSale[] {
 }
 
 function Delivery() {
+  const assetOf = useAssetsProducts();
   const [items, setItems] = useState<DeliveryItem[]>(getItemsSaved);
 
   // Cuentas de los clientes: de acá salen las deudas cobradas durante el
@@ -453,11 +462,22 @@ function Delivery() {
         0,
       );
       const isTeam = /dispenser/i.test(item.name);
+      const container = containerOf(assetOf(item.productId, item.name), item.name);
+      // Los vacíos que se anotaron en cada venta. Si una venta no los tiene
+      // (o el producto no lleva envase) se cuenta uno por cada vendido.
+      const empty = sales.reduce(
+        (total, sale) =>
+          total +
+          (container && sale.returnedContainers
+            ? sale.returnedContainers[container]
+            : Number(sale.quantities?.[item.productId]) || 0),
+        0,
+      );
 
       return {
         ...item,
         returnedFull: Math.max(0, item.outgoing - sold),
-        returnedEmpty: isTeam ? 0 : sold,
+        returnedEmpty: isTeam ? 0 : empty,
       };
     });
 

@@ -113,6 +113,8 @@ function Cash() {
                 <tr>
                   <th>Cierre</th>
                   <th>Vendido</th>
+                  <th>Gastos en efectivo</th>
+                  <th>Gastos por transferencia</th>
                   <th>Efectivo esperado</th>
                   <th>Contado</th>
                   <th>Diferencia</th>
@@ -128,6 +130,8 @@ function Cash() {
                         : "—"}
                     </td>
                     <td>{formatCents(register.totalCents)}</td>
+                    <td>{formatCents(register.expensesCents)}</td>
+                    <td>{formatCents(register.transferExpensesCents)}</td>
                     <td>{formatCents(register.expectedCashCents)}</td>
                     <td>{formatCents(register.countedCashCents)}</td>
                     <td>{difference(register)}</td>
