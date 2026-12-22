@@ -20,6 +20,9 @@ export type Order = {
   customerName?: string;
   customerPhone?: string;
   address?: string;
+  lat?: number;
+  lng?: number;
+  origin?: "TIENDA_WEB";
   // Los pedidos viejos pueden no tener guardado el nombre del producto.
   items: Array<{
     product: string;
