@@ -1,0 +1,233 @@
+/* ========================================
+   MAPAS (Leaflet)
+   ======================================== */
+
+.selector-ubicacion-mapa {
+  height: 260px;
+  border-radius: 14px;
+  z-index: 0;
+}
+
+.selector-ubicacion-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+
+/* Pin de los mapas (lo crea divIcon de Leaflet) */
+
+.pin-mapa span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  background-color: var(--azul);
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Mapa de paradas del Monitor */
+
+.mapa-paradas {
+  height: 380px;
+  border-radius: 14px;
+  z-index: 0;
+}
+
+.pin-parada {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  font-family: var(--letra);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.pin-pendiente {
+  background-color: #15618f;
+}
+
+.pin-entregado {
+  background-color: #107317;
+}
+
+.pin-repasar {
+  background-color: #c2570c;
+}
+
+.pin-no-compra {
+  background-color: #7a868d;
+}
+
+.leyenda-mapa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda-mapa li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda-mapa .pin-parada {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+.enlace-boton {
+  padding: 0;
+  color: var(--azul);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* Camión (GPS) */
+
+.camion-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 92px;
+  height: 30px;
+  color: #ffffff;
+  background-color: #071d2b;
+  border-radius: 99px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  font-family: var(--letra);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Botón y estado del GPS */
+
+.control-gps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-gps-texto {
+  flex: 1 1 14rem;
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+
+.control-gps-punto {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background-color: #8c9aa3;
+  border-radius: 50%;
+}
+
+.control-gps-punto.estado-enviando {
+  background-color: #107317;
+  box-shadow: 0 0 0 4px rgba(61, 139, 31, 0.25);
+}
+
+.control-gps-punto.estado-buscando {
+  background-color: #c2570c;
+}
+
+.control-gps-punto.estado-error,
+.control-gps-punto.estado-sin-permiso {
+  background-color: #b42318;
+}
+
+/* La próxima parada se destaca con un anillo dorado */
+
+.pin-siguiente {
+  outline: 4px solid #e7ca0a;
+  outline-offset: 1px;
+}
+
+/* Muestra de la línea de ruta en la leyenda */
+
+.leyenda-ruta {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  border-top: 4px dashed #15618f;
+}
+
+/* Historial: clientes no visitados, leyenda y resumen del recorrido */
+
+.pin-no-visitado {
+  background-color: #b42318;
+}
+
+.leyenda-gps {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  border-top: 4px dotted #071d2b;
+}
+
+.resumen-recorrido {
+  margin: 12px 0 0;
+  padding-left: 1.1rem;
+}
+
+.resumen-recorrido li + li {
+  margin-top: 4px;
+}
+
+.sin-ubicacion-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Mapa de ubicación en formularios compactos */
+
+.selector-ubicacion-mapa.compacto {
+  height: 210px;
+}
+
+.selector-ubicacion-pie {
+  gap: 6px;
+}
+
+.selector-ubicacion-texto {
+  margin-top: 4px;
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+}
+
+/* Foto de la casa dentro del globo de una parada */
+
+.popup-foto {
+  display: block;
+  width: 180px;
+  height: 120px;
+  margin-top: 6px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Mapa más bajo (Ventas dentro del reparto) */
+
+.mapa-paradas.bajo {
+  height: 280px;
+}

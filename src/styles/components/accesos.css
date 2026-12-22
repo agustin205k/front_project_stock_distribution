@@ -1,0 +1,83 @@
+/* ========================================
+   GRILLA DE ACCESOS CON ÍCONOS (estilo de la demo)
+   Reemplaza a los links de la barra superior.
+   ======================================== */
+
+.grilla-accesos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px;
+}
+
+.grilla-accesos a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 82px;
+  padding: 6px 4px;
+  color: var(--texto);
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.1;
+  background-color: var(--celeste);
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.12s ease;
+}
+
+.grilla-accesos a:active {
+  transform: scale(0.95);
+}
+
+.grilla-accesos a:hover {
+  color: var(--texto);
+}
+
+.grilla-accesos a:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.grilla-accesos a[aria-current] {
+  color: #ffffff;
+  background-color: var(--noche);
+}
+
+html[data-theme="oscuro"] .grilla-accesos a[aria-current] {
+  color: #071d2b;
+  background-color: #e7ca0a;
+}
+
+/* En celular y tablet: una sola fila que se desliza hacia los costados */
+
+@media (max-width: 1000px) {
+  .grilla-accesos {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .grilla-accesos a {
+    flex: 0 0 92px;
+  }
+}
+
+/* Barra superior: marca a la izquierda, tema y salir a la derecha */
+
+.navbar-azahares .navbar-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.navbar-azahares .navbar-acciones .navbar-boton-salir {
+  width: auto;
+}
