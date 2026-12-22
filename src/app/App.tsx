@@ -19,6 +19,7 @@ import Suppliers from "../features/suppliers/pages/SuppliersPage";
 import Purchases from "../features/purchases/pages/PurchasesPage";
 import Cash from "../features/cash/pages/CashPage";
 import Expenses from "../features/expenses/pages/ExpensesPage";
+import Orders from "../features/orders/pages/OrdersPage";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
@@ -97,6 +98,7 @@ function AppRoutes() {
               <Route path="/purchases" element={<Purchases />} />
               <Route path="/cash" element={<Cash />} />
               <Route path="/expenses" element={<Expenses />} />
+              <Route path="/orders" element={<Orders />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
             <Route path="/inventory/receive" element={<EnterMerchandise />} />
