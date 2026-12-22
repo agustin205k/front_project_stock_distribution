@@ -22,6 +22,7 @@ import {
   getAllMovements,
   removePhotoClient,
   uploadPhotoClient,
+  textOfError,
 } from '../../../shared/api/api'
 import {
   adaptSaleAVisit,
@@ -64,6 +65,14 @@ type ClientApi = Omit<Client, 'id'> & {
 }
 
 type OrderClients = Record<Day, string[]>
+
+const COUNTERS = [
+  'sodaContainers',
+  'containers12L',
+  'containers20L',
+  'naturalDispenser',
+  'hotColdDispenser',
+] as const
 
 const API_URL = `${API_BASE}/clients`
 const ORDER_KEY = 'agua-y-soda-orden-clientes'
@@ -186,11 +195,7 @@ function Clients() {
         const data = (await response.json()) as ClientApi[]
         setClients(data.map(adaptClient))
       } catch (error) {
-        setMessage(
-          error instanceof Error
-            ? `${error.message} Verificá que el backend esté funcionando.`
-            : 'No se pudieron cargar los clientes.',
-        )
+        setMessage(textOfError(error, 'No se pudieron cargar los clientes.'))
         setTypeMessage('danger')
       } finally {
         setLoading(false)
@@ -366,7 +371,7 @@ function Clients() {
       )
     } catch (error) {
       showMessage(
-        error instanceof Error ? error.message : 'No se pudo crear el cliente.',
+        textOfError(error, 'No se pudo crear el cliente.'),
         'danger',
       )
     } finally {
@@ -412,6 +417,13 @@ function Clients() {
     }
 
     const dataClient = getDataForm()
+    const changes: Partial<typeof dataClient> = { ...dataClient }
+
+    // Los envases que no se tocaron no se envían: una venta pudo cambiarlos
+    // mientras esta pantalla estaba abierta.
+    for (const field of COUNTERS) {
+      if (dataClient[field] === clientPrevious[field]) delete changes[field]
+    }
 
     try {
       setSaving(true)
@@ -419,10 +431,13 @@ function Clients() {
       const response = await fetchAuth(`${API_URL}/${clientEditingId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(dataClient),
+        body: JSON.stringify(changes),
       })
 
-      const result = (await response.json()) as { message?: string }
+      const result = (await response.json()) as {
+        message?: string
+        client?: ClientApi
+      }
 
       if (!response.ok) {
         throw new Error(result.message ?? 'No se pudo actualizar el cliente.')
@@ -432,7 +447,12 @@ function Clients() {
 
       const clientsUpdated = clients.map((client) =>
         client.id === clientEditingId
-          ? { ...client, ...dataClient, photoUrl: photo.photoUrl }
+          ? {
+              ...client,
+              ...dataClient,
+              ...(result.client ? adaptClient(result.client) : {}),
+              photoUrl: photo.photoUrl,
+            }
           : client,
       )
 
@@ -459,7 +479,7 @@ function Clients() {
       )
     } catch (error) {
       showMessage(
-        error instanceof Error ? error.message : 'No se pudo actualizar el cliente.',
+        textOfError(error, 'No se pudo actualizar el cliente.'),
         'danger',
       )
     } finally {
@@ -527,7 +547,7 @@ function Clients() {
       showMessage(result.message ?? `El cliente ${client.name} fue eliminado.`)
     } catch (error) {
       showMessage(
-        error instanceof Error ? error.message : 'No se pudo eliminar el cliente.',
+        textOfError(error, 'No se pudo eliminar el cliente.'),
         'danger',
       )
     }
