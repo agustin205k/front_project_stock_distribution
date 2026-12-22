@@ -46,6 +46,10 @@ function Login() {
 
       if (code === 'CREDENCIALES-INVALIDAS') {
         setLoginError('Correo o contraseña incorrectos')
+      } else if (code === 'DEMASIADOS-INTENTOS') {
+        setLoginError(
+          'Demasiados intentos de ingreso. Probá de nuevo en unos minutos.',
+        )
       } else if (code === 'ERROR-CONEXION') {
         setLoginError(
           'No se pudo conectar con el servidor. Verificá que esté en marcha.',
