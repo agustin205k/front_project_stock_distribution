@@ -162,6 +162,25 @@ export async function enterAdmin(code: string): Promise<void> {
   saveSession(token, user);
 }
 
+// Guarda el código que eligió el administrador, confirmado con la contraseña.
+export async function changeAdminCode(
+  password: string,
+  code: string,
+): Promise<void> {
+  const { status, data } = await requestJson(`${API_URL}/users/admin-code`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password, code }),
+  }).catch(() => {
+    throw new Error("No se pudo conectar con el servidor.");
+  });
+
+  if (status !== 200) {
+    const { message } = (data ?? {}) as { message?: string };
+    throw new Error(message ?? "No se pudo guardar el código.");
+  }
+}
+
 // Vuelve a la sesión común sin pedir la contraseña de nuevo.
 export function leaveAdmin(): void {
   const base = localStorage.getItem(BASE_TOKEN_KEY);
