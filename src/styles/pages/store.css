@@ -35,7 +35,7 @@
 }
 
 /* :where no suma peso: cada botón de abajo puede cambiar estos estilos. */
-:where(.store-page) :where(button) {
+:where(.store-page) button {
   font-family: var(--letra);
   font-size: var(--t-texto);
   font-weight: 600;
@@ -609,8 +609,14 @@
   color: #9fc3d6;
 }
 
+/* El dibujo se ajusta al espacio de la foto, sin estirar la tarjeta. */
+.store-card-image {
+  position: relative;
+}
+
 .store-card-image svg {
-  display: block;
+  position: absolute;
+  inset: 12px 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 12px);
 }
