@@ -17,6 +17,7 @@ import Clients from "../features/clients/pages/ClientsPage";
 import Tracking from "../features/delivery/pages/TrackingPage";
 import Accounts from "../features/accounts/pages/AccountsPage";
 import Suppliers from "../features/suppliers/pages/SuppliersPage";
+import Purchases from "../features/purchases/pages/PurchasesPage";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
@@ -93,6 +94,7 @@ function AppRoutes() {
               <Route path="/tracking" element={<Tracking />} />
               <Route path="/accounts" element={<Accounts />} />
               <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/purchases" element={<Purchases />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
             <Route path="/inventory/receive" element={<EnterMerchandise />} />
