@@ -8,7 +8,7 @@ import {
   Button,
   InputGroup,
 } from 'react-bootstrap'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { login } from '../../../shared/api/api'
 import '../../../styles/app.css'
 
@@ -165,6 +165,10 @@ function Login() {
             </p>
           </Card.Body>
         </Card>
+
+        <Link className="login-store-link" to="/tienda">
+          Hacer un pedido
+        </Link>
 
         <p className="copyright text-center mt-4">
           © 2026 Azahares del Tafí

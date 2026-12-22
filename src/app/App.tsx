@@ -7,7 +7,8 @@ import {
   useLocation,
 } from "react-router";
 
-import { getUser, isAdmin } from "../shared/api/api";
+import { getToken, getUser, isAdmin } from "../shared/api/api";
+import Store from "../features/store/pages/StorePage";
 import Login from "../features/auth/pages/LoginPage";
 import Dashboard from "../features/dashboard/pages/DashboardPage";
 import Sales from "../features/sales/pages/SalesPage";
@@ -40,8 +41,11 @@ type StatusWithBackground = {
 const ACCION_CLIENT =
   /^\/sales\/[^/]+\/(register|debt|containers)$/;
 
-// La app abre en el reparto; en administración, en el panel.
+// Sin sesión se ve la tienda pública. Con sesión, la app abre en el reparto;
+// en administración, en el panel.
 function Start() {
+  if (!getToken()) return <Navigate to="/tienda" replace />;
+
   return (
     <Navigate to={isAdmin(getUser()) ? "/dashboard" : "/delivery"} replace />
   );
@@ -74,6 +78,7 @@ function AppRoutes() {
     <>
       <Routes location={locationOfBackground}>
         <Route path="/login" element={<Login />} />
+        <Route path="/tienda" element={<Store />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
