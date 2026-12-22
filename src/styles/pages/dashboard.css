@@ -1,0 +1,395 @@
+/* =========================
+   DASHBOARD: RESUMEN FINANCIERO
+========================= */
+
+.dashboard-page {
+  max-width: 1100px;
+}
+
+.dashboard-page > h1 {
+  margin-bottom: 4px;
+  font-size: 1.65rem;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-page > p {
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+}
+
+.dashboard-panel {
+  border-color: var(--agua-borde);
+  border-radius: var(--radio-grande);
+  box-shadow: none;
+}
+
+.dashboard-panel .card-body {
+  padding: 16px;
+}
+
+.dashboard-panel-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-cargando {
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--bs-body-color);
+  opacity: 0.75;
+}
+
+/* Tarjetas de indicadores */
+
+.dashboard-kpi .card-body {
+  padding: 12px 14px;
+}
+
+.dashboard-kpi-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.dashboard-kpi-valor {
+  margin-top: 2px;
+  font-family: var(--titulo);
+  font-size: 1.6rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Tarjetas de día (filtro de la tabla) */
+
+.dashboard-dias {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dashboard-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  color: var(--bs-body-color);
+  background-color: var(--celeste);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dashboard-dia:hover {
+  border-color: var(--agua-azul);
+}
+
+.dashboard-dia:focus-visible {
+  outline: 2px solid var(--agua-azul);
+  outline-offset: 1px;
+}
+
+.dashboard-dia.activo {
+  color: #ffffff;
+  background-color: var(--noche);
+  border-color: var(--noche);
+}
+
+.dashboard-dia-nombre {
+  font-weight: 700;
+}
+
+.dashboard-dia-cantidad {
+  font-family: var(--titulo);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dashboard-dia-monto {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+/* Tabla de deudores */
+
+.dashboard-tabla {
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+
+.dashboard-tabla td .small {
+  font-size: 0.76rem;
+}
+
+/* Responsive */
+
+@media (max-width: 575.98px) {
+  .dashboard-dias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-kpi-valor {
+    font-size: 1rem;
+  }
+}
+
+/* Monitor de hoy (estilo de la demo) */
+
+.monitor-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.monitor-titulo h1 {
+  margin: 0;
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0 0 20px;
+  border-block: 2px solid var(--azul-oscuro);
+}
+
+.cifras > div {
+  padding: 10px 12px 10px 0;
+}
+
+.cifras dt {
+  color: var(--texto-secundario);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.cifras dd {
+  margin: 2px 0 0;
+  color: var(--azul-oscuro);
+  font-family: var(--titulo);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Clientes con deuda como tarjetas */
+
+.deudores-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.deudor-tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.deudor-tarjeta strong {
+  overflow-wrap: anywhere;
+}
+
+.deudor-dato {
+  color: var(--texto-secundario);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.deudor-saldo {
+  margin: 8px 0 12px;
+  color: var(--rojo);
+  font-family: var(--titulo);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.deudor-tarjeta .btn {
+  margin-top: auto;
+}
+
+/* Historial de ventas (estilo de la demo) */
+
+.resumen-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.resumen-item {
+  min-width: 0;
+  padding: 14px;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.resumen-item-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.resumen-item-cabecera .tarjeta-dibujo {
+  width: 40px;
+  height: 52px;
+}
+
+.resumen-item-cabecera strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resumen-datos {
+  margin: 0;
+}
+
+.resumen-datos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.resumen-datos > div:last-child {
+  border-bottom: 0;
+}
+
+.resumen-datos dt {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.resumen-datos dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.historial-clientes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.historial-cliente {
+  overflow: hidden;
+  background-color: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+/* Monitor: columnas, avisos y últimas boletas */
+
+.acciones-monitor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cifras small {
+  font-family: var(--letra);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.monitor-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.monitor-lado h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.monitor-lado h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.vacio-lado {
+  margin: 0;
+  color: var(--texto-secundario);
+}
+
+.alertas,
+.ultimas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alertas li + li {
+  margin-top: 6px;
+}
+
+.alertas button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  color: var(--texto);
+  text-align: left;
+  background-color: var(--crema);
+  border: 0;
+  border-radius: 10px;
+}
+
+.alertas button:focus-visible,
+.ultimas button:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.ultimas button {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  color: var(--texto);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.ultima-cliente {
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="oscuro"] .alertas button {
+  background-color: #2a2a14;
+}
+
+@media (max-width: 1000px) {
+  .monitor-columnas {
+    grid-template-columns: 1fr;
+  }
+}

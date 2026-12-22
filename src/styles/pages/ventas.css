@@ -1,0 +1,777 @@
+/* =========================
+   VENTAS: DISEÑO COMPACTO
+========================= */
+
+.ventas-page {
+  max-width: 1100px;
+  color: var(--agua-texto);
+  font-size: 0.9rem;
+}
+
+.ventas-page > h1 {
+  margin-bottom: 4px !important;
+  font-size: 1.65rem !important;
+  letter-spacing: -0.5px;
+}
+
+.ventas-page > p {
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+}
+
+.ventas-page .card {
+  border-color: var(--agua-borde);
+  border-radius: var(--radio-grande);
+  box-shadow: none;
+}
+
+.ventas-page > .card {
+  margin-bottom: 14px !important;
+}
+
+.ventas-page .card-body {
+  padding: 14px;
+}
+
+.ventas-page .card-title,
+.ventas-page h4,
+.ventas-page h5 {
+  color: var(--agua-texto);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.ventas-page h5 {
+  margin-bottom: 10px;
+}
+
+.ventas-page h4 {
+  margin-bottom: 12px !important;
+}
+
+.ventas-page .form-label {
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+}
+
+.ventas-page .form-control,
+.ventas-page .form-select {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+}
+
+.ventas-page .btn {
+  font-size: 0.84rem;
+  border-radius: 8px;
+}
+
+.ventas-page .btn-sm {
+  padding: 5px 9px;
+}
+
+.ventas-page .badge {
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.ventas-page .alert {
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+}
+
+.ventas-page .small {
+  font-size: 0.77rem !important;
+}
+
+.ventas-page .text-muted {
+  color: var(--agua-texto-secundario) !important;
+}
+
+/* Salida del reparto y productos */
+
+.ventas-page .border.rounded.p-3 {
+  padding: 10px !important;
+  border-color: var(--agua-borde) !important;
+  border-radius: 9px !important;
+  background: #fff;
+}
+
+.ventas-page .border.rounded.p-3 strong {
+  font-size: 0.86rem;
+}
+
+.ventas-page .row {
+  --bs-gutter-x: 0.65rem;
+  --bs-gutter-y: 0.65rem;
+}
+
+.ventas-page .row > * {
+  min-width: 0;
+}
+
+/* Selector de días */
+
+.ventas-page .card .btn.w-100 {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.ventas-page .card .btn .badge {
+  margin-left: 4px !important;
+}
+
+/* Lista de clientes */
+
+.ventas-page .list-group {
+  gap: 0;
+}
+
+.ventas-page .list-group-item {
+  padding: 10px 12px;
+  font-size: 0.86rem;
+}
+
+.ventas-page .list-group-item strong {
+  font-size: 0.9rem;
+}
+
+.ventas-page .list-group-item .small {
+  margin-top: 2px;
+}
+
+.ventas-page .border.rounded.mb-2 {
+  margin-bottom: 7px !important;
+  border-color: var(--agua-borde) !important;
+  border-radius: 10px !important;
+  background-color: #fff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ventas-page .border.rounded.mb-2:hover {
+  border-color: var(--azul) !important;
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item {
+  background: transparent;
+  color: var(--agua-texto);
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active {
+  background: var(--celeste);
+  color: var(--agua-texto);
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active strong {
+  color: var(--agua-azul-profundo);
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active .small {
+  color: var(--agua-texto-secundario);
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active .badge {
+  color: #fff;
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active .badge.bg-success {
+  background-color: var(--verde-hoja) !important;
+}
+
+.ventas-page .border.rounded.mb-2 > .list-group-item.active .badge.bg-danger {
+  background-color: var(--rojo) !important;
+}
+
+/* Detalle del cliente seleccionado */
+
+.ventas-page .bg-body-tertiary {
+  background-color: var(--superficie-secundaria) !important;
+}
+
+.ventas-page .p-3.bg-body-tertiary {
+  padding: 12px !important;
+}
+
+.ventas-page .p-3.bg-body-tertiary > h5 {
+  font-size: 1rem;
+  margin-bottom: 3px;
+}
+
+.ventas-page .p-3.bg-body-tertiary > p {
+  margin-bottom: 10px !important;
+}
+
+.ventas-page .border-info {
+  border-color: var(--borde) !important;
+}
+
+.ventas-page .border-info .card-body {
+  padding: 11px;
+}
+
+.ventas-page .border-info .border.rounded {
+  padding: 8px !important;
+  border-color: var(--agua-borde) !important;
+  border-radius: 8px !important;
+}
+
+.ventas-page .border-info .border.rounded strong {
+  font-size: 1rem;
+}
+
+/* Saldo pendiente */
+
+.ventas-page .card.mb-3.border-0 {
+  border: 1px solid var(--agua-borde) !important;
+  background-color: #fff;
+}
+
+.ventas-page .card.mb-3.border-0 .card-body {
+  padding: 12px 14px;
+}
+
+.ventas-page .card.mb-3.border-0 h3 {
+  margin: 3px 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+/* Formularios y pagos */
+
+.ventas-page form {
+  font-size: 0.86rem;
+}
+
+.ventas-page form .mb-3 {
+  margin-bottom: 12px !important;
+}
+
+.ventas-page form h5.mt-4 {
+  margin-top: 18px !important;
+  font-size: 0.98rem;
+}
+
+.ventas-page form .card {
+  margin-bottom: 10px !important;
+}
+
+.ventas-page form .card-body {
+  padding: 12px;
+}
+
+.ventas-page form .card h6 {
+  font-size: 0.87rem;
+  font-weight: 700;
+}
+
+.ventas-page form .card .form-control {
+  max-width: 100%;
+}
+
+.ventas-page form .btn.w-100 {
+  min-height: 38px;
+  font-weight: 700;
+}
+
+.ventas-page hr {
+  margin: 18px 0 !important;
+  border-color: var(--agua-borde);
+  opacity: 0.8;
+}
+
+/* Historial de cuenta */
+
+.ventas-page .list-group .list-group-item .d-flex strong {
+  font-size: 0.85rem;
+}
+
+.ventas-page .list-group .list-group-item .text-danger,
+.ventas-page .list-group .list-group-item .text-success {
+  white-space: nowrap;
+}
+
+
+@media (max-width: 576px) {
+  .ventas-page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .ventas-page > h1 {
+    font-size: 1.45rem !important;
+  }
+
+  .ventas-page > .card > .card-body {
+    padding: 11px;
+  }
+
+  .ventas-page .p-3.bg-body-tertiary {
+    padding: 9px !important;
+  }
+
+  .ventas-page .list-group-item {
+    padding: 9px;
+  }
+
+  .ventas-page .border.rounded.mb-2 > .list-group-item > .d-flex {
+    align-items: flex-start !important;
+  }
+
+  .ventas-page .border.rounded.mb-2 > .list-group-item > .d-flex > div:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ventas-page .border.rounded.mb-2 > .list-group-item > .d-flex > div:last-child {
+    flex-shrink: 0;
+  }
+
+  .ventas-page .badge {
+    font-size: 0.66rem;
+  }
+
+  .ventas-page .card.mb-3.border-0 h3 {
+    font-size: 1.3rem;
+  }
+}
+
+
+/* Página de ventas */
+.ventas-page {
+  max-width: 1050px;
+  margin: 0 auto;
+  color: var(--texto);
+}
+
+.ventas-encabezado h1 {
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.ventas-panel {
+  border: 2px solid var(--borde) !important;
+  border-radius: var(--radio-grande);
+  box-shadow: none !important;
+}
+
+.ventas-panel > .card-body {
+  padding: 18px;
+}
+
+.ventas-producto-salida {
+  padding: 12px;
+  border: 2px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie-secundaria);
+}
+
+.ventas-lista-clientes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ventas-cliente-card {
+  overflow: hidden;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: var(--blanco);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ventas-cliente-card:hover {
+  border-color: var(--azul);
+}
+
+.ventas-cliente-abierto {
+  border-color: var(--oro);
+  box-shadow: none;
+}
+
+.ventas-cliente-cabecera {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  background: var(--blanco);
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ventas-cliente-cabecera:hover {
+  background: var(--superficie-secundaria);
+}
+
+.ventas-cliente-cabecera:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: -3px;
+}
+
+.ventas-cliente-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ventas-cliente-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.ventas-cliente-titulo strong {
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.ventas-cliente-direccion {
+  color: var(--texto-secundario);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.ventas-cliente-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-top: 5px;
+  color: var(--texto-secundario);
+  font-size: 0.78rem;
+}
+
+.ventas-cliente-estado {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ventas-flecha {
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+}
+
+.ventas-cliente-detalle {
+  padding: 16px;
+  border-top: 2px solid var(--borde);
+  background: var(--superficie-secundaria);
+}
+
+.ventas-dato-envases {
+  height: 100%;
+  padding: 9px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--blanco);
+}
+
+.ventas-dato-envases strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 1.2rem;
+}
+
+.ventas-cliente-detalle .card {
+  border-radius: 10px;
+}
+
+.ventas-cliente-detalle .form-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .ventas-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .ventas-panel > .card-body {
+    padding: 12px;
+  }
+
+  .ventas-cliente-cabecera {
+    padding: 11px 10px;
+    gap: 8px;
+  }
+
+  .ventas-cliente-titulo strong {
+    font-size: 0.9rem;
+  }
+
+  .ventas-cliente-titulo .badge {
+    font-size: 0.67rem;
+  }
+
+  .ventas-cliente-direccion {
+    font-size: 0.78rem;
+  }
+
+  .ventas-cliente-meta {
+    font-size: 0.74rem;
+  }
+
+  .ventas-cliente-detalle {
+    padding: 11px;
+  }
+}
+
+/* Clientes como tarjetas en grilla (estilo de la demo) */
+
+.ventas-lista-clientes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* Todas las tarjetas de una fila miden lo mismo (ancho y alto) */
+.ventas-lista-clientes .ventas-cliente-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.ventas-lista-clientes .ventas-cliente-abierto {
+  grid-column: 1 / -1;
+}
+
+.ventas-lista-clientes .ventas-cliente-cabecera {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 140px;
+}
+
+.ventas-lista-clientes .ventas-cliente-info {
+  flex: 1;
+}
+
+.ventas-lista-clientes .ventas-cliente-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ventas-lista-clientes .ventas-cliente-detalle .acciones-tiles {
+  margin-top: 4px;
+}
+
+.ventas-buscador {
+  max-width: 460px;
+}
+
+@media (max-width: 575.98px) {
+  .ventas-lista-clientes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cada dato en su propia fila: nombre, etiquetas, dirección, día y teléfono */
+
+.ventas-lista-clientes .ventas-cliente-titulo {
+  flex-wrap: nowrap;
+  margin-bottom: 6px;
+}
+
+.ventas-cliente-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ventas-lista-clientes .ventas-cliente-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Número y color de cada parada en la lista (igual que el mapa) */
+
+.ventas-cliente-titulo .pin-parada {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.ventas-cliente-card.parada-entregado {
+  box-shadow: inset 6px 0 0 #107317;
+}
+
+.ventas-cliente-card.parada-repasar {
+  box-shadow: inset 6px 0 0 #c2570c;
+}
+
+.ventas-cliente-card.parada-no-compra {
+  box-shadow: inset 6px 0 0 #7a868d;
+}
+
+.ventas-cliente-card.parada-pendiente {
+  box-shadow: inset 6px 0 0 #15618f;
+}
+
+/* Cliente desplegado en Ventas: versión compacta */
+
+.ventas-cliente-detalle {
+  padding: 10px 12px;
+}
+
+.ventas-cliente-detalle .mb-3 {
+  margin-bottom: 8px !important;
+}
+
+.ventas-cliente-detalle h5 {
+  font-size: 1rem;
+}
+
+.ventas-cliente-detalle .cliente-foto {
+  width: auto;
+  max-width: 100%;
+  max-height: 110px;
+  border-radius: 10px;
+}
+
+.ventas-cliente-detalle .card-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 6px 12px;
+}
+
+.ventas-cliente-detalle .card-body h3 {
+  margin: 0 !important;
+  font-size: 1.15rem;
+}
+
+.ventas-cliente-detalle .acciones-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+
+.ventas-cliente-detalle .accion-tile {
+  flex-direction: row;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.ventas-cliente-detalle .accion-tile svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Ventanas del cliente en Ventas: panel del cliente y sus acciones */
+
+.ventas-modal-cliente {
+  max-width: 460px;
+}
+
+.ventas-modal-accion .modal-content {
+  background: var(--superficie, #fff);
+}
+
+.ventas-modal-accion .container {
+  padding-top: 0;
+}
+
+/* Cliente por repasar: toda la tarjeta resaltada hasta que se lo repase */
+
+.ventas-cliente-card.parada-repasar {
+  border-color: #c2570c;
+  background: color-mix(in srgb, #c2570c 16%, var(--blanco));
+  box-shadow:
+    inset 6px 0 0 #c2570c,
+    0 0 0 2px rgba(194, 87, 12, 0.25);
+}
+
+.ventas-cliente-card.parada-repasar .ventas-cliente-cabecera {
+  background: transparent;
+}
+
+/* Historial de ventas: un reparto por tarjeta chica, en grilla */
+
+.historial-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.historial-tarjeta {
+  overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .historial-grilla {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Historial: clientes de un reparto en tarjetas chicas */
+
+.modal-body .historial-clientes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+}
+
+.modal-body .historial-clientes .historial-cliente > .btn {
+  height: 100%;
+  padding: 10px 12px !important;
+}
+
+.modal-body .historial-clientes .historial-cliente > .btn > .d-flex {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+
+.modal-body .historial-clientes .historial-cliente > .btn .text-end {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left !important;
+}
+
+.modal-body .historial-clientes .historial-cliente > .btn .text-end .text-primary {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+
+.modal-body .historial-clientes .historial-cliente > .btn .mt-2 {
+  margin-top: 4px !important;
+}
+
+@media (max-width: 575.98px) {
+  .modal-body .historial-clientes {
+    grid-template-columns: 1fr 1fr;
+  }
+}

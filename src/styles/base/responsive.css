@@ -1,0 +1,65 @@
+/* ========================================
+   ADAPTACIÓN A CELULARES
+   ======================================== */
+
+@media (max-width: 991.98px) {
+  .navbar-azahares .navbar-collapse {
+    padding-top: 0.75rem;
+  }
+
+  .navbar-azahares .navbar-nav {
+    align-items: stretch;
+    gap: 0.2rem;
+  }
+
+  .navbar-azahares .navbar-nav .nav-link {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .navbar-boton-tema {
+    width: 36px;
+    margin-left: 0;
+  }
+
+  .navbar-boton-salir {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  body {
+    font-size: 15px;
+  }
+
+  .navbar-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .navbar-titulo {
+    font-size: 0.95rem;
+  }
+
+  .navbar-subtitulo {
+    font-size: 0.72rem;
+  }
+
+  .container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .btn {
+    white-space: normal;
+  }
+
+  .table {
+    font-size: 0.9rem;
+  }
+}

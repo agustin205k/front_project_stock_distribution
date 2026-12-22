@@ -1,0 +1,77 @@
+/* ========================================
+   MODO CLARO
+   ======================================== */
+
+:root,
+:root[data-theme="claro"] {
+  color-scheme: light;
+
+  /* Colores del logo */
+  --azul-oscuro: #071d2b;
+  --azul: #15618f;
+  --azul-hover: #0f4c70;
+  --celeste: #e3f3fa;
+  --verde: #d6ed78;
+
+  /* Paleta ampliada de la marca */
+  --noche: #071d2b;
+  --flor: #0793cf;
+  --verde-hoja: #107317;
+  --colina: #58a919;
+  --brote: #96d15c;
+  --oro: #e7ca0a;
+  --menta: #e8f5dd;
+  --crema: #fdf8d2;
+  --rojo: #b42318;
+
+  /* Degradados del logo */
+  --cielo: linear-gradient(100deg, #071d2b 35%, #15618f);
+  --cerros: linear-gradient(90deg, #107317, #58a919 40%, #e7ca0a 75%, #0793cf);
+
+  /* Letras */
+  --letra: Asap, system-ui, "Segoe UI", Roboto, sans-serif;
+  --titulo: Sansita, Georgia, serif;
+
+  --texto: #0d1f2a;
+  --texto-secundario: #506672;
+  --fondo: #ffffff;
+  --blanco: #ffffff;
+  --borde: #d8e4ea;
+  --superficie-secundaria: #eef6fa;
+
+  --radio: 12px;
+  --radio-grande: 20px;
+  --sombra: 0 3px 12px rgba(7, 29, 43, 0.08);
+
+  /* Colores de Bootstrap alineados a la marca */
+  --bs-primary: #15618f;
+  --bs-primary-rgb: 21, 97, 143;
+  --bs-success: #107317;
+  --bs-success-rgb: 16, 115, 23;
+  --bs-danger: #b42318;
+  --bs-danger-rgb: 180, 35, 24;
+  --bs-warning: #e7ca0a;
+  --bs-warning-rgb: 231, 202, 10;
+  --bs-info: #0793cf;
+  --bs-info-rgb: 7, 147, 207;
+  --bs-link-color: #15618f;
+  --bs-link-hover-color: #0f4c70;
+
+  --bs-body-color: var(--texto);
+  --bs-body-bg: var(--fondo);
+  --bs-secondary-color: var(--texto-secundario);
+  --bs-tertiary-bg: var(--superficie-secundaria);
+  --bs-border-color: var(--borde);
+  --bs-card-color: var(--texto);
+  --bs-card-bg: var(--blanco);
+  --bs-list-group-color: var(--texto);
+  --bs-list-group-bg: var(--blanco);
+  --bs-list-group-border-color: var(--borde);
+  --bs-table-color: var(--texto);
+  --bs-table-bg: var(--blanco);
+  --bs-table-border-color: var(--borde);
+
+  --bs-white-rgb: 255, 255, 255;
+  --bs-light-rgb: 248, 249, 250;
+  --bs-dark-rgb: 33, 37, 41;
+}
