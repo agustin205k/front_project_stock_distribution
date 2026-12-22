@@ -8,6 +8,7 @@ import {
   type Supplier,
   type SupplierInput,
 } from "../api/suppliers.api";
+import SupplierAccountPanel from "../components/SupplierAccountPanel";
 import SupplierForm from "../components/SupplierForm";
 
 function Suppliers() {
@@ -16,6 +17,7 @@ function Suppliers() {
   const [error, setError] = useState("");
   // "new" abre el alta; un proveedor abre su edición.
   const [form, setForm] = useState<Supplier | "new" | null>(null);
+  const [accountOf, setAccountOf] = useState<Supplier | null>(null);
   const [toChange, setToChange] = useState<Supplier | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -111,6 +113,14 @@ function Suppliers() {
             <div className="d-flex flex-wrap gap-2 mt-auto pt-2">
               <Button
                 size="sm"
+                variant="primary"
+                aria-label={`Cuenta de ${supplier.name}`}
+                onClick={() => setAccountOf(supplier)}
+              >
+                Cuenta
+              </Button>
+              <Button
+                size="sm"
                 variant="outline-primary"
                 aria-label={`Editar ${supplier.name}`}
                 onClick={() => setForm(supplier)}
@@ -146,6 +156,22 @@ function Suppliers() {
             supplier={form === "new" ? null : form}
             onSave={save}
           />
+        </Modal.Body>
+      </Modal>
+
+      <Modal
+        show={accountOf !== null}
+        onHide={() => setAccountOf(null)}
+        animation={false}
+        centered
+        scrollable
+        size="lg"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title className="h5">Cuenta de {accountOf?.name}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {accountOf && <SupplierAccountPanel supplierId={accountOf._id} />}
         </Modal.Body>
       </Modal>
 
