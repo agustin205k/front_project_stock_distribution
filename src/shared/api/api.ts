@@ -104,6 +104,10 @@ export async function login(
     throw new Error("CREDENCIALES-INVALIDAS");
   }
 
+  if (response.status === 429) {
+    throw new Error("DEMASIADOS-INTENTOS");
+  }
+
   if (!response.ok) {
     throw new Error("ERROR-SERVIDOR");
   }

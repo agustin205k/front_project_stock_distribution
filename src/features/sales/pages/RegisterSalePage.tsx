@@ -683,6 +683,14 @@ function RegisterSale() {
       if (code === "VISITA-PENDIENTE-DE-ACTUALIZAR") {
         reloadVisitPending();
       }
+
+      // El intento anterior ya se había guardado con otros datos: se empieza
+      // una venta nueva, porque con la misma clave se rechazaría siempre.
+      if (code === "SOLICITUD-ID-CONFLICTO") {
+        setRequestId(createRequestId());
+        setQuantities({});
+        reloadVisitPending();
+      }
     }
   }
 
