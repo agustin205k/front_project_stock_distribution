@@ -456,7 +456,7 @@ function EnterMerchandise() {
                     onClick={() => setSku(skuOption)}
                   >
                     <Drawing
-                      key={DRAWING_SKU[skuOption].key}
+                      drawing={DRAWING_SKU[skuOption].key}
                       empty={DRAWING_SKU[skuOption].empty}
                     />
                     <strong className="tarjeta-cant-titulo">
@@ -571,7 +571,7 @@ function EnterMerchandise() {
                     className={`im-saldo${belowThreshold ? " im-saldo--alerta" : ""}`}
                   >
                     <Drawing
-                      key={DRAWING_SKU[skuItem].key}
+                      drawing={DRAWING_SKU[skuItem].key}
                       empty={DRAWING_SKU[skuItem].empty}
                     />
                     <span className="im-saldo-sku">{skuItem}</span>
