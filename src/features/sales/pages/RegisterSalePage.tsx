@@ -4,7 +4,7 @@ import { Alert, Badge, Button, Card, Container, Form } from "react-bootstrap";
 import CardQuantity from "../../../shared/components/QuantityCard";
 import OptionsBig from "../../../shared/components/BigOptions";
 import { chooseDrawing } from "../../../shared/utils/drawings";
-import { useImagesProducts } from "../../../shared/utils/productImages";
+import { useAssetsProducts, useImagesProducts } from "../../../shared/utils/productImages";
 import { DAYS_OF__WEEK } from "../../../shared/utils/days";
 import { signatureOfDelivery } from "../../delivery/utils/deliverySync";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -172,6 +172,7 @@ function messageErrorSaved(code: string, detail?: string): string {
 function RegisterSale() {
   const { clientId } = useParams();
   const imageOf = useImagesProducts();
+  const assetOf = useAssetsProducts();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -864,7 +865,10 @@ function RegisterSale() {
                             )}
                           </>
                         }
-                        drawing={chooseDrawing(product.name)}
+                        drawing={
+                          assetOf(product.productId, product.name) ??
+                          chooseDrawing(product.name)
+                        }
                         imageUrl={imageOf(product.productId, product.name)}
                         value={quantity}
                         onChange={(fresh) =>
