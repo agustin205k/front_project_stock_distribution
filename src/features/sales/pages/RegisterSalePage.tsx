@@ -155,7 +155,7 @@ function messageErrorClient(code: string): string {
 
 function messageErrorSaved(code: string, detail?: string): string {
   if (code === "CONEXION")
-    return "No se pudo conectar con el servidor. La venta no se guardó.";
+    return "No se pudo confirmar con el servidor. Tocá Guardar de nuevo: la venta no se duplica.";
   if (code === "VENTA-DUPLICADA")
     return "Este cliente ya tiene una visita registrada en este reparto.";
   if (code === "VISITA-PENDIENTE-DE-ACTUALIZAR")
@@ -167,6 +167,23 @@ function messageErrorSaved(code: string, detail?: string): string {
   if (code === "ERROR-SERVIDOR")
     return "No se pudo guardar la venta. Probá de nuevo.";
   return detail || code || "No se pudo guardar la venta.";
+}
+
+// Si el primer intento se guardó pero la respuesta se perdió, el servidor
+// devuelve esa venta: puede no tener los datos que se cambiaron después.
+function matchesSent(sale: SaleApi, data: CreateSaleData): boolean {
+  return (
+    sale.status === data.status &&
+    (data.status !== "compro" || sale.paymentMethod === data.paymentMethod) &&
+    sale.products.length === data.products.length &&
+    data.products.every((sent) =>
+      sale.products.some(
+        (saved) =>
+          String(saved.productId) === sent.productId &&
+          saved.quantity === sent.quantity,
+      ),
+    )
+  );
 }
 
 function RegisterSale() {
@@ -203,7 +220,7 @@ function RegisterSale() {
     null,
   );
   // Un UUID por intento de guardado (idempotencia en el backend).
-  const [requestId] = useState(createRequestId);
+  const [requestId, setRequestId] = useState(createRequestId);
   const prefillVisit = useRef(false);
 
   const dateVisit = statusPrevious.dateDelivery ?? getDateLocal();
@@ -635,6 +652,17 @@ function RegisterSale() {
         }
       } catch {
         // Si el espejo falla, la venta ya quedó guardada en el servidor.
+      }
+
+      if (!modeEdition && !matchesSent(sale, data)) {
+        setRequestId(createRequestId());
+        setQuantities({});
+        setMessage(
+          `El intento anterior sí se había guardado, por ${formatPrice(sale.total)} y con otros datos. Tus últimos cambios no se guardaron: revisá el historial del cliente.`,
+        );
+        setSaving(false);
+        reloadVisitPending();
+        return;
       }
 
       navigate(routeOfReturn(), {

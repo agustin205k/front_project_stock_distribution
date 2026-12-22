@@ -32,7 +32,8 @@ import {
   getClients,
   getRouteActive,
   getAllMovements,
-  getSalesByClient,
+  getAllSales,
+  textOfError,
   type ClientApi,
 } from "../../../shared/api/api";
 import {
@@ -345,7 +346,7 @@ function Sales({
       .catch((error: Error) => {
         if (!active) return;
         setErrorClients(
-          error.message || "No se pudieron cargar los clientes.",
+          textOfError(error, "No se pudieron cargar los clientes."),
         );
         setClients(loadClients());
       })
@@ -379,23 +380,19 @@ function Sales({
   }, []);
 
   useEffect(() => {
-    if (loadingClients) return;
-
     let active = true;
 
-    Promise.all(clients.map((client) => getSalesByClient(client.id)))
-      .then((lists) => {
+    getAllSales()
+      .then((sales) => {
         if (!active) return;
-        const visitsApi = lists.flat().map(adaptSaleAVisit);
+        const visitsApi = sales.map(adaptSaleAVisit);
         setVisits(mirrorVisits(visitsApi));
         setErrorVisits("");
       })
       .catch((error: Error) => {
         if (!active) return;
         setErrorVisits(
-          error.message === "CONEXION"
-            ? "No se pudo conectar con el servidor."
-            : error.message || "No se pudieron cargar las visitas.",
+          textOfError(error, "No se pudieron cargar las visitas."),
         );
       })
       .finally(() => {
@@ -405,7 +402,7 @@ function Sales({
     return () => {
       active = false;
     };
-  }, [loadingClients, clients]);
+  }, []);
 
   const dateToday = dateDelivery ?? getDateLocal();
   const dayActive = integrated
@@ -1027,6 +1024,7 @@ function Sales({
                     onDragEnd={() => setClientDragged(null)}
                     onTouchStart={() => startDrag(client.id)}
                     onTouchEnd={finishDrag}
+                    onTouchCancel={() => setClientDragged(null)}
                     className={`ventas-cliente-card parada-${statusStop} ${clientDragged === client.id ? "opacity-50" : ""}`}
                   >
                     <button
