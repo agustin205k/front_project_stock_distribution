@@ -11,7 +11,6 @@ import { getUser, isAdmin } from "../shared/api/api";
 import Login from "../features/auth/pages/LoginPage";
 import Dashboard from "../features/dashboard/pages/DashboardPage";
 import Sales from "../features/sales/pages/SalesPage";
-import Products from "../features/products/pages/ProductsPage";
 import Inventory from "../features/inventory/pages/InventoryPage";
 import Delivery from "../features/delivery/pages/DeliveryPage";
 import Clients from "../features/clients/pages/ClientsPage";
@@ -20,12 +19,12 @@ import Suppliers from "../features/suppliers/pages/SuppliersPage";
 import Purchases from "../features/purchases/pages/PurchasesPage";
 import Cash from "../features/cash/pages/CashPage";
 import Expenses from "../features/expenses/pages/ExpensesPage";
+import Transfers from "../features/transfers/pages/TransfersPage";
 import Orders from "../features/orders/pages/OrdersPage";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
 import ContainersClient from "../features/sales/pages/ClientContainersPage";
-import HistoryClient from "../features/sales/pages/ClientHistoryPage";
 
 import EnterMerchandise from "../features/inventory/pages/ReceiveMerchandisePage";
 
@@ -39,7 +38,7 @@ type StatusWithBackground = {
 };
 
 const ACCION_CLIENT =
-  /^\/sales\/[^/]+\/(register|debt|containers|history)$/;
+  /^\/sales\/[^/]+\/(register|debt|containers)$/;
 
 // La app abre en el reparto; en administración, en el panel.
 function Start() {
@@ -93,19 +92,15 @@ function AppRoutes() {
               path="/sales/:clientId/containers"
               element={<ContainersClient />}
             />
-            <Route
-              path="/sales/:clientId/history"
-              element={<HistoryClient />}
-            />
 
             <Route element={<RouteByRole roles={["admin"]} />}>
-              <Route path="/products" element={<Products />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/tracking" element={<Tracking />} />
               <Route path="/suppliers" element={<Suppliers />} />
               <Route path="/purchases" element={<Purchases />} />
               <Route path="/cash" element={<Cash />} />
               <Route path="/expenses" element={<Expenses />} />
+              <Route path="/transfers" element={<Transfers />} />
               <Route path="/orders" element={<Orders />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
@@ -144,14 +139,6 @@ function AppRoutes() {
             element={
               <ScreenModal>
                 <ContainersClient />
-              </ScreenModal>
-            }
-          />
-          <Route
-            path="/sales/:clientId/history"
-            element={
-              <ScreenModal>
-                <HistoryClient />
               </ScreenModal>
             }
           />

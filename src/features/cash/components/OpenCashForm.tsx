@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
+import MoneyInput from "../../../shared/components/MoneyInput";
 import { toCents } from "../../../shared/utils/money";
 
 type OpenCashFormProps = {
@@ -43,12 +44,9 @@ function OpenCashForm({ onOpen }: OpenCashFormProps) {
       >
         <Form.Group controlId="cash-opening">
           <Form.Label>Efectivo inicial ($)</Form.Label>
-          <Form.Control
-            type="number"
-            min="0"
-            step="0.01"
+          <MoneyInput
             value={openingCash}
-            onChange={(event) => setOpeningCash(event.target.value)}
+            onChange={setOpeningCash}
             disabled={saving}
           />
         </Form.Group>

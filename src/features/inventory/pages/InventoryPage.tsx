@@ -122,6 +122,7 @@ function formatPrice(price: number) {
   return (Number(price) || 0).toLocaleString("es-AR", {
     style: "currency",
     currency: "ARS",
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
 }
