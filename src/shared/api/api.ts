@@ -55,7 +55,26 @@ export async function fetchAuth(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  return fetch(url, { ...init, headers });
+  const response = await fetch(url, { ...init, headers });
+
+  // La sesión venció: se pide ingresar de nuevo. Lo que quedó pendiente de
+  // enviar (reparto, cobros) sigue guardado en este dispositivo.
+  if (response.status === 401 && token && token === getToken()) {
+    logout();
+    window.location.assign("/login?expired=1");
+  }
+
+  return response;
+}
+
+// Texto para mostrar en pantalla. Los códigos internos ("ERROR-SERVIDOR")
+// no se muestran: se usa el texto de respaldo.
+export function textOfError(error: unknown, fallback: string): string {
+  const message = error instanceof Error ? error.message : "";
+
+  if (message === "CONEXION") return "No se pudo conectar con el servidor.";
+
+  return message && !/^[A-Z-]+$/.test(message) ? message : fallback;
 }
 
 function saveSession(token: string, user: User): void {
@@ -759,7 +778,7 @@ export type PaymentMethodTotalsApi = {
 export type DeliveryApi = {
   _id: string;
   uniqueKey: string;
-  status: "activo" | "finalizado";
+  status: "active" | "finalizado";
   stage: DeliveryStageGuardable | "finalizado";
   date: string;
   day: Day;
@@ -956,9 +975,10 @@ export async function finishDeliveryApi(
   throw errorOfDelivery(status, body);
 }
 
-// GET /repartos — cierres históricos (forma del historial local).
+// GET /repartos — cierres históricos (forma del historial local). Se pide
+// el máximo: sin `limit` el servidor devuelve sólo los últimos 100.
 export async function getClosingsDelivery(): Promise<DeliveryClosingApi[]> {
-  const { status, body } = await requestDelivery("/deliveries");
+  const { status, body } = await requestDelivery("/deliveries?limit=1000");
 
   if (status === 200 && Array.isArray(body?.closings)) {
     return body.closings;

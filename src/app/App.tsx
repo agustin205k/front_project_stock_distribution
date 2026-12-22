@@ -106,7 +106,9 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        {/* La raíz y cualquier dirección que no existe van al inicio (sin
+            sesión, ProtectedRoute manda al login). */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 
       {isVentana && (
