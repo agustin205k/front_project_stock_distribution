@@ -37,3 +37,9 @@
 .cuenta-corriente .cuenta-detalle {
   min-width: 170px;
 }
+
+/* Sin esto, el texto sólo para lectores de pantalla de una tabla ancha se
+   escapa del recuadro y corre toda la página de costado en el celular. */
+.table-responsive {
+  position: relative;
+}
