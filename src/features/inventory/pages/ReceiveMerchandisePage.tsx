@@ -313,11 +313,23 @@ function EnterMerchandise() {
         clientId: mode === "devolucion" ? clientId : undefined,
       });
 
-      setSuccess(
-        result.alreadyApplied
-          ? "Este movimiento ya estaba registrado: no se duplicó."
-          : "Movimiento registrado. El depósito quedó actualizado.",
+      // Un reintento devuelve lo que ya se había guardado, que puede no ser
+      // la cantidad que se escribió después.
+      const savedQuantity = Math.abs(
+        result.movements[0]?.quantity ?? quantityNumerica,
       );
+
+      if (result.alreadyApplied && savedQuantity !== quantityNumerica) {
+        setError(
+          `El intento anterior sí se había guardado, con cantidad ${savedQuantity}. La cantidad ${quantityNumerica} no se registró: revisá el depósito.`,
+        );
+      } else {
+        setSuccess(
+          result.alreadyApplied
+            ? "Este movimiento ya estaba registrado: no se duplicó."
+            : "Movimiento registrado. El depósito quedó actualizado.",
+        );
+      }
       setQuantity("");
       setRequestId(createRequestId());
 
@@ -385,7 +397,7 @@ function EnterMerchandise() {
                     />
 
                     {errorClients && (
-                      <Form.Text text-muted>
+                      <Form.Text muted>
                         No se pudo cargar la lista de clientes:{" "}
                         {errorClients}
                       </Form.Text>
@@ -393,7 +405,7 @@ function EnterMerchandise() {
 
                     {!errorClients &&
                       (loadingClients ? (
-                        <Form.Text text-muted>Cargando clientes…</Form.Text>
+                        <Form.Text muted>Cargando clientes…</Form.Text>
                       ) : clientsOfDay.length === 0 ? (
                         <Alert variant="light" className="mt-2 mb-0">
                           No hay clientes con día habitual {dayReturn}.
@@ -456,7 +468,7 @@ function EnterMerchandise() {
                     onClick={() => setSku(skuOption)}
                   >
                     <Drawing
-                      key={DRAWING_SKU[skuOption].key}
+                      drawing={DRAWING_SKU[skuOption].key}
                       empty={DRAWING_SKU[skuOption].empty}
                     />
                     <strong className="tarjeta-cant-titulo">
@@ -571,7 +583,7 @@ function EnterMerchandise() {
                     className={`im-saldo${belowThreshold ? " im-saldo--alerta" : ""}`}
                   >
                     <Drawing
-                      key={DRAWING_SKU[skuItem].key}
+                      drawing={DRAWING_SKU[skuItem].key}
                       empty={DRAWING_SKU[skuItem].empty}
                     />
                     <span className="im-saldo-sku">{skuItem}</span>

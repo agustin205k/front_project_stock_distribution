@@ -26,6 +26,9 @@
   --bs-body-bg: var(--fondo);
   --bs-secondary-color: var(--texto-secundario);
   --bs-tertiary-bg: var(--superficie-secundaria);
+  --bs-tertiary-bg-rgb: 12, 29, 42;
+  --bs-secondary-bg: #1d3a50;
+  --bs-secondary-bg-rgb: 29, 58, 80;
   --bs-border-color: var(--borde);
   --bs-card-color: var(--texto);
   --bs-card-bg: var(--blanco);
@@ -93,6 +96,12 @@ html[data-theme="oscuro"] main.flex-grow-1 h2,
 html[data-theme="oscuro"] main.flex-grow-1 h3,
 html[data-theme="oscuro"] main.flex-grow-1 h4 {
   color: #ffffff;
+}
+
+/* Lo mismo con los textos secundarios: agua.css los fija en un gris
+   oscuro pensado para fondo claro. */
+html[data-theme="oscuro"] main.flex-grow-1 {
+  --agua-texto-secundario: var(--texto-secundario);
 }
 
 /* Navbar: conserva el azul de marca en ambos temas */
