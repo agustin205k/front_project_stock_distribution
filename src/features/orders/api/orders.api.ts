@@ -51,6 +51,8 @@ export type OrderProduct = {
 export type OrderClient = {
   _id: string;
   name: string;
+  phone?: string;
+  address?: string;
   specialPrices?: Record<string, number>;
 };
 

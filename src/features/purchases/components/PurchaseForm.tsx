@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Button, Form, ListGroup } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
+import MoneyInput from "../../../shared/components/MoneyInput";
 import { formatCents, toCents } from "../../../shared/utils/money";
 import type { Supplier } from "../../suppliers/api/suppliers.api";
 import type { PurchasableProduct, PurchaseInput } from "../api/purchases.api";
@@ -19,6 +20,7 @@ type Line = {
 
 function PurchaseForm({ suppliers, products, onSave }: PurchaseFormProps) {
   const [supplier, setSupplier] = useState("");
+  const [invoiceNumber, setInvoiceNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -79,6 +81,7 @@ function PurchaseForm({ suppliers, products, onSave }: PurchaseFormProps) {
           quantity: line.quantity,
           unitCostCents: line.unitCostCents,
         })),
+        invoiceNumber: invoiceNumber.trim() || undefined,
         notes: notes.trim() || undefined,
       });
     } catch (errorSave) {
@@ -106,10 +109,18 @@ function PurchaseForm({ suppliers, products, onSave }: PurchaseFormProps) {
           ))}
         </Form.Select>
       </Form.Group>
+      <Form.Group className="mb-2" controlId="purchase-invoice">
+        <Form.Label>N.º de boleta</Form.Label>
+        <Form.Control
+          value={invoiceNumber}
+          maxLength={40}
+          onChange={(event) => setInvoiceNumber(event.target.value)}
+          disabled={saving}
+        />
+      </Form.Group>
       <Form.Group className="mb-3" controlId="purchase-notes">
         <Form.Label>Nota</Form.Label>
         <Form.Control
-          placeholder="Número de factura, por ejemplo"
           value={notes}
           maxLength={200}
           onChange={(event) => setNotes(event.target.value)}
@@ -153,12 +164,9 @@ function PurchaseForm({ suppliers, products, onSave }: PurchaseFormProps) {
         </Form.Group>
         <Form.Group controlId="purchase-cost">
           <Form.Label>Costo por unidad ($)</Form.Label>
-          <Form.Control
-            type="number"
-            min="0.01"
-            step="0.01"
+          <MoneyInput
             value={unitCost}
-            onChange={(event) => setUnitCost(event.target.value)}
+            onChange={setUnitCost}
             disabled={saving}
           />
         </Form.Group>

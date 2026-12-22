@@ -671,7 +671,7 @@ function Sales({
 
   function openScreenClient(
     clientId: string,
-    screen: "register" | "debt" | "containers" | "history",
+    screen: "register" | "debt" | "containers",
   ) {
     navigate(`/sales/${clientId}/${screen}`, {
       state: {
@@ -1284,7 +1284,7 @@ function Sales({
                       }
                     >
                       <Icon name="dinero" />
-                      Cobrar deuda
+                      Cobrar
                     </button>
                     <button
                       type="button"
@@ -1295,16 +1295,6 @@ function Sales({
                     >
                       <Icon name="envase" />
                       Consultar envases
-                    </button>
-                    <button
-                      type="button"
-                      className="accion-tile"
-                      onClick={() =>
-                        openScreenClient(clientCurrent.id, "history")
-                      }
-                    >
-                      <Icon name="historial" />
-                      Historial
                     </button>
                     {integrated && isSpecial && hasDelivery && (
                       <button

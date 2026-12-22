@@ -29,6 +29,10 @@ export type SupplierMovement = {
   amountCents: number;
   paymentMethod?: SupplierPaymentMethod;
   notes?: string;
+  purchase?: {
+    invoiceNumber?: string;
+    items: Array<{ name: string; quantity: number }>;
+  } | null;
   date: string;
 };
 

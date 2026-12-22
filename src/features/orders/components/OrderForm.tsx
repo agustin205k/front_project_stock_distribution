@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Alert, Button, Form, ListGroup } from "react-bootstrap";
+import { Alert, Button, Form } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
+import OptionsBig from "../../../shared/components/BigOptions";
+import CardQuantity from "../../../shared/components/QuantityCard";
+import { chooseDrawing } from "../../../shared/utils/drawings";
 import { formatPesos } from "../../../shared/utils/money";
+import {
+  useAssetsProducts,
+  useImagesProducts,
+} from "../../../shared/utils/productImages";
 import {
   ORDER_PAYMENTS,
   type OrderClient,
@@ -9,6 +16,7 @@ import {
   type OrderPayment,
   type OrderProduct,
 } from "../api/orders.api";
+import ClientSearch from "./ClientSearch";
 
 type OrderFormProps = {
   clients: OrderClient[];
@@ -16,50 +24,26 @@ type OrderFormProps = {
   onSave: (input: OrderInput) => Promise<void>;
 };
 
-type Line = { product: OrderProduct; quantity: number };
-
 function OrderForm({ clients, products, onSave }: OrderFormProps) {
-  const [clientId, setClientId] = useState("");
+  const imageOf = useImagesProducts();
+  const assetOf = useAssetsProducts();
+  const [client, setClient] = useState<OrderClient | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<OrderPayment>("EFECTIVO");
   const [note, setNote] = useState("");
-  const [productId, setProductId] = useState("");
-  const [quantity, setQuantity] = useState("1");
-  const [lines, setLines] = useState<Line[]>([]);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const client = clients.find((item) => item._id === clientId);
   // El precio definitivo lo pone el servidor; acá se muestra el mismo.
   const priceOf = (product: OrderProduct) =>
     client?.specialPrices?.[product._id] ?? product.price;
-  // Cada producto va una sola vez por pedido.
-  const available = products.filter(
-    (product) => !lines.some((line) => line.product._id === product._id),
-  );
+  const lines = products
+    .map((product) => ({ product, quantity: quantities[product._id] ?? 0 }))
+    .filter((line) => line.quantity > 0);
   const total = lines.reduce(
     (sum, line) => sum + line.quantity * priceOf(line.product),
     0,
   );
-
-  function addLine() {
-    const product = available.find((item) => item._id === productId);
-    const amount = Number(quantity);
-
-    if (!product) {
-      setError("Elegí un producto");
-      return;
-    }
-
-    if (!Number.isInteger(amount) || amount < 1) {
-      setError("La cantidad debe ser un número entero mayor a 0");
-      return;
-    }
-
-    setError("");
-    setLines((current) => [...current, { product, quantity: amount }]);
-    setProductId("");
-    setQuantity("1");
-  }
 
   async function save() {
     setSaving(true);
@@ -67,7 +51,7 @@ function OrderForm({ clients, products, onSave }: OrderFormProps) {
 
     try {
       await onSave({
-        client: clientId || null,
+        client: client?._id ?? null,
         items: lines.map((line) => ({
           product: line.product._id,
           quantity: line.quantity,
@@ -83,39 +67,53 @@ function OrderForm({ clients, products, onSave }: OrderFormProps) {
 
   return (
     <>
-      {error && <Alert variant="danger">{error}</Alert>}
+      <ClientSearch
+        clients={clients}
+        value={client}
+        onChange={setClient}
+        disabled={saving}
+      />
 
-      <Form.Group className="mb-2" controlId="order-client">
-        <Form.Label>Cliente</Form.Label>
-        <Form.Select
-          value={clientId}
-          onChange={(event) => setClientId(event.target.value)}
-          disabled={saving}
-        >
-          <option value="">Mostrador</option>
-          {clients.map((item) => (
-            <option key={item._id} value={item._id}>
-              {item.name}
-            </option>
-          ))}
-        </Form.Select>
-      </Form.Group>
-      <Form.Group className="mb-2" controlId="order-payment">
-        <Form.Label>Pago</Form.Label>
-        <Form.Select
-          value={paymentMethod}
-          onChange={(event) =>
-            setPaymentMethod(event.target.value as OrderPayment)
-          }
-          disabled={saving}
-        >
-          {Object.entries(ORDER_PAYMENTS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Form.Select>
-      </Form.Group>
+      <div className="tarjetas-grilla mb-3">
+        {products.map((product) => {
+          const quantity = quantities[product._id] ?? 0;
+
+          return (
+            <CardQuantity
+              key={product._id}
+              title={product.name}
+              subtitle={formatPesos(priceOf(product))}
+              detail={
+                quantity > 0 && (
+                  <strong>{formatPesos(quantity * priceOf(product))}</strong>
+                )
+              }
+              drawing={
+                assetOf(product._id, product.name) ?? chooseDrawing(product.name)
+              }
+              imageUrl={imageOf(product._id, product.name)}
+              value={quantity}
+              onChange={(value) =>
+                setQuantities((current) => ({
+                  ...current,
+                  [product._id]: Math.floor(value),
+                }))
+              }
+            />
+          );
+        })}
+      </div>
+
+      <OptionsBig<OrderPayment>
+        title="Pago"
+        value={paymentMethod}
+        onChange={setPaymentMethod}
+        disabled={saving}
+        options={Object.entries(ORDER_PAYMENTS).map(([value, text]) => ({
+          value: value as OrderPayment,
+          text,
+        }))}
+      />
       <Form.Group className="mb-3" controlId="order-note">
         <Form.Label>Nota</Form.Label>
         <Form.Control
@@ -126,80 +124,16 @@ function OrderForm({ clients, products, onSave }: OrderFormProps) {
         />
       </Form.Group>
 
-      <Form
-        className="d-flex flex-wrap align-items-end gap-2 mb-3"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          addLine();
-        }}
-      >
-        <Form.Group controlId="order-product">
-          <Form.Label>Producto</Form.Label>
-          <Form.Select
-            value={productId}
-            onChange={(event) => setProductId(event.target.value)}
-            disabled={saving}
-          >
-            <option value="">Seleccionar...</option>
-            {available.map((product) => (
-              <option key={product._id} value={product._id}>
-                {product.name} — {formatPesos(priceOf(product))}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
-        <Form.Group controlId="order-quantity">
-          <Form.Label>Cantidad</Form.Label>
-          <Form.Control
-            type="number"
-            min="1"
-            step="1"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            disabled={saving}
-          />
-        </Form.Group>
-        <Button type="submit" variant="outline-primary" disabled={saving}>
-          Agregar
-        </Button>
-      </Form>
-
-      {lines.length > 0 && (
-        <ListGroup className="mb-3">
-          {lines.map((line) => (
-            <ListGroup.Item
-              key={line.product._id}
-              className="d-flex align-items-center justify-content-between gap-2"
-            >
-              <span>
-                {line.product.name} × {line.quantity} —{" "}
-                {formatPesos(line.quantity * priceOf(line.product))}
-              </span>
-              <Button
-                size="sm"
-                variant="outline-danger"
-                aria-label={`Quitar ${line.product.name}`}
-                disabled={saving}
-                onClick={() =>
-                  setLines((current) => current.filter((item) => item !== line))
-                }
-              >
-                Quitar
-              </Button>
-            </ListGroup.Item>
-          ))}
-        </ListGroup>
-      )}
-
+      {error && <Alert variant="danger">{error}</Alert>}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <strong>Total: {formatPesos(total)}</strong>
+        <strong className="h5 mb-0">Total: {formatPesos(total)}</strong>
         <Button
           variant="warning"
+          size="lg"
           disabled={saving || lines.length === 0}
           onClick={() => void save()}
         >
-          {saving ? "Guardando..." : "Crear pedido"}
+          {saving ? "Emitiendo..." : "Emitir"}
         </Button>
       </div>
     </>

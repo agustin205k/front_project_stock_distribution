@@ -38,10 +38,27 @@ function CurrentCash({ current }: { current: CurrentCashRegister }) {
           </tr>
         </tbody>
       </Table>
-      <div>
-        Además, por transferencia: {formatCents(totals.transferTotalCents)} ·
-        Fiado: {formatCents(totals.fiadoTotalCents)}
-      </div>
+      <h3 className="h6">Fuera del efectivo</h3>
+      <Table responsive className="mb-0">
+        <tbody>
+          <tr>
+            <td>Ventas por transferencia</td>
+            <td className="text-end">
+              {formatCents(totals.transferTotalCents)}
+            </td>
+          </tr>
+          <tr>
+            <td>Gastos por transferencia</td>
+            <td className="text-end">
+              {formatCents(-totals.transferExpensesCents)}
+            </td>
+          </tr>
+          <tr>
+            <td>Ventas fiadas</td>
+            <td className="text-end">{formatCents(totals.fiadoTotalCents)}</td>
+          </tr>
+        </tbody>
+      </Table>
     </article>
   );
 }

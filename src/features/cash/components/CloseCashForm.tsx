@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
 import { messageOf } from "../../../shared/api/request";
+import MoneyInput from "../../../shared/components/MoneyInput";
 import { toCents } from "../../../shared/utils/money";
 import type { CloseCashInput } from "../api/cash.api";
 
@@ -51,12 +52,9 @@ function CloseCashForm({ onClose }: CloseCashFormProps) {
         <div className="d-flex flex-wrap gap-2 mb-3">
           <Form.Group controlId="cash-counted">
             <Form.Label>Efectivo contado ($)</Form.Label>
-            <Form.Control
-              type="number"
-              min="0"
-              step="0.01"
+            <MoneyInput
               value={counted}
-              onChange={(event) => setCounted(event.target.value)}
+              onChange={setCounted}
               disabled={asking}
             />
           </Form.Group>

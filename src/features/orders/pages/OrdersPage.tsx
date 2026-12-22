@@ -57,7 +57,7 @@ function Orders() {
   async function save(input: OrderInput) {
     await createOrder(input);
     setCreating(false);
-    setMessage("Pedido creado. Falta confirmarlo.");
+    setMessage("Pedido emitido. Falta confirmarlo.");
     reload();
   }
 
@@ -186,6 +186,7 @@ function Orders() {
         onHide={() => setCreating(false)}
         animation={false}
         centered
+        scrollable
         size="lg"
       >
         <Modal.Header closeButton>

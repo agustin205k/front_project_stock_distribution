@@ -9,6 +9,7 @@ export type CashTotals = {
   clientPaymentsCents: number;
   supplierPaymentsCents: number;
   expensesCents: number;
+  transferExpensesCents: number;
   expectedCashCents: number;
 };
 
