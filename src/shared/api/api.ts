@@ -2,6 +2,8 @@ import type { DayWeek } from "../utils/days";
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
+// La cuenta es una sola. La sesión empieza como "employee" y pasa a
+// "admin" al ingresar el código de seguridad.
 export type Role = "admin" | "employee";
 
 export type User = {
@@ -13,6 +15,8 @@ export type User = {
 
 const TOKEN_KEY = "agua-y-soda-token";
 const USER_KEY = "agua-y-soda-user";
+// Sesión común, guardada mientras se está en administración.
+const BASE_TOKEN_KEY = "agua-y-soda-token-base";
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -36,6 +40,7 @@ export function isAdmin(user: User | null): boolean {
 
 export function logout(): void {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(BASE_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
 
@@ -101,6 +106,50 @@ export async function login(
   saveSession(token, user);
 
   return user;
+}
+
+// Cambia la sesión a administrador. El código lo valida el servidor.
+export async function enterAdmin(code: string): Promise<void> {
+  const { status, data } = await requestJson(`${API_URL}/users/admin-access`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+  }).catch(() => {
+    throw new Error("No se pudo conectar con el servidor.");
+  });
+  const { token, user, message } = (data ?? {}) as {
+    token?: string;
+    user?: User;
+    message?: string;
+  };
+
+  if (status === 401) {
+    throw new Error("La sesión venció. Salí y volvé a ingresar.");
+  }
+
+  if (status !== 200 || !token || user?.role !== "admin") {
+    throw new Error(message ?? "No se pudo validar el código.");
+  }
+
+  const base = getToken();
+
+  if (base) localStorage.setItem(BASE_TOKEN_KEY, base);
+
+  saveSession(token, user);
+}
+
+// Vuelve a la sesión común sin pedir la contraseña de nuevo.
+export function leaveAdmin(): void {
+  const base = localStorage.getItem(BASE_TOKEN_KEY);
+  const user = getUser();
+
+  if (!base || !user) {
+    logout();
+    return;
+  }
+
+  localStorage.removeItem(BASE_TOKEN_KEY);
+  saveSession(base, { ...user, role: "employee" });
 }
 
 export type Day = DayWeek;
