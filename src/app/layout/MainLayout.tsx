@@ -1,119 +1,37 @@
-import { useState, type MouseEvent } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/features/auth'
-import { NavDropdown, type NavItem } from './NavDropdown'
-
-type NavEntry = NavItem | { label: string; items: NavItem[] }
-
-const adminNav: NavEntry[] = [
-  { to: '/dashboard', label: 'Dashboard' },
-  {
-    label: 'Comercial',
-    items: [
-      { to: '/pedidos', label: 'Pedidos' },
-      { to: '/clientes', label: 'Clientes' },
-    ],
-  },
-  {
-    label: 'Inventario',
-    items: [
-      { to: '/productos', label: 'Productos' },
-      { to: '/stock', label: 'Stock' },
-      { to: '/produccion', label: 'Producción' },
-      { to: '/compras', label: 'Compras' },
-      { to: '/proveedores', label: 'Proveedores' },
-    ],
-  },
-  {
-    label: 'Reparto',
-    items: [
-      { to: '/reparto', label: 'Repartos' },
-      { to: '/reparto/planificar', label: 'Planificar' },
-      { to: '/reparto/seguimiento', label: 'Seguimiento' },
-    ],
-  },
-  {
-    label: 'Finanzas',
-    items: [
-      { to: '/caja', label: 'Caja' },
-      { to: '/caja/gastos', label: 'Gastos y resultado' },
-      { to: '/cuentas', label: 'Cuentas' },
-      { to: '/informes', label: 'Informes' },
-    ],
-  },
-  { to: '/configuracion', label: 'Configuración' },
-]
-
-const driverNav: NavItem[] = [{ to: '/reparto', label: 'Reparto' }]
+import { useEffect } from 'react'
+import { Outlet } from 'react-router'
+import Navbar from './Navbar'
+import GridAccesses from '../../shared/components/AccessGrid'
+import Footer from '../../shared/components/Footer'
+import { syncDelivery } from '../../features/delivery/utils/deliverySync'
+import { resumeGpsSiCorresponde } from '../../features/delivery/utils/gpsEmitter'
 
 function MainLayout() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const navItems: NavEntry[] = user?.role === 'admin' ? adminNav : driverNav
+  // Al entrar a la app se trae el reparto activo del servidor (y se envía
+  // lo que haya quedado pendiente), para que Ventas y el resto de las
+  // pantallas tengan el espejo local al día aunque el reparto se haya
+  // iniciado desde otro dispositivo.
+  useEffect(() => {
+    void syncDelivery()
+  }, [])
 
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  function handleLogout() {
-    setMenuOpen(false)
-    logout()
-    navigate('/login', { replace: true })
-  }
-
-  // En celular, al elegir una sección se cierra el menú desplegable.
-  function handleNavClick(event: MouseEvent<HTMLElement>) {
-    if ((event.target as HTMLElement).closest('a')) {
-      setMenuOpen(false)
-    }
-  }
+  // Si el GPS estaba encendido antes de recargar, sigue enviando la
+  // posición del camión.
+  useEffect(() => {
+    resumeGpsSiCorresponde()
+  }, [])
 
   return (
-    <div className="app-shell">
-      <header className={menuOpen ? 'app-header menu-open' : 'app-header'}>
-        <div className="app-brand">
-          <strong>Azahares</strong>
-          <span>{user?.role === 'admin' ? 'Administración' : 'Chofer'}</span>
-        </div>
+    <div className="d-flex flex-column min-vh-100">
+      <Navbar />
 
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={menuOpen}
-          aria-controls="app-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
-        </button>
+      <GridAccesses />
 
-        <div className="app-menu" id="app-menu">
-          <nav className="app-nav" onClick={handleNavClick}>
-            {navItems.map((item) =>
-              'to' in item ? (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) => (isActive ? 'active' : undefined)}
-                >
-                  {item.label}
-                </NavLink>
-              ) : (
-                <NavDropdown key={item.label} label={item.label} items={item.items} />
-              ),
-            )}
-          </nav>
-
-          <div className="app-user">
-            <span>{user?.name}</span>
-            <button type="button" onClick={handleLogout}>
-              Salir
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="app-main">
+      <main className="flex-grow-1">
         <Outlet />
       </main>
+
+      <Footer />
     </div>
   )
 }

@@ -1,0 +1,116 @@
+/* ========================================
+   BOTONES
+   ======================================== */
+
+.btn {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.btn-primary {
+  color: #ffffff;
+  background-color: var(--azul);
+  border-color: var(--azul);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  color: #ffffff;
+  background-color: var(--azul-hover);
+  border-color: var(--azul-hover);
+}
+
+/* Botones secundarios: rellenos celestes, sin borde (como la demo) */
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-secondary,
+.btn-light {
+  --bs-btn-color: var(--texto);
+  --bs-btn-bg: var(--celeste);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--texto);
+  --bs-btn-hover-bg: var(--celeste);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: 21, 97, 143;
+  --bs-btn-active-color: var(--texto);
+  --bs-btn-active-bg: var(--celeste);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--texto-secundario);
+  --bs-btn-disabled-bg: var(--celeste);
+  --bs-btn-disabled-border-color: transparent;
+}
+
+main .btn-outline-primary:hover,
+main .btn-outline-secondary:hover,
+main .btn-outline-dark:hover,
+main .btn-secondary:hover,
+main .btn-light:hover {
+  filter: brightness(0.95);
+}
+
+/* Botones de peligro: relleno rosa suave */
+.btn-outline-danger {
+  --bs-btn-color: var(--rojo);
+  --bs-btn-bg: #fdeceb;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--rojo);
+  --bs-btn-hover-bg: #fdeceb;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--rojo);
+  --bs-btn-active-bg: #fdeceb;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--rojo);
+  --bs-btn-disabled-bg: #fdeceb;
+  --bs-btn-disabled-border-color: transparent;
+}
+
+main .btn-outline-danger:hover {
+  filter: brightness(0.96);
+}
+
+html[data-theme="oscuro"] .btn-outline-danger {
+  --bs-btn-bg: #3b1c1a;
+  --bs-btn-hover-bg: #3b1c1a;
+  --bs-btn-active-bg: #3b1c1a;
+  --bs-btn-disabled-bg: #3b1c1a;
+}
+
+/* Botón dorado: la acción más importante (texto noche) */
+.btn-warning {
+  color: var(--noche);
+  background-color: var(--oro);
+  border-color: var(--oro);
+}
+
+.btn-warning:hover,
+.btn-warning:focus-visible {
+  color: var(--noche);
+  background-color: #f0d52a;
+  border-color: #f0d52a;
+}
+
+/* Botón verde: guardar, listo */
+.btn-success {
+  color: #ffffff;
+  background-color: var(--verde-hoja);
+  border-color: var(--verde-hoja);
+}
+
+.btn-success:hover,
+.btn-success:focus-visible {
+  color: #ffffff;
+  background-color: #0c5c12;
+  border-color: #0c5c12;
+}
+
+.btn:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}

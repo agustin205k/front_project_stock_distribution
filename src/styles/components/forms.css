@@ -1,0 +1,20 @@
+/* =========================
+   FORMULARIOS GENERALES
+========================= */
+
+.form-label {
+  color: var(--agua-texto);
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--agua-borde);
+  border-radius: 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--agua-azul);
+  box-shadow: 0 0 0 0.2rem rgba(21, 97, 143, 0.15);
+}
