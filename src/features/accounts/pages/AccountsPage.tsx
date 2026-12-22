@@ -34,7 +34,7 @@ const TEXTS: Record<
 // Mismas reglas que valida el back al crear la cuenta.
 const EMAIL_REGEX =
   /^[A-Za-z0-9._%+-]{2,20}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
-const PASSWORD_REGEX = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{2,20}$/;
+const PASSWORD_REGEX = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,20}$/;
 
 function emailError(email: string): string {
   if (email === "") return "";
@@ -49,7 +49,7 @@ function passwordError(password: string): string {
 
   return PASSWORD_REGEX.test(password)
     ? ""
-    : "De 2 a 20 caracteres, con un número, una mayúscula y una minúscula.";
+    : "De 8 a 20 caracteres, con un número, una mayúscula y una minúscula.";
 }
 
 function EyeIcon({ open }: { open: boolean }) {
