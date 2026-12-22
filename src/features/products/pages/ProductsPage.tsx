@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Container,
+import {
   Card,
   Form,
   Button,
@@ -8,6 +7,7 @@ import {
   Modal,
   Spinner,
 } from "react-bootstrap";
+import MoneyInput from "../../../shared/components/MoneyInput";
 import Drawing from "../../../shared/components/Drawing";
 import {
   KEY_DRAWINGS,
@@ -349,13 +349,14 @@ function Products() {
     return price.toLocaleString("es-AR", {
       style: "currency",
       currency: "ARS",
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     });
   }
 
   return (
-    <Container className="py-4">
-      <h1>Productos</h1>
+    <>
+      <h2 className="h5">Productos</h2>
 
       <p>
         {admin
@@ -421,13 +422,10 @@ function Products() {
               <Form.Group className="mb-3">
                 <Form.Label>Precio de venta (ARS)</Form.Label>
   
-                <Form.Control
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Ej.: 7000"
+                <MoneyInput
+                  placeholder="Ej.: 7.000"
                   value={productPrice}
-                  onChange={(event) => setProductPrice(event.target.value)}
+                  onChange={setProductPrice}
                   disabled={saving}
                 />
               </Form.Group>
@@ -611,7 +609,7 @@ function Products() {
           )}
         </Card.Body>
       </Card>
-    </Container>
+    </>
   );
 }
 
