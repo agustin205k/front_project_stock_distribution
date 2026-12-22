@@ -19,6 +19,7 @@ const ACCESSES: Access[] = [
   { route: "/delivery", text: "Reparto", icono: "reparto" },
   { route: "/tracking", text: "Seguimiento GPS", icono: "gps", onlyAdmin: true },
   { route: "/inventory/receive", text: "Stock", icono: "stock" },
+  { route: "/suppliers", text: "Proveedores", icono: "proveedores", onlyAdmin: true },
   { route: "/accounts", text: "Cuentas", icono: "clientes", onlyAdmin: true },
 ];
 
