@@ -3,6 +3,7 @@ import { Container, Navbar as BootstrapNavbar, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router";
 import AdminAccess from "./AdminAccess";
 import { getUser, logout, type User } from "../../shared/api/api";
+import { turnOffGps } from "../../features/delivery/utils/gpsEmitter";
 
 type Theme = "claro" | "oscuro";
 
@@ -41,6 +42,7 @@ function Navbar() {
   }
 
   function handleLogout() {
+    turnOffGps();
     logout();
     navigate("/login");
   }
