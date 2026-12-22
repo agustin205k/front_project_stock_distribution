@@ -6,6 +6,7 @@ import {
   fetchAuth,
   getClosingsDelivery,
   getSalesByClient,
+  textOfError,
   type SaleApi,
 } from "../../../shared/api/api";
 import {
@@ -101,7 +102,10 @@ function HistoryClient() {
   const id = clientId ?? "";
 
   function returnASales() {
-    navigate("/sales", {
+    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
+    const { integrated } = (location.state ?? {}) as { integrated?: boolean };
+
+    navigate(integrated ? "/delivery" : "/sales", {
       state: {
         ...(location.state ?? {}),
         clientId: client?.id ?? clientId,
@@ -138,9 +142,7 @@ function HistoryClient() {
         if (!live) return;
 
         setErrorVisits(
-          error.message === "CONEXION"
-            ? "No se pudo conectar con el servidor."
-            : error.message || "No se pudieron cargar las ventas.",
+          textOfError(error, "No se pudieron cargar las ventas."),
         );
       })
       .finally(() => {

@@ -8,7 +8,7 @@ import {
   Button,
   InputGroup,
 } from 'react-bootstrap'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { login } from '../../../shared/api/api'
 import '../../../styles/app.css'
 
@@ -22,6 +22,8 @@ function Login() {
   const [loginError, setLoginError] = useState('')
   const [sending, setSending] = useState(false)
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const expired = params.has('expired')
 
   const {
     register,
@@ -44,6 +46,10 @@ function Login() {
 
       if (code === 'CREDENCIALES-INVALIDAS') {
         setLoginError('Correo o contraseña incorrectos')
+      } else if (code === 'DEMASIADOS-INTENTOS') {
+        setLoginError(
+          'Demasiados intentos de ingreso. Probá de nuevo en unos minutos.',
+        )
       } else if (code === 'ERROR-CONEXION') {
         setLoginError(
           'No se pudo conectar con el servidor. Verificá que esté en marcha.',
@@ -74,6 +80,12 @@ function Login() {
                 Sistema de gestión y reparto
               </p>
             </div>
+
+            {expired && !loginError && (
+              <p className="text-danger mb-3">
+                Tu sesión venció. Ingresá de nuevo.
+              </p>
+            )}
 
             <Form onSubmit={handleSubmit(onSubmit)} noValidate>
               <Form.Group className="mb-3" controlId="email">
@@ -109,19 +121,6 @@ function Login() {
                     isInvalid={!!errors.password}
                     {...register('password', {
                       required: 'La contraseña es obligatoria',
-                      minLength: {
-                        value: 8,
-                        message: 'Debe tener al menos 8 caracteres',
-                      },
-                      maxLength: {
-                        value: 20,
-                        message: 'No puede superar los 20 caracteres',
-                      },
-                      pattern: {
-                        value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-                        message:
-                          'Usá una mayúscula, una minúscula y un número',
-                      },
                     })}
                   />
 

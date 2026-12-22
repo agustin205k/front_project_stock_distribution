@@ -24,6 +24,7 @@ import {
   type AccountMovement,
 } from "../../sales/utils/salesStorage";
 import { API_URL, fetchAuth, getAllMovements } from "../../../shared/api/api";
+import { amountOfProduct } from "../../../shared/utils/visitAmount";
 import {
   uniqueKeyDelivery,
   signatureOfDelivery,
@@ -99,8 +100,6 @@ const HISTORY_KEY = "agua-y-soda-repartos";
 const DAY_KEY = "agua-y-soda-reparto-dia";
 const DATE_KEY = "agua-y-soda-reparto-fecha";
 const SALES_KEY = "agua-y-soda-ventas-visitas";
-
-import { amountOfProduct } from "../../../shared/utils/visitAmount";
 
 const PRODUCTS_API = `${API_URL}/products`;
 
@@ -712,13 +711,12 @@ function Delivery() {
     if (!result.pendiente && !hasClosingPendingDelivery()) {
       // Todo quedó guardado: se vuelve al inicio, sin el resumen en pantalla
       // (el administrador lo ve en el Historial de ventas).
-      const ready = await startOtherDelivery();
+      await startOtherDelivery();
 
-      if (ready) {
-        setMessage(
-          "Reparto finalizado. El cierre quedó guardado en el servidor.",
-        );
-      }
+      // Aunque no se pueda preparar el próximo, este cierre ya se guardó.
+      setMessage(
+        "Reparto finalizado. El cierre quedó guardado en el servidor.",
+      );
     } else {
       setMessage(
         "Reparto finalizado. El cierre quedó guardado en este dispositivo y se enviará al servidor apenas haya conexión.",

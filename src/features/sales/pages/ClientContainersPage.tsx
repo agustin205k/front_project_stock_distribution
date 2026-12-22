@@ -34,7 +34,10 @@ function ContainersClient() {
   }
 
   function returnASales() {
-    navigate("/sales", {
+    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
+    const { integrated } = (location.state ?? {}) as { integrated?: boolean };
+
+    navigate(integrated ? "/delivery" : "/sales", {
       state: {
         ...(location.state ?? {}),
         clientId: client?.id ?? clientId,
@@ -150,7 +153,7 @@ function ContainersClient() {
                 key={container.name}
                 className={`tarjeta-cant${container.quantity > 0 ? " activa" : ""}`}
               >
-                <Drawing key={container.drawing} empty />
+                <Drawing drawing={container.drawing} empty />
                 <strong className="tarjeta-cant-titulo">{container.name}</strong>
                 <span className="tarjeta-cant-numero">{container.quantity}</span>
                 <small className="tarjeta-cant-sub">
