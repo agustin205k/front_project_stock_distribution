@@ -1,12 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
-import {
-  enterAdmin,
-  getUser,
-  isAdmin,
-  leaveAdmin,
-} from "../../shared/api/api";
+import { enterAdmin, getUser, isAdmin, leaveAdmin } from "../../shared/api/api";
 import { messageOf } from "../../shared/api/request";
+import AdminCodeForm from "./AdminCodeForm";
 
 // Recarga la app para que todas las pantallas tomen el permiso nuevo.
 function reload(path: string) {
@@ -20,27 +16,71 @@ function AdminAccess() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  if (isAdmin(getUser())) {
-    return (
-      <Button
-        type="button"
-        variant="outline-light"
-        className="navbar-boton-salir"
-        onClick={() => {
-          leaveAdmin();
-          reload("/");
-        }}
-      >
-        Salir de administración
-      </Button>
-    );
-  }
+  const admin = isAdmin(getUser());
 
   function close() {
     setOpen(false);
+    setChanging(false);
+    setSaved(false);
     setCode("");
     setError("");
+  }
+
+  const codeForm = (
+    <AdminCodeForm
+      onSaved={() => {
+        setChanging(false);
+        setSaved(true);
+        setCode("");
+        setError("");
+      }}
+      onCancel={() => (admin ? close() : setChanging(false))}
+    />
+  );
+
+  if (admin) {
+    return (
+      <>
+        <Button
+          type="button"
+          variant="outline-light"
+          className="navbar-boton-salir"
+          onClick={() => {
+            leaveAdmin();
+            reload("/");
+          }}
+        >
+          Salir de administración
+        </Button>
+        <Button
+          type="button"
+          variant="outline-light"
+          className="navbar-boton-salir"
+          onClick={() => setOpen(true)}
+        >
+          Cambiar código
+        </Button>
+
+        <Modal show={open} onHide={close} animation={false} centered size="sm">
+          <Modal.Header closeButton>
+            <Modal.Title className="h5">Código de seguridad</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {saved ? (
+              <Alert variant="success" className="mb-0">
+                Código guardado. Se pide la próxima vez que entres a
+                administración.
+              </Alert>
+            ) : (
+              codeForm
+            )}
+          </Modal.Body>
+        </Modal>
+      </>
+    );
   }
 
   async function enter(event: FormEvent) {
@@ -71,32 +111,54 @@ function AdminAccess() {
 
       <Modal show={open} onHide={close} animation={false} centered size="sm">
         <Modal.Header closeButton>
-          <Modal.Title className="h5">Entrar a administración</Modal.Title>
+          <Modal.Title className="h5">
+            {changing ? "Elegir código" : "Entrar a administración"}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
+          {changing ? (
+            codeForm
+          ) : (
+            <>
+              {error && <Alert variant="danger">{error}</Alert>}
+              {saved && !error && (
+                <Alert variant="success">
+                  Código guardado. Ya podés entrar.
+                </Alert>
+              )}
 
-          <Form onSubmit={(event) => void enter(event)}>
-            <Form.Group className="mb-3" controlId="admin-code">
-              <Form.Label>Código de seguridad</Form.Label>
-              <Form.Control
-                type="password"
-                autoComplete="off"
-                autoFocus
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
+              <Form onSubmit={(event) => void enter(event)}>
+                <Form.Group className="mb-3" controlId="admin-code">
+                  <Form.Label>Código de seguridad</Form.Label>
+                  <Form.Control
+                    type="password"
+                    autoComplete="off"
+                    autoFocus
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    disabled={sending}
+                  />
+                </Form.Group>
+                <Button
+                  type="submit"
+                  variant="warning"
+                  className="w-100"
+                  disabled={sending || !code.trim()}
+                >
+                  {sending ? "Verificando..." : "Entrar"}
+                </Button>
+              </Form>
+              <Button
+                type="button"
+                variant="link"
+                className="w-100 mt-2"
                 disabled={sending}
-              />
-            </Form.Group>
-            <Button
-              type="submit"
-              variant="warning"
-              className="w-100"
-              disabled={sending || !code.trim()}
-            >
-              {sending ? "Verificando..." : "Entrar"}
-            </Button>
-          </Form>
+                onClick={() => setChanging(true)}
+              >
+                Elegir o cambiar el código
+              </Button>
+            </>
+          )}
         </Modal.Body>
       </Modal>
     </>
