@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth'
 
 export function RequireAuth() {
@@ -17,9 +17,10 @@ export function RequireAuth() {
 
 export function RequireAdmin() {
   const { user } = useAuth()
+  const location = useLocation()
 
   if (user?.role !== 'admin') {
-    return <Navigate to="/reparto" replace />
+    return <Navigate to="/administracion" replace state={{ from: location.pathname }} />
   }
 
   return <Outlet />

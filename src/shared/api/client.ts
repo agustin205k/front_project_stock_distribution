@@ -1,5 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 const TOKEN_KEY = 'azahares_token'
+// Sesión de reparto, guardada mientras se usa administración para poder volver.
+const BASE_TOKEN_KEY = 'azahares_token_reparto'
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -10,7 +12,22 @@ export function setToken(token: string | null): void {
     localStorage.setItem(TOKEN_KEY, token)
   } else {
     localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(BASE_TOKEN_KEY)
   }
+}
+
+/** Pasa al token de administración y guarda el de reparto. */
+export function enterAdminToken(adminToken: string): void {
+  const base = getToken()
+  if (base) localStorage.setItem(BASE_TOKEN_KEY, base)
+  setToken(adminToken)
+}
+
+/** Vuelve al token de reparto. Si no hay, se cierra la sesión. */
+export function leaveAdminToken(): void {
+  const base = localStorage.getItem(BASE_TOKEN_KEY)
+  localStorage.removeItem(BASE_TOKEN_KEY)
+  setToken(base)
 }
 
 export class ApiError extends Error {

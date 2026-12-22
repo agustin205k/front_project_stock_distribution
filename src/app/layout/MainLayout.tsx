@@ -44,10 +44,13 @@ const adminNav: NavEntry[] = [
   { to: '/configuracion', label: 'Configuración' },
 ]
 
-const driverNav: NavItem[] = [{ to: '/reparto', label: 'Reparto' }]
+const driverNav: NavItem[] = [
+  { to: '/reparto', label: 'Reparto' },
+  { to: '/administracion', label: 'Administración' },
+]
 
 function MainLayout() {
-  const { user, logout } = useAuth()
+  const { user, lockAdmin, logout } = useAuth()
   const navigate = useNavigate()
   const navItems: NavEntry[] = user?.role === 'admin' ? adminNav : driverNav
 
@@ -57,6 +60,13 @@ function MainLayout() {
     setMenuOpen(false)
     logout()
     navigate('/login', { replace: true })
+  }
+
+  // Primero se va a reparto: si no, al perder el rol la pantalla actual pediría el código.
+  async function handleLockAdmin() {
+    setMenuOpen(false)
+    await navigate('/reparto', { flushSync: true })
+    lockAdmin()
   }
 
   // En celular, al elegir una sección se cierra el menú desplegable.
@@ -71,7 +81,7 @@ function MainLayout() {
       <header className={menuOpen ? 'app-header menu-open' : 'app-header'}>
         <div className="app-brand">
           <strong>Azahares</strong>
-          <span>{user?.role === 'admin' ? 'Administración' : 'Chofer'}</span>
+          <span>{user?.role === 'admin' ? 'Administración' : 'Reparto'}</span>
         </div>
 
         <button
@@ -104,6 +114,11 @@ function MainLayout() {
 
           <div className="app-user">
             <span>{user?.name}</span>
+            {user?.role === 'admin' && (
+              <button type="button" onClick={handleLockAdmin}>
+                Salir de administración
+              </button>
+            )}
             <button type="button" onClick={handleLogout}>
               Salir
             </button>

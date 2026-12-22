@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { MainLayout } from './layout'
 import { RequireAdmin, RequireAuth, RoleHome } from './guards'
-import { LoginPage } from '@/features/auth'
+import { AdminCodePage, LoginPage } from '@/features/auth'
 import { DashboardPage } from '@/features/dashboard'
 import { TiendaPage } from '@/features/tienda'
 import { PedidosPage } from '@/features/pedidos'
@@ -25,6 +25,7 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     errorElement: <RouteError />,
     children: [
+      { path: '/administracion', element: <AdminCodePage /> },
       {
         path: '/',
         element: <MainLayout />,
