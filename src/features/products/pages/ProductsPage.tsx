@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
+import {
   Card,
   Form,
   Button,
@@ -14,7 +14,7 @@ import {
   chooseDrawing,
   type KeyDrawing,
 } from "../../../shared/utils/drawings";
-import { API_URL as API_BASE, isAdmin, fetchAuth, getUser } from "../../../shared/api/api";
+import { API_URL as API_BASE, isAdmin, fetchAuth, getUser, textOfError } from "../../../shared/api/api";
 
 const API_URL = `${API_BASE}/products`;
 
@@ -267,9 +267,7 @@ function Products() {
       setShowForm(false);
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Ocurrió un error al guardar el producto",
+        textOfError(error, "Ocurrió un error al guardar el producto"),
       );
     } finally {
       setSaving(false);
@@ -326,9 +324,7 @@ function Products() {
       }
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Ocurrió un error al eliminar el producto",
+        textOfError(error, "Ocurrió un error al eliminar el producto"),
       );
     } finally {
       setSaving(false);
