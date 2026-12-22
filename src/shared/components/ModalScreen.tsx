@@ -7,7 +7,7 @@ type StatusWithBackground = {
 };
 
 // Ventana chica con la X arriba para las acciones de un cliente (registrar
-// venta, cobrar deuda, envases, historial). Al cerrarla se vuelve a la
+// venta, cuenta corriente, envases). Al cerrarla se vuelve a la
 // pantalla de fondo con el mismo estado que tenía.
 function ScreenModal({ children }: { children: ReactNode }) {
   const navigate = useNavigate();

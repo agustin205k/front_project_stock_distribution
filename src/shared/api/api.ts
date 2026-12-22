@@ -215,6 +215,13 @@ export type ProductSaleApi = {
   subtotal: number;
 };
 
+// Envases vacíos que devuelve el cliente en una compra.
+export type ReturnedContainers = {
+  sodaContainers: number;
+  containers12L: number;
+  containers20L: number;
+};
+
 export type SaleApi = {
   _id: string;
   clientId: string;
@@ -229,6 +236,11 @@ export type SaleApi = {
   paymentMethod?: PaymentMethod;
   initialPayment: number;
   debtReference?: string;
+  transferAlias?: string;
+  returnedContainers?: ReturnedContainers;
+  // Las ventas viejas no tienen número de boleta.
+  receiptNumber?: number;
+  createdAt?: string;
 };
 
 export type CreateSaleData = {
@@ -241,6 +253,8 @@ export type CreateSaleData = {
   products: Array<{ productId: string; quantity: number }>;
   paymentMethod?: PaymentMethod;
   initialPayment?: number;
+  transferAlias?: string;
+  returnedContainers?: ReturnedContainers;
   // Clave de idempotencia: un UUID por intento de guardado. Si la
   // request se reintenta, el backend devuelve la venta ya creada.
   requestId?: string;
@@ -547,6 +561,7 @@ export type AccountMovementApi = {
   type: AccountMovementType;
   amount: number;
   paymentMethod?: AccountPaymentMethod;
+  transferAlias?: string;
   description: string;
   reference?: string;
   uniqueKey: string;
@@ -563,6 +578,7 @@ export type AccountMovementData = {
   type: AccountMovementType;
   amount: number;
   paymentMethod?: AccountPaymentMethod;
+  transferAlias?: string;
   description: string;
   reference?: string;
   uniqueKey: string;

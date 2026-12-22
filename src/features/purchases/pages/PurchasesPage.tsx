@@ -93,6 +93,7 @@ function Purchases() {
               <th>Proveedor</th>
               <th>Productos</th>
               <th>Total</th>
+              <th>Boleta</th>
               <th>Nota</th>
             </tr>
           </thead>
@@ -112,6 +113,7 @@ function Purchases() {
                   </ul>
                 </td>
                 <td>{formatCents(purchase.totalCents)}</td>
+                <td>{purchase.invoiceNumber || "—"}</td>
                 <td>{purchase.notes || "—"}</td>
               </tr>
             ))}

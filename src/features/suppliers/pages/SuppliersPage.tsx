@@ -9,12 +9,15 @@ import {
   type SupplierInput,
 } from "../api/suppliers.api";
 import SupplierAccountPanel from "../components/SupplierAccountPanel";
+import OptionsBig from "../../../shared/components/BigOptions";
+import Products from "../../products/pages/ProductsPage";
 import SupplierForm from "../components/SupplierForm";
 
 function Suppliers() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [view, setView] = useState<"proveedores" | "productos">("proveedores");
   // "new" abre el alta; un proveedor abre su edición.
   const [form, setForm] = useState<Supplier | "new" | null>(null);
   const [accountOf, setAccountOf] = useState<Supplier | null>(null);
@@ -77,10 +80,24 @@ function Suppliers() {
     <Container className="py-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h1 className="h3 mb-0">Proveedores</h1>
-        <Button variant="warning" onClick={() => setForm("new")}>
-          + Nuevo proveedor
-        </Button>
+        {view === "proveedores" && (
+          <Button variant="warning" onClick={() => setForm("new")}>
+            + Nuevo proveedor
+          </Button>
+        )}
       </div>
+
+      <OptionsBig<"proveedores" | "productos">
+        title="Ver"
+        compact
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "proveedores", text: "Proveedores" },
+          { value: "productos", text: "Productos y precios" },
+        ]}
+      />
+      {view === "productos" && <Products />}
 
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError("")}>
@@ -88,14 +105,14 @@ function Suppliers() {
         </Alert>
       )}
 
-      {loading && <p className="text-muted">Cargando proveedores...</p>}
+      {view === "proveedores" && loading && <p className="text-muted">Cargando proveedores...</p>}
 
-      {!loading && !error && suppliers.length === 0 && (
+      {view === "proveedores" && !loading && !error && suppliers.length === 0 && (
         <p className="text-muted">Todavía no hay proveedores.</p>
       )}
 
       <div className="clientes-grilla">
-        {suppliers.map((supplier) => (
+        {view === "proveedores" && suppliers.map((supplier) => (
           <div key={supplier._id} className="cliente-tarjeta">
             <div className="d-flex align-items-start justify-content-between gap-2">
               <strong className="text-break">{supplier.name}</strong>
@@ -171,7 +188,7 @@ function Suppliers() {
           <Modal.Title className="h5">Cuenta de {accountOf?.name}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          {accountOf && <SupplierAccountPanel supplierId={accountOf._id} />}
+          {accountOf && <SupplierAccountPanel supplier={accountOf} />}
         </Modal.Body>
       </Modal>
 
