@@ -9,7 +9,11 @@ import {
   Spinner,
 } from "react-bootstrap";
 import Drawing from "../../../shared/components/Drawing";
-import { chooseDrawing } from "../../../shared/utils/drawings";
+import {
+  KEY_DRAWINGS,
+  chooseDrawing,
+  type KeyDrawing,
+} from "../../../shared/utils/drawings";
 import { API_URL as API_BASE, isAdmin, fetchAuth, getUser } from "../../../shared/api/api";
 
 const API_URL = `${API_BASE}/products`;
@@ -21,11 +25,23 @@ const TYPES_IMAGE_ALLOWED = new Set([
   "image/webp",
 ]);
 
+// Nombre visible de cada asset para el selector del formulario.
+const LABEL_ASSET: Record<KeyDrawing, string> = {
+  agua: "Agua",
+  soda: "Soda",
+  bidon12: "Bidón 12 L",
+  bidon20: "Bidón 20 L",
+  natural: "Dispenser natural",
+  frio: "Dispenser frío",
+  gas: "Gas",
+};
+
 type Product = {
   id: string;
   name: string;
   price: number;
   image?: string | null;
+  asset?: string | null;
 };
 
 type ProductApi = {
@@ -34,7 +50,20 @@ type ProductApi = {
   price: number;
   active: boolean;
   imageUrl?: string;
+  asset?: string | null;
 };
+
+// Asset del producto: el que tiene cargado en el back si es un dibujo
+// conocido; si no, el que corresponde a su nombre.
+function assetOfProduct(product: Product): KeyDrawing {
+  const asset = product.asset;
+
+  if (asset && (KEY_DRAWINGS as string[]).includes(asset)) {
+    return asset as KeyDrawing;
+  }
+
+  return chooseDrawing(product.name);
+}
 
 function Products() {
   const user = getUser();
@@ -43,6 +72,8 @@ function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [productName, setProductName] = useState("");
   const [productPrice, setProductPrice] = useState("");
+  // "" = sin asset fijo (el dibujo se deduce del nombre).
+  const [productAsset, setProductAsset] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
@@ -87,6 +118,7 @@ function Products() {
           name: product.name,
           price: product.price,
           image: product.imageUrl ?? null,
+          asset: product.asset ?? null,
         }));
 
         setProducts(productsAdapted);
@@ -179,6 +211,12 @@ function Products() {
       formData.append("name", name);
       formData.append("price", String(price));
 
+      // En la edición se manda siempre: un string vacío le pide al back
+      // que quite el asset y vuelva a deducirlo del nombre.
+      if (productAsset || editing) {
+        formData.append("asset", productAsset);
+      }
+
       if (!editing) {
         formData.append("active", "true");
       }
@@ -216,11 +254,13 @@ function Products() {
           name: product.name,
           price: product.price,
           image: product.imageUrl ?? null,
+          asset: product.asset ?? null,
         })),
       );
 
       setProductName("");
       setProductPrice("");
+      setProductAsset("");
       setEditingId(null);
       clearImageSeleccion();
       setError("");
@@ -239,6 +279,7 @@ function Products() {
   function handleEdit(product: Product) {
     setProductName(product.name);
     setProductPrice(String(product.price));
+    setProductAsset(product.asset ?? "");
     setEditingId(product.id);
     releaseObjectUrl();
     setImageFile(null);
@@ -298,6 +339,7 @@ function Products() {
     setShowForm(false);
     setProductName("");
     setProductPrice("");
+    setProductAsset("");
     setEditingId(null);
     clearImageSeleccion();
     setError("");
@@ -404,6 +446,44 @@ function Products() {
                   Formatos admitidos: JPG, PNG o WEBP. Hasta 5 MB.
                 </Form.Text>
               </Form.Group>
+
+              <Form.Group className="mb-3">
+                <Form.Label>Asset del producto (opcional)</Form.Label>
+
+                <div className="asset-opciones">
+                  <button
+                    type="button"
+                    className={`asset-opcion${productAsset === "" ? " activa" : ""}`}
+                    aria-pressed={productAsset === ""}
+                    disabled={saving}
+                    onClick={() => setProductAsset("")}
+                  >
+                    <span className="asset-auto" aria-hidden="true">
+                      ?
+                    </span>
+                    <small>Por nombre</small>
+                  </button>
+
+                  {KEY_DRAWINGS.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`asset-opcion${productAsset === key ? " activa" : ""}`}
+                      aria-pressed={productAsset === key}
+                      disabled={saving}
+                      onClick={() => setProductAsset(key)}
+                    >
+                      <Drawing drawing={key} />
+                      <small>{LABEL_ASSET[key]}</small>
+                    </button>
+                  ))}
+                </div>
+
+                <Form.Text>
+                  La imagen que subas tiene prioridad sobre el asset. Si no
+                  elegís ninguno, el dibujo se deduce del nombre.
+                </Form.Text>
+              </Form.Group>
   
               {imagePreview && (
                 <div className="mb-3">
@@ -488,7 +568,7 @@ function Products() {
                       />
                     ) : (
                       <div className="producto-imagen producto-sin-imagen">
-                        <Drawing drawing={chooseDrawing(product.name)} />
+                        <Drawing drawing={assetOfProduct(product)} />
                       </div>
                     )}
 
