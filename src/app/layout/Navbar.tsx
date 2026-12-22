@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Container, Navbar as BootstrapNavbar, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router";
-import { getUser, logout, type User } from "../../shared/api/api";
+import AdminAccess from "./AdminAccess";
+import { getUser, isAdmin, logout, type User } from "../../shared/api/api";
+import { turnOffGps } from "../../features/delivery/utils/gpsEmitter";
 
 type Theme = "claro" | "oscuro";
 
@@ -40,6 +42,7 @@ function Navbar() {
   }
 
   function handleLogout() {
+    turnOffGps();
     logout();
     navigate("/login");
   }
@@ -65,6 +68,8 @@ function Navbar() {
         </BootstrapNavbar.Brand>
 
         <div className="navbar-acciones">
+          <AdminAccess />
+
           <Button
             type="button"
             variant="outline-light"
@@ -82,13 +87,17 @@ function Navbar() {
             {theme === "claro" ? "🌙" : "☀️"}
           </Button>
 
-          <Button
-            variant="outline-primary"
-            className="navbar-boton-salir"
-            onClick={handleLogout}
-          >
-            Salir
-          </Button>
+          {/* Sólo en administración: el repartidor no puede volver a
+              habilitar el celular si cierra la sesión sin querer. */}
+          {isAdmin(user) && (
+            <Button
+              variant="outline-primary"
+              className="navbar-boton-salir"
+              onClick={handleLogout}
+            >
+              Deshabilitar celular
+            </Button>
+          )}
         </div>
       </Container>
     </BootstrapNavbar>

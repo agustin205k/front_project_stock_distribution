@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router";
 
+import { getUser, isAdmin } from "../shared/api/api";
 import Login from "../features/auth/pages/LoginPage";
 import Dashboard from "../features/dashboard/pages/DashboardPage";
 import Sales from "../features/sales/pages/SalesPage";
@@ -15,7 +16,11 @@ import Inventory from "../features/inventory/pages/InventoryPage";
 import Delivery from "../features/delivery/pages/DeliveryPage";
 import Clients from "../features/clients/pages/ClientsPage";
 import Tracking from "../features/delivery/pages/TrackingPage";
-import Accounts from "../features/accounts/pages/AccountsPage";
+import Suppliers from "../features/suppliers/pages/SuppliersPage";
+import Purchases from "../features/purchases/pages/PurchasesPage";
+import Cash from "../features/cash/pages/CashPage";
+import Expenses from "../features/expenses/pages/ExpensesPage";
+import Orders from "../features/orders/pages/OrdersPage";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
@@ -35,6 +40,13 @@ type StatusWithBackground = {
 
 const ACCION_CLIENT =
   /^\/sales\/[^/]+\/(register|debt|containers|history)$/;
+
+// La app abre en el reparto; en administración, en el panel.
+function Start() {
+  return (
+    <Navigate to={isAdmin(getUser()) ? "/dashboard" : "/delivery"} replace />
+  );
+}
 
 function AppRoutes() {
   const location = useLocation();
@@ -90,7 +102,11 @@ function AppRoutes() {
               <Route path="/products" element={<Products />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/tracking" element={<Tracking />} />
-              <Route path="/accounts" element={<Accounts />} />
+              <Route path="/suppliers" element={<Suppliers />} />
+              <Route path="/purchases" element={<Purchases />} />
+              <Route path="/cash" element={<Cash />} />
+              <Route path="/expenses" element={<Expenses />} />
+              <Route path="/orders" element={<Orders />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
             <Route path="/inventory/receive" element={<EnterMerchandise />} />
@@ -98,7 +114,11 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Start />} />
+
+        {/* Cualquier dirección que no existe va al inicio (sin sesión,
+            ProtectedRoute manda al login). */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 
       {isVentana && (

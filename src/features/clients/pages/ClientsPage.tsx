@@ -33,7 +33,7 @@ import {
 } from '../../sales/utils/salesStorage'
 import CounterSmall from '../../../shared/components/SmallCounter'
 import CreateDay from '../components/CreateDay'
-import { normalizeOrder, orderEmpty, type DayWeek } from '../../../shared/utils/days'
+import { DAYS_OF__WEEK, normalizeOrder, orderEmpty, type DayWeek } from '../../../shared/utils/days'
 import { useDays } from '../../../shared/hooks/useDays'
 import SelectorPhoto from '../components/PhotoPicker'
 import { reduceImage } from '../../../shared/utils/imageTools'
@@ -332,7 +332,9 @@ function Clients() {
         photoUrl: photo.photoUrl,
       }
       const newList = [...clients, newClient]
-      const orderCurrent = [...order[usualDay]]
+      // Los clientes del día tal como se ven: el orden guardado puede no
+      // tenerlos a todos (por ejemplo, en un dispositivo nuevo).
+      const orderCurrent = clientsOfDay.map((client) => client.id)
 
       const indexClient = positionAfterOf
         ? orderCurrent.indexOf(positionAfterOf)
@@ -389,7 +391,9 @@ function Clients() {
         ? [client.lat, client.lng]
         : null,
     )
-
+    // Una foto elegida para otro cliente no tiene que pasar a este.
+    setPhotoFile(null)
+    setRemovePhoto(false)
 
     showMessage(`Estás editando a ${client.name}.`)
   }
@@ -509,7 +513,7 @@ function Clients() {
       const newList = clients.filter((item) => item.id !== id)
 
       const newOrder = Object.fromEntries(
-        DAYS.map((day) => [
+        DAYS_OF__WEEK.map((day) => [
           day,
           order[day].filter((clientId) => clientId !== id),
         ]),
