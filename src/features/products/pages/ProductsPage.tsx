@@ -488,7 +488,7 @@ function Products() {
                       />
                     ) : (
                       <div className="producto-imagen producto-sin-imagen">
-                        <Drawing key={chooseDrawing(product.name)} />
+                        <Drawing drawing={chooseDrawing(product.name)} />
                       </div>
                     )}
 

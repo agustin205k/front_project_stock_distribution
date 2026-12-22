@@ -48,7 +48,7 @@ function CardQuantity({
       {imageUrl ? (
         <img className="tarjeta-dibujo imagen-producto" src={imageUrl} alt="" />
       ) : (
-        drawing && <Drawing key={drawing} empty={empty} />
+        drawing && <Drawing drawing={drawing} empty={empty} />
       )}
 
       <strong className="tarjeta-cant-titulo">{title}</strong>
