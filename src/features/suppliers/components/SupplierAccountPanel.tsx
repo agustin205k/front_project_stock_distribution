@@ -108,7 +108,7 @@ function SupplierAccountPanel({ supplier }: { supplier: Supplier }) {
                   }
                   disabled={saving}
                 >
-                  <option value="EFECTIVO">Efectivo</option>
+                  <option value="EFECTIVO">Efectivo (sale de la caja abierta)</option>
                   <option value="TRANSFERENCIA">Transferencia</option>
                 </Form.Select>
               </Form.Group>
