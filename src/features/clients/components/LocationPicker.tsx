@@ -65,8 +65,6 @@ function GoA({ destination }: { destination: Location | null }) {
 type SelectorLocationProps = {
   value: Location | null;
   onChange: (location: Location | null) => void;
-  // Cambia cuando se pasa a editar otro cliente: vuelve a centrar el mapa.
-  key: string;
   disabled?: boolean;
   // Mapa más bajo, para formularios compactos.
   compact?: boolean;
@@ -75,7 +73,6 @@ type SelectorLocationProps = {
 function SelectorLocation({
   value,
   onChange,
-  key,
   disabled = false,
   compact = false,
 }: SelectorLocationProps) {
@@ -133,7 +130,6 @@ function SelectorLocation({
       <span className="im-subtitulo">Ubicación en el mapa (opcional)</span>
 
       <MapContainer
-        key={key}
         center={value ?? CENTER_TO_DEFAULT}
         zoom={value ? 16 : 13}
         scrollWheelZoom={false}

@@ -15,9 +15,11 @@ import Inventory from "../features/inventory/pages/InventoryPage";
 import Delivery from "../features/delivery/pages/DeliveryPage";
 import Clients from "../features/clients/pages/ClientsPage";
 import Tracking from "../features/delivery/pages/TrackingPage";
-import Accounts from "../features/accounts/pages/AccountsPage";
 import Suppliers from "../features/suppliers/pages/SuppliersPage";
 import Purchases from "../features/purchases/pages/PurchasesPage";
+import Cash from "../features/cash/pages/CashPage";
+import Expenses from "../features/expenses/pages/ExpensesPage";
+import Orders from "../features/orders/pages/OrdersPage";
 
 import RegisterSale from "../features/sales/pages/RegisterSalePage";
 import CollectDebt from "../features/sales/pages/CollectDebtPage";
@@ -92,9 +94,11 @@ function AppRoutes() {
               <Route path="/products" element={<Products />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/tracking" element={<Tracking />} />
-              <Route path="/accounts" element={<Accounts />} />
               <Route path="/suppliers" element={<Suppliers />} />
               <Route path="/purchases" element={<Purchases />} />
+              <Route path="/cash" element={<Cash />} />
+              <Route path="/expenses" element={<Expenses />} />
+              <Route path="/orders" element={<Orders />} />
             </Route>
             <Route path="/delivery" element={<Delivery key={version} />} />
             <Route path="/inventory/receive" element={<EnterMerchandise />} />
@@ -102,7 +106,9 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        {/* La raíz y cualquier dirección que no existe van al inicio (sin
+            sesión, ProtectedRoute manda al login). */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 
       {isVentana && (

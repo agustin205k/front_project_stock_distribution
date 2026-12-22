@@ -34,7 +34,10 @@ function ContainersClient() {
   }
 
   function returnASales() {
-    navigate("/sales", {
+    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
+    const { integrated } = (location.state ?? {}) as { integrated?: boolean };
+
+    navigate(integrated ? "/delivery" : "/sales", {
       state: {
         ...(location.state ?? {}),
         clientId: client?.id ?? clientId,
