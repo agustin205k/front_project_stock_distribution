@@ -10,12 +10,12 @@ import {
 } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router'
 import AdminCodeForm from '../../../app/layout/AdminCodeForm'
-import { checkCredentials, enterAdmin } from '../../../shared/api/api'
+import { enterAdmin, login } from '../../../shared/api/api'
 import { messageOf } from '../../../shared/api/request'
 import '../../../styles/app.css'
 
 type LoginData = {
-  email: string
+  user: string
   password: string
 }
 
@@ -23,9 +23,7 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [sending, setSending] = useState(false)
-  const [credentials, setCredentials] = useState<
-    (LoginData & { token: string }) | null
-  >(null)
+  const [credentials, setCredentials] = useState<LoginData | null>(null)
   const [code, setCode] = useState('')
   const [choosing, setChoosing] = useState(false)
   const [codeSaved, setCodeSaved] = useState(false)
@@ -45,13 +43,17 @@ function Login() {
     setLoginError('')
 
     try {
-      const token = await checkCredentials(data.email, data.password)
-      setCredentials({ ...data, token })
+      if ((await login(data.user, data.password)) === 'delivery') {
+        window.location.assign('/delivery')
+        return
+      }
+
+      setCredentials(data)
     } catch (error) {
       setLoginError(messageOf(error))
-    } finally {
-      setSending(false)
     }
+
+    setSending(false)
   }
 
   async function enter(event: FormEvent) {
@@ -63,7 +65,7 @@ function Login() {
     setLoginError('')
 
     try {
-      await enterAdmin(credentials.email, credentials.password, code)
+      await enterAdmin(credentials.user, credentials.password, code)
       window.location.assign('/dashboard')
     } catch (error) {
       setLoginError(messageOf(error))
@@ -91,7 +93,11 @@ function Login() {
               </p>
 
               <h2 className="h5 mb-0">
-                {choosing ? 'Elegir código' : 'Entrar a administración'}
+                {choosing
+                  ? 'Elegir código'
+                  : credentials
+                    ? 'Entrar a administración'
+                    : 'Ingresar'}
               </h2>
             </div>
 
@@ -103,7 +109,7 @@ function Login() {
 
             {credentials && choosing && (
               <AdminCodeForm
-                token={credentials.token}
+                email={credentials.user}
                 onSaved={() => {
                   setChoosing(false)
                   setCodeSaved(true)
@@ -163,25 +169,28 @@ function Login() {
 
             {!credentials && (
             <Form onSubmit={handleSubmit(onSubmit)} noValidate>
-              <Form.Group className="mb-3" controlId="email">
-                <Form.Label>Correo electrónico</Form.Label>
+              <Form.Group className="mb-3" controlId="user">
+                <Form.Label>Usuario o correo</Form.Label>
 
                 <Form.Control
-                  type="email"
-                  placeholder="Tu email"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   size="lg"
-                  isInvalid={!!errors.email}
-                  {...register('email', {
-                    required: 'El correo es obligatorio',
-                    pattern: {
-                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: 'Ingresá un correo válido',
-                    },
+                  isInvalid={!!errors.user}
+                  {...register('user', {
+                    required: 'Escribí tu usuario o tu correo',
+                    setValueAs: (value: string) => value.trim(),
                   })}
                 />
 
+                <Form.Text>
+                  Reparto: tu usuario. Administración: tu correo.
+                </Form.Text>
+
                 <Form.Control.Feedback type="invalid">
-                  {errors.email?.message}
+                  {errors.user?.message}
                 </Form.Control.Feedback>
               </Form.Group>
 
@@ -226,7 +235,7 @@ function Login() {
                 className="login-button w-100"
                 disabled={sending}
               >
-                {sending ? 'Verificando…' : 'Continuar'}
+                {sending ? 'Verificando…' : 'Ingresar'}
               </Button>
             </Form>
             )}
