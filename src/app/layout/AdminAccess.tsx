@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Form, Modal } from "react-bootstrap";
 import { enterAdmin, getUser, isAdmin, leaveAdmin } from "../../shared/api/api";
 import { messageOf } from "../../shared/api/request";
+import AccountSettings from "./AccountSettings";
 import AdminCodeForm from "./AdminCodeForm";
 
 // Recarga la app para que todas las pantallas tomen el permiso nuevo.
@@ -37,7 +38,7 @@ function AdminAccess() {
         setCode("");
         setError("");
       }}
-      onCancel={() => (admin ? close() : setChanging(false))}
+      onCancel={() => setChanging(false)}
     />
   );
 
@@ -61,24 +62,10 @@ function AdminAccess() {
           className="navbar-boton-salir"
           onClick={() => setOpen(true)}
         >
-          Cambiar código
+          Cuenta
         </Button>
 
-        <Modal show={open} onHide={close} animation={false} centered size="sm">
-          <Modal.Header closeButton>
-            <Modal.Title className="h5">Código de seguridad</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            {saved ? (
-              <Alert variant="success" className="mb-0">
-                Código guardado. Se pide la próxima vez que entres a
-                administración.
-              </Alert>
-            ) : (
-              codeForm
-            )}
-          </Modal.Body>
-        </Modal>
+        {open && <AccountSettings onClose={close} />}
       </>
     );
   }
