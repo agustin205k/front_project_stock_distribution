@@ -10,6 +10,7 @@ import {
 import { getToken, getUser, isAdmin } from "../shared/api/api";
 import Store from "../features/store/pages/StorePage";
 import Login from "../features/auth/pages/LoginPage";
+import CreateAccount from "../features/auth/pages/CreateAccountPage";
 import Dashboard from "../features/dashboard/pages/DashboardPage";
 import Sales from "../features/sales/pages/SalesPage";
 import Inventory from "../features/inventory/pages/InventoryPage";
@@ -78,6 +79,7 @@ function AppRoutes() {
     <>
       <Routes location={locationOfBackground}>
         <Route path="/login" element={<Login />} />
+        <Route path="/crear-cuenta" element={<CreateAccount />} />
         <Route path="/tienda" element={<Store />} />
 
         <Route element={<ProtectedRoute />}>
