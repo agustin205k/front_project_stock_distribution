@@ -123,6 +123,12 @@ function StorePage() {
     })
   }
 
+  // En la tarjeta, al restar el último el producto sale del carrito.
+  function removeOne(productId: string) {
+    if (cart[productId]?.quantity === 1) removeFromCart(productId)
+    else changeQty(productId, -1)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (cartItems.length === 0) {
@@ -256,13 +262,33 @@ function StorePage() {
                         <div className="store-card-info">
                           <p className="store-price">{formatPesos(product.price)}</p>
                         </div>
-                        <button
-                          type="button"
-                          className="store-add-btn"
-                          onClick={() => addToCart(product)}
-                        >
-                          Agregar
-                        </button>
+                        {cart[product._id] ? (
+                          <div className="store-qty store-card-qty">
+                            <button
+                              type="button"
+                              aria-label={`Quitar un ${product.name}`}
+                              onClick={() => removeOne(product._id)}
+                            >
+                              −
+                            </button>
+                            <span aria-live="polite">{cart[product._id].quantity}</span>
+                            <button
+                              type="button"
+                              aria-label={`Agregar un ${product.name}`}
+                              onClick={() => addToCart(product)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="store-add-btn"
+                            onClick={() => addToCart(product)}
+                          >
+                            Agregar
+                          </button>
+                        )}
                       </div>
                     </article>
                   ))}

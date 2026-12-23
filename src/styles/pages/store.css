@@ -393,6 +393,24 @@
   font-size: var(--t-chico);
 }
 
+/* En la tarjeta ocupa el mismo lugar que el botón Agregar. */
+.store-card-qty {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.store-card-qty button {
+  min-width: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.store-card-qty span {
+  font-weight: 700;
+  color: var(--noche);
+}
+
 .store-order-subtotal {
   min-width: 72px;
   text-align: right;
