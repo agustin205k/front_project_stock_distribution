@@ -1,9 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+import { reverseGeocode } from '../../../shared/utils/geocode'
 
 const locationIcon = L.icon({
   iconRetinaUrl: markerIcon2x,
@@ -24,6 +26,7 @@ export type StoreLocation = { lat: number; lng: number }
 type StoreLocationPickerProps = {
   value: StoreLocation | null
   onChange: (value: StoreLocation | null) => void
+  onAddressChange?: (address: string) => void
 }
 
 function ClickHandler({ onChange }: { onChange: (value: StoreLocation) => void }) {
@@ -36,7 +39,35 @@ function ClickHandler({ onChange }: { onChange: (value: StoreLocation) => void }
   return null
 }
 
-function StoreLocationPicker({ value, onChange }: StoreLocationPickerProps) {
+function StoreLocationPicker({ value, onChange, onAddressChange }: StoreLocationPickerProps) {
+  const [address, setAddress] = useState<string | null>(null)
+  const [status, setStatus] = useState<'idle' | 'searching' | 'error'>('idle')
+  const requestId = useRef(0)
+
+  useEffect(() => {
+    if (!value) {
+      setAddress(null)
+      setStatus('idle')
+      return
+    }
+
+    const current = ++requestId.current
+    setStatus('searching')
+
+    reverseGeocode(value.lat, value.lng).then((resolved) => {
+      if (current !== requestId.current) return
+
+      if (resolved) {
+        setAddress(resolved)
+        setStatus('idle')
+        onAddressChange?.(resolved)
+      } else {
+        setAddress(null)
+        setStatus('error')
+      }
+    })
+  }, [value, onAddressChange])
+
   return (
     <div className="store-location">
       <p className="store-location-hint">Tocá el mapa para marcar la ubicación de entrega.</p>
@@ -66,9 +97,12 @@ function StoreLocationPicker({ value, onChange }: StoreLocationPickerProps) {
         )}
       </MapContainer>
       {value && (
-        <div className="store-location-coords">
+        <div className="store-location-address">
           <span>
-            {value.lat.toFixed(6)}, {value.lng.toFixed(6)}
+            {status === 'searching' && 'Buscando la dirección…'}
+            {status === 'error' &&
+              'No se pudo obtener la dirección del mapa. Escribila en el campo Dirección.'}
+            {status === 'idle' && address}
           </span>
           <button type="button" className="store-location-clear" onClick={() => onChange(null)}>
             Quitar ubicación
