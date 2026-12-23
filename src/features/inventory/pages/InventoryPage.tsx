@@ -12,6 +12,9 @@ import {
   Modal,
   Row,
 } from "react-bootstrap";
+import ReceiptActions from "../components/ReceiptActions";
+import type { Receipt } from "../utils/receiptsPdf";
+import { receiptLabel } from "../../../shared/utils/statement";
 import MapHistory from "../../delivery/components/HistoryMap";
 import CreateDay from "../../clients/components/CreateDay";
 import type { DayWeek } from "../../../shared/utils/days";
@@ -46,6 +49,8 @@ type Day = DayWeek;
 type Client = {
   id: string | number;
   name: string;
+  phone?: string;
+  address?: string;
 };
 
 type ItemHistoryDelivery = {
@@ -286,7 +291,12 @@ function Inventory() {
 
         // Se agregan a los locales, que conservan los clientes eliminados.
         setClients((current) => [
-          ...list.map(({ _id, name }) => ({ id: _id, name })),
+          ...list.map(({ _id, name, phone, address }) => ({
+            id: _id,
+            name,
+            phone,
+            address,
+          })),
           ...current,
         ]);
       })
@@ -634,6 +644,45 @@ function Inventory() {
     }
   }
 
+  // Una boleta por cada venta de la lista, por número.
+  function receiptsOf(list: Visit[]): Receipt[] {
+    return list
+      .filter((visit) => visit.status === "compro")
+      .sort((a, b) => (a.receiptNumber ?? 0) - (b.receiptNumber ?? 0))
+      .map((visit) => {
+        const client = clients.find(
+          (item) => String(item.id) === String(visit.clientId),
+        );
+        const total = Number(visit.total) || 0;
+
+        return {
+          number: receiptLabel(visit.receiptNumber),
+          date: formatDate(visit.date),
+          client: nameClient(visit.clientId),
+          phone: client?.phone,
+          address: client?.address,
+          items: Object.entries(visit.quantities ?? {})
+            .filter(([, quantity]) => Number(quantity) > 0)
+            .map(([productId, quantity]) => {
+              const price = pricesProducts[productId] ?? 0;
+
+              return {
+                name: nameProduct(productId),
+                quantity: Number(quantity),
+                unitPrice: chargedUnitPrice(visit, productId, price),
+                subtotal: amountOfProduct(visit, productId, price),
+              };
+            }),
+          total,
+          paymentMethod: textPaymentMethod(visit.paymentMethod),
+          paid:
+            visit.paymentMethod === "fiado"
+              ? Math.min(Number(visit.initialPayment) || 0, total)
+              : total,
+        };
+      });
+  }
+
   function alternarClient(key: string) {
     setClientOpen((current) => (current === key ? null : key));
   }
@@ -918,6 +967,12 @@ function Inventory() {
                 </Modal.Header>
 
                 <Modal.Body className="p-0">
+                  <ReceiptActions
+                    className="card-body border-bottom"
+                    title="Boletas del día"
+                    receipts={receiptsOf(visitsOfDate)}
+                  />
+
                   <Card.Body className="border-bottom">
                     <MapHistory
                       key={keyGroup}
@@ -1252,6 +1307,11 @@ function Inventory() {
                             </Modal.Header>
 
                             <Modal.Body className="bg-body-tertiary">
+                              <ReceiptActions
+                                className="mb-3"
+                                receipts={receiptsOf(visitsOfClient)}
+                                toClient
+                              />
                               <div>
                               {visitsOfClient.map((visit, index) => {
                                 const soldProducts = Object.entries(

@@ -1,5 +1,5 @@
 import { formatPesos } from "./money";
-import { normalizePhone } from "./phone";
+import { downloadPdf, loadPdfLibrary, pdfFileName, sendPdf } from "./sharePdf";
 import type { Statement } from "./statement";
 
 export type StatementDocument = {
@@ -10,18 +10,8 @@ export type StatementDocument = {
   statement: Statement;
 };
 
-// La librería pesa: se baja recién cuando se abre una cuenta corriente.
-const loadLibrary = () =>
-  Promise.all([import("jspdf"), import("jspdf-autotable")]);
-
-export function preparePdf(): void {
-  loadLibrary().catch(() => {
-    // Sin conexión: se vuelve a intentar al tocar el botón.
-  });
-}
-
 async function createPdf(data: StatementDocument): Promise<File> {
-  const [{ jsPDF }, { autoTable }] = await loadLibrary();
+  const [{ jsPDF }, { autoTable }] = await loadPdfLibrary();
   const { name, statement, balanceLabel } = data;
   const pdf = new jsPDF();
   const today = new Date().toLocaleDateString("es-AR");
@@ -76,58 +66,21 @@ async function createPdf(data: StatementDocument): Promise<File> {
     .setFontSize(13)
     .text(`${balanceLabel}: ${formatPesos(Math.abs(statement.balance))}`, 14, y);
 
-  const fileName = `cuenta-corriente-${name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .toLowerCase()}.pdf`;
-
-  return new File([pdf.output("blob")], fileName, { type: "application/pdf" });
-}
-
-function download(file: File): void {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return new File(
+    [pdf.output("blob")],
+    pdfFileName(`cuenta-corriente-${name}`),
+    { type: "application/pdf" },
+  );
 }
 
 export async function downloadStatement(data: StatementDocument): Promise<void> {
-  download(await createPdf(data));
+  downloadPdf(await createPdf(data));
 }
 
-// En el celular abre el menú de compartir con el PDF adjunto (ahí se elige
-// WhatsApp). En la computadora WhatsApp no deja adjuntar desde otra página:
-// se descarga el PDF y se abre el chat. Devuelve qué falta hacer, si algo falta.
-export async function sendStatement(data: StatementDocument): Promise<string> {
-  const isPhone = window.matchMedia("(pointer: coarse)").matches;
-  // La pestaña se abre antes de esperar nada: si no, el navegador la bloquea.
-  const chat = isPhone ? null : window.open("", "_blank");
-
-  try {
-    const file = await createPdf(data);
-    const text = `Hola ${data.name}, te mandamos tu cuenta corriente. ${data.balanceLabel}: ${formatPesos(Math.abs(data.statement.balance))}.`;
-
-    if (isPhone && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], text });
-      return "";
-    }
-
-    const phone = normalizePhone(data.phone ?? "");
-    const url = `https://wa.me/${phone ? `549${phone}` : ""}?text=${encodeURIComponent(text)}`;
-
-    download(file);
-    if (chat) chat.location.href = url;
-    else window.open(url, "_blank");
-
-    return "El PDF quedó descargado: adjuntalo en el chat de WhatsApp que se abrió.";
-  } catch (error) {
-    chat?.close();
-    // Cerró el menú de compartir sin mandar nada.
-    if (error instanceof DOMException && error.name === "AbortError") return "";
-    throw error;
-  }
+export function sendStatement(data: StatementDocument): Promise<string> {
+  return sendPdf(
+    () => createPdf(data),
+    `Hola ${data.name}, te mandamos tu cuenta corriente. ${data.balanceLabel}: ${formatPesos(Math.abs(data.statement.balance))}.`,
+    data.phone,
+  );
 }
