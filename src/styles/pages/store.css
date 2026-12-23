@@ -473,16 +473,22 @@
   overflow: hidden;
 }
 
-.store-location-coords {
+.store-location-address {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   font-size: var(--t-chico);
   color: var(--suave);
 }
 
+.store-location-address span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .store-location-clear {
+  flex-shrink: 0;
   padding: 6px 10px;
   font-size: var(--t-chico);
   background: transparent;
@@ -569,7 +575,7 @@
     height: 260px;
   }
 
-  .store-location-coords {
+  .store-location-address {
     flex-direction: column;
     align-items: flex-start;
   }
