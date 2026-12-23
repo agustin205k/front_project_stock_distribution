@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Table } from "react-bootstrap";
 import { formatPesos } from "../utils/money";
+import { preparePdf } from "../utils/sharePdf";
 import {
   downloadStatement,
-  preparePdf,
   sendStatement,
   type StatementDocument,
 } from "../utils/statementPdf";
