@@ -2,8 +2,8 @@ import type { DayWeek } from "../utils/days";
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-// La cuenta es una sola: el administrador ingresa una vez en cada celular y
-// queda habilitado como "employee" (reparto). Pasa a "admin" con el código.
+// Reparto ("employee") entra con un enlace que crea administración y no pide
+// nada. Administración ("admin") entra con email, contraseña y código.
 export type Role = "admin" | "employee";
 
 export type User = {
@@ -15,7 +15,7 @@ export type User = {
 
 const TOKEN_KEY = "agua-y-soda-token";
 const USER_KEY = "agua-y-soda-user";
-// Sesión común, guardada mientras se está en administración.
+// Sesión de reparto, guardada mientras se está en administración.
 const BASE_TOKEN_KEY = "agua-y-soda-token-base";
 
 export function getToken(): string | null {
@@ -51,7 +51,7 @@ export async function fetchAuth(
   const token = getToken();
   const headers = new Headers(init.headers);
 
-  if (token) {
+  if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
@@ -86,93 +86,122 @@ function saveSession(token: string, user: User): void {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-export async function login(
-  email: string,
-  password: string,
-): Promise<User> {
+// Sin sesión todavía: no pasa por fetchAuth.
+async function postPublic(
+  path: string,
+  body: object,
+): Promise<{ status: number; data: Record<string, unknown> }> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}/users/login`, {
+    response = await fetch(`${API_URL}${path}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
   } catch {
-    throw new Error("ERROR-CONEXION");
+    throw new Error("No se pudo conectar con el servidor.");
   }
 
-  if (response.status === 401) {
-    throw new Error("CREDENCIALES-INVALIDAS");
-  }
+  const data = (await response.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
 
-  if (response.status === 429) {
-    throw new Error("DEMASIADOS-INTENTOS");
-  }
-
-  if (!response.ok) {
-    throw new Error("ERROR-SERVIDOR");
-  }
-
-  let data: unknown;
-
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("ERROR-SERVIDOR");
-  }
-
-  const { token, user } = data as { token?: string; user?: User };
-
-  if (!token || !user?.id || !user.email || !user.role) {
-    throw new Error("ERROR-SERVIDOR");
-  }
-
-  saveSession(token, user);
-
-  return user;
+  return { status: response.status, data: data ?? {} };
 }
 
-// Cambia la sesión a administrador. El código lo valida el servidor.
-export async function enterAdmin(code: string): Promise<void> {
-  const { status, data } = await requestJson(`${API_URL}/users/admin-access`, {
+const messageIn = (data: Record<string, unknown>, fallback: string) =>
+  typeof data.message === "string" ? data.message : fallback;
+
+// Primer paso para entrar a administración. No abre ninguna sesión: devuelve
+// un token que sólo se usa para elegir el código si todavía no hay uno.
+export async function checkCredentials(
+  email: string,
+  password: string,
+): Promise<string> {
+  const { status, data } = await postPublic("/users/login", {
+    email,
+    password,
+  });
+
+  if (status !== 200 || typeof data.token !== "string") {
+    throw new Error(messageIn(data, "No se pudo ingresar."));
+  }
+
+  return data.token;
+}
+
+// Segundo paso: los tres datos juntos abren la administración.
+export async function enterAdmin(
+  email: string,
+  password: string,
+  code: string,
+): Promise<void> {
+  const { status, data } = await postPublic("/users/admin-access", {
+    email,
+    password,
+    code,
+  });
+  const user = data.user as User | undefined;
+
+  if (
+    status !== 200 ||
+    typeof data.token !== "string" ||
+    user?.role !== "admin"
+  ) {
+    throw new Error(messageIn(data, "No se pudo validar el código."));
+  }
+
+  // Si el celular ya estaba habilitado para reparto, al salir vuelve ahí.
+  const base = getToken();
+
+  if (base && !isAdmin(getUser())) localStorage.setItem(BASE_TOKEN_KEY, base);
+
+  saveSession(data.token, user);
+}
+
+// Abre el reparto en este celular con el enlace de un solo uso.
+export async function enterDelivery(key: string): Promise<void> {
+  const { status, data } = await postPublic("/users/delivery-access", { key });
+  const user = data.user as User | undefined;
+
+  if (status !== 200 || typeof data.token !== "string" || !user) {
+    throw new Error(messageIn(data, "No se pudo habilitar el celular."));
+  }
+
+  saveSession(data.token, user);
+}
+
+// Crea el enlace para habilitar un celular de reparto. La clave va después
+// del # para que no quede en ningún registro.
+export async function createDeliveryLink(): Promise<string> {
+  const { status, data } = await requestJson(`${API_URL}/users/delivery-link`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }),
   }).catch(() => {
     throw new Error("No se pudo conectar con el servidor.");
   });
-  const { token, user, message } = (data ?? {}) as {
-    token?: string;
-    user?: User;
-    message?: string;
-  };
+  const { key, message } = (data ?? {}) as { key?: string; message?: string };
 
-  if (status === 401) {
-    throw new Error("La sesión venció. Salí y volvé a ingresar.");
+  if (status !== 201 || !key) {
+    throw new Error(message ?? "No se pudo crear el enlace.");
   }
 
-  if (status !== 200 || !token || user?.role !== "admin") {
-    throw new Error(message ?? "No se pudo validar el código.");
-  }
-
-  const base = getToken();
-
-  if (base) localStorage.setItem(BASE_TOKEN_KEY, base);
-
-  saveSession(token, user);
+  return `${window.location.origin}/reparto#${key}`;
 }
 
 // Guarda el código que eligió el administrador, confirmado con la contraseña.
 export async function changeAdminCode(
   password: string,
   code: string,
+  token = getToken(),
 ): Promise<void> {
   const { status, data } = await requestJson(`${API_URL}/users/admin-code`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify({ password, code }),
   }).catch(() => {
     throw new Error("No se pudo conectar con el servidor.");
