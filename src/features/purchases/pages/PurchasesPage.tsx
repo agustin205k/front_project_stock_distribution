@@ -49,7 +49,6 @@ function Purchases() {
   async function save(input: PurchaseInput) {
     await createPurchase(input);
     setCreating(false);
-    // El back carga la compra en la cuenta, pero no mueve el stock.
     setMessage(
       "Compra registrada en la cuenta del proveedor. El stock se carga aparte, en la sección Stock.",
     );

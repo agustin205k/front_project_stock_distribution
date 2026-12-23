@@ -3,7 +3,6 @@ import { downloadPdf, loadPdfLibrary, pdfFileName, sendPdf } from "./sharePdf";
 import type { Statement } from "./statement";
 
 export type StatementDocument = {
-  // De quién es la cuenta.
   name: string;
   phone?: string;
   balanceLabel: string;
@@ -45,13 +44,11 @@ async function createPdf(data: StatementDocument): Promise<File> {
     headStyles: { fillColor: [7, 48, 71] },
     footStyles: { fillColor: [221, 240, 249], textColor: [7, 48, 71] },
     columnStyles: { 3: { cellWidth: 26 }, 4: { cellWidth: 26 }, 5: { cellWidth: 26 } },
-    // Los importes a la derecha, también en el encabezado y los totales.
     didParseCell: ({ cell, column }) => {
       if (column.index >= 3) cell.styles.halign = "right";
     },
   });
 
-  // jspdf-autotable deja acá dónde terminó la tabla.
   const { lastAutoTable } = pdf as unknown as {
     lastAutoTable: { finalY: number };
   };

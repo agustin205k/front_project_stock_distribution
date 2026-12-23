@@ -22,9 +22,6 @@ function paymentText(method: string | undefined, alias?: string): string {
   return method ?? "";
 }
 
-// Cuenta corriente de un cliente. Cada venta va al Debe por el total y lo que
-// pagó en el momento al Haber; los cobros de deuda van al Haber. El saldo
-// final es el mismo que calcula breakdownDebtClient.
 export function clientStatement(
   visits: Visit[],
   movements: AccountMovement[],
@@ -37,7 +34,6 @@ export function clientStatement(
     if (visit.status !== "compro") continue;
 
     const total = Number(visit.total) || 0;
-    // Lo que quedó debiendo: si hay un movimiento de deuda, manda ese importe.
     const owed = debts.has(visit)
       ? (debts.get(visit)?.amount ?? debtOfVisit(visit))
       : 0;
@@ -54,7 +50,6 @@ export function clientStatement(
   }
 
   for (const movement of movements) {
-    // Lo cobrado al vender ya está en la venta.
     if (movement.type === "venta-cobrada" || linked.has(movement)) continue;
 
     const isPayment = movement.type === "pago";

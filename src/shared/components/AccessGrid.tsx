@@ -6,7 +6,6 @@ type Access = {
   route: string;
   text: string;
   icono: NameIcon;
-  // Si se indica, sólo lo ven esos roles (por defecto lo ven todos).
   onlyAdmin?: boolean;
 };
 

@@ -5,8 +5,6 @@ import { enterDelivery, getToken } from "../../../shared/api/api";
 import { messageOf } from "../../../shared/api/request";
 import "../../../styles/app.css";
 
-// El enlace vale una sola vez: aunque la pantalla se monte dos veces, se usa
-// el mismo pedido.
 let access: { key: string; request: Promise<void> } | null = null;
 
 function openDelivery(key: string): Promise<void> {
@@ -15,7 +13,6 @@ function openDelivery(key: string): Promise<void> {
   return access.request;
 }
 
-// Se abre con el enlace que manda administración y entra directo a Reparto.
 function DeliveryAccess() {
   const key = useLocation().hash.slice(1);
   const [ready, setReady] = useState(() => getToken() !== null);

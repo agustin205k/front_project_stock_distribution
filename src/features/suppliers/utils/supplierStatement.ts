@@ -20,7 +20,6 @@ function detailOf(movement: SupplierMovement): string {
   const products = purchase?.items
     .map((item) => `${item.name} × ${item.quantity}`)
     .join(", ");
-  // "Compra" y "Pago" son las notas que pone el servidor si no se escribe una.
   const note = notes && notes !== "Compra" && notes !== "Pago" ? notes : "";
 
   return [
@@ -32,8 +31,6 @@ function detailOf(movement: SupplierMovement): string {
     .join(" · ");
 }
 
-// Cuenta corriente de un proveedor: las compras van al Debe (lo que le
-// debemos) y los pagos al Haber.
 export function supplierStatement(account: SupplierAccount): Statement {
   const entries: StatementEntry[] = [...account.movements]
     .reverse()
@@ -46,8 +43,6 @@ export function supplierStatement(account: SupplierAccount): Statement {
       credit: movement.type === "pago" ? movement.amountCents / 100 : 0,
     }));
 
-  // El servidor manda los últimos 200 movimientos: lo anterior va resumido en
-  // la primera línea para que el saldo cierre.
   const before =
     account.balanceCents / 100 -
     entries.reduce((sum, entry) => sum + entry.debit - entry.credit, 0);

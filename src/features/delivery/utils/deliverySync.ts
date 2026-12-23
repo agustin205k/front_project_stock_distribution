@@ -1,18 +1,3 @@
-// Sincronización del reparto activo y de su cierre con MongoDB (P0-1).
-//
-// MongoDB es la fuente principal. localStorage se conserva como espejo
-// (las pantallas Ventas, RegistrarVenta, etc. siguen leyendo
-// `agua-y-soda-active-reparto`) y como cola de reintento si el
-// dispositivo queda sin conexión.
-//
-// Reglas para no perder información en silencio:
-// - Todo cambio local incrementa `cambios`; se considera confirmado
-//   cuando el servidor respondió OK para ese número (`confirmados`).
-// - Un cierre sin confirmar queda guardado en `cierre` y se reintenta.
-// - Si hay que descartar datos locales a favor de lo que tiene el
-//   servidor, antes se respaldan en `agua-y-soda-reparto-respaldo` (sólo
-//   se agrega, nunca se reemplaza) y se devuelve un aviso.
-
 import {
   ErrorDelivery,
   createDeliveryApi,
@@ -27,13 +12,11 @@ import {
   type DeliveryApi,
 } from "../../../shared/api/api";
 
-// Claves que ya usa Reparto.tsx (espejo del reparto activo).
 const DELIVERY_KEY = "agua-y-soda-active-reparto";
 const STAGE_KEY = "agua-y-soda-reparto-stage";
 const DAY_KEY = "agua-y-soda-reparto-dia";
 const DATE_KEY = "agua-y-soda-reparto-fecha";
 
-// Claves nuevas de esta tarea.
 const SYNC_KEY = "agua-y-soda-reparto-sync";
 const BACKUP_KEY = "agua-y-soda-reparto-respaldo";
 
@@ -56,13 +39,9 @@ type DeliveryLocal = {
 };
 
 export type ResultSyncDelivery = {
-  // Se reescribió el espejo local: la pantalla debe recargar su estado.
   changeLocal: boolean;
-  // Quedan cambios o un cierre sin confirmar en el servidor.
   pendiente: boolean;
-  // No hubo conexión (o el servidor no confirmó).
   noConnection: boolean;
-  // Mensaje para el usuario ("" si no hay nada que avisar).
   notice: string;
 };
 
@@ -136,7 +115,6 @@ function readLocal(): DeliveryLocal {
   };
 }
 
-// Respaldo local de lo que se descarta: sólo se agrega.
 function backup(reason: string, content: unknown): void {
   const list = readJson<unknown[]>(BACKUP_KEY) ?? [];
 
@@ -149,11 +127,9 @@ function backup(reason: string, content: unknown): void {
       ]),
     );
   } catch {
-    // Sin espacio: no se puede respaldar; el aviso igual se muestra.
   }
 }
 
-// Escribe en el espejo local lo que tiene el servidor.
 function adopt(delivery: DeliveryApi): void {
   localStorage.setItem(
     DELIVERY_KEY,
@@ -181,7 +157,6 @@ function resultEmpty(): ResultSyncDelivery {
   return { changeLocal: false, pendiente: false, noConnection: false, notice: "" };
 }
 
-// Fallo que no se resolvió: conserva la cola para reintentar.
 function fail(
   res: ResultSyncDelivery,
   error: unknown,
@@ -265,9 +240,6 @@ async function uploadClosing(
       return fail(res, error);
     }
 
-    // El servidor rechazó el cierre (conflicto o datos): no se reintenta
-    // indefinidamente. El cierre ya está en el historial local; además
-    // se respalda con el motivo.
     backup(`cierre-no-aceptado:${code}`, { sync, closing, local });
     saveSync({ ...sync, closing: null, confirmed: sync.changes });
 
@@ -293,24 +265,18 @@ async function run(depth: number): Promise<ResultSyncDelivery> {
     return fail(res, error);
   }
 
-  // El estado local se lee DESPUÉS de la consulta: si el usuario editó
-  // mientras esperaba la respuesta, esa edición no se pisa al adoptar lo
-  // del servidor. Desde acá hasta cada escritura no hay `await` que ceda.
   const sync = readSync();
   const local = readLocal();
   const localActive =
     STAGES_SAVABLE.includes(local.stage) && local.items.length > 0;
 
-  // 1. Cierre pendiente de subir.
   if (sync?.closing) {
     return await uploadClosing(sync, local, active, res);
   }
 
-  // 2. El servidor tiene un reparto activo.
   if (active) {
     if (sync?.deliveryId === active._id) {
       if (sync.changes === sync.confirmed) {
-        // Sin cambios locales: si otro dispositivo avanzó, se adopta.
         if (active.revision !== sync.revision) {
           adopt(active);
           res.changeLocal = true;
@@ -322,10 +288,6 @@ async function run(depth: number): Promise<ResultSyncDelivery> {
       return await sendSaved(sync, local, res);
     }
 
-    // Activo distinto del que conoce este dispositivo.
-    // Se respalda lo local si nunca se subió o si tenía cambios sin
-    // confirmar (p. ej. el reparto que conocía este dispositivo se cerró
-    // y otro dispositivo ya inició uno nuevo).
     if (localActive && (!sync?.deliveryId || hasPending(sync))) {
       backup("reparto-local-no-subido", { sync, local });
       res.notice =
@@ -338,7 +300,6 @@ async function run(depth: number): Promise<ResultSyncDelivery> {
     return res;
   }
 
-  // 3. El servidor no tiene reparto activo.
   if (!localActive) {
     return res;
   }
@@ -382,8 +343,6 @@ async function run(depth: number): Promise<ResultSyncDelivery> {
       deliveryId: created.delivery._id,
       revision: created.delivery.revision,
       changes: current?.changes ?? changesOnSend,
-      // Reintento de una creación ya aplicada: el servidor puede tener
-      // datos más viejos, así que se deja pendiente para enviarlos.
       confirmed: created.alreadyApplied ? (current?.confirmed ?? 0) : changesOnSend,
       closing: current?.closing ?? null,
     });
@@ -421,7 +380,6 @@ async function sendSaved(
   local: DeliveryLocal,
   res: ResultSyncDelivery,
 ): Promise<ResultSyncDelivery> {
-  // Sin etapa guardable no hay nada que enviar (p. ej. "finalizado").
   if (!sync.deliveryId || !STAGES_SAVABLE.includes(local.stage)) {
     saveSync({ ...sync, confirmed: sync.changes });
 
@@ -439,8 +397,6 @@ async function sendSaved(
       items: local.items,
     });
 
-    // Si el usuario siguió editando durante el envío, lo nuevo queda
-    // pendiente (cambios !== confirmados).
     const current = readSync() ?? sync;
 
     saveSync({
@@ -474,25 +430,14 @@ async function sendSaved(
   }
 }
 
-// ---------------------------------------------------------------------
-// API pública
-// ---------------------------------------------------------------------
-
 export function createKeyDelivery(date: string): string {
   return `${date}-${crypto.randomUUID()}`;
 }
 
-// Clave de un reparto que se inicia ahora. El "-v2-" marca que las visitas
-// de este reparto llevan una firma propia (ver firmaDelReparto): así un
-// reparto nuevo arranca en cero aunque cargue las mismas cantidades que
-// otro del mismo día. Los repartos anteriores conservan su clave y su
-// firma de siempre.
 function createKeyDeliveryNew(date: string): string {
   return `${date}-v2-${crypto.randomUUID()}`;
 }
 
-// Código corto que identifica a un reparto, sacado de su clave única.
-// Vacío en los repartos anteriores a esta versión.
 function jumpOfKey(key: string): string {
   return key.match(/-v2-([0-9a-f]{8})/i)?.[1] ?? "";
 }
@@ -511,17 +456,12 @@ function buildSignature(
   return jump ? `${jump}|${base}` : base;
 }
 
-// Firma del reparto actual: la usan las visitas y las ventas para saber a
-// qué reparto pertenecen. Son las cantidades que salieron (como siempre)
-// más, en los repartos nuevos, el código propio del reparto.
 export function signatureOfDelivery(
   items: Array<{ productId: string | number; outgoing: number }>,
 ): string {
   return buildSignature(items, jumpOfKey(readSync()?.uniqueKey ?? ""));
 }
 
-// Firma que tuvieron las visitas de un reparto ya cerrado, a partir de la
-// clave única de su cierre (para el historial).
 export function signatureOfClosing(
   uniqueKey: string,
   items: Array<{ productId: string | number; outgoing: number }>,
@@ -529,8 +469,6 @@ export function signatureOfClosing(
   return buildSignature(items, jumpOfKey(uniqueKey));
 }
 
-// Un reparto nuevo: arranca su estado de sincronización con una clave
-// de idempotencia propia.
 export function startSyncDelivery(date: string): string {
   const uniqueKey = createKeyDeliveryNew(date);
 
@@ -546,18 +484,14 @@ export function startSyncDelivery(date: string): string {
   return uniqueKey;
 }
 
-// Clave del reparto actual (la usa el cierre local como `id` para que el
-// cierre local y el del servidor sean el mismo registro).
 export function uniqueKeyDelivery(): string | null {
   return readSync()?.uniqueKey ?? null;
 }
 
-// Marca que hay cambios locales sin confirmar.
 export function markChangeDelivery(): void {
   const sync = readSync();
 
   if (!sync) {
-    // Reparto local anterior a esta versión: se le da una clave propia.
     saveSync({
       uniqueKey: createKeyDelivery(readLocal().date),
       deliveryId: null,
@@ -573,7 +507,6 @@ export function markChangeDelivery(): void {
   saveSync({ ...sync, changes: sync.changes + 1 });
 }
 
-// Deja el cierre en la cola para subirlo (se reintenta hasta confirmar).
 export function registerClosingPending(closing: FinishDeliveryData): void {
   const sync = readSync();
 
@@ -601,13 +534,10 @@ export function hasClosingPendingDelivery(): boolean {
   return readSync()?.closing != null;
 }
 
-// Cuando se empieza otro reparto se descarta el estado del anterior (ya
-// confirmado: se verifica antes de llamar).
 export function forgetSyncDelivery(): void {
   localStorage.removeItem(SYNC_KEY);
 }
 
-// Una sola sincronización a la vez (serializadas en cadena).
 let string: Promise<unknown> = Promise.resolve();
 
 export function syncDelivery(): Promise<ResultSyncDelivery> {

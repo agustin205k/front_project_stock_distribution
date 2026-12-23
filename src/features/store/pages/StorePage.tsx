@@ -16,7 +16,6 @@ import '../../../styles/pages/store.css'
 
 const MAX_QUANTITY = 1000
 
-// La categoría sale del dibujo del producto: la base no la guarda aparte.
 const CATEGORIES: { label: string; drawings: KeyDrawing[] }[] = [
   { label: 'Agua', drawings: ['agua', 'bidon12', 'bidon20'] },
   { label: 'Soda', drawings: ['soda'] },
@@ -123,7 +122,6 @@ function StorePage() {
     })
   }
 
-  // En la tarjeta, al restar el último el producto sale del carrito.
   function removeOne(productId: string) {
     if (cart[productId]?.quantity === 1) removeFromCart(productId)
     else changeQty(productId, -1)

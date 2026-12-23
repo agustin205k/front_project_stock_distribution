@@ -11,7 +11,6 @@ type AliasPickerProps = {
   disabled?: boolean;
 };
 
-// "¿A qué alias?": los agendados como botones y uno para agendar otro.
 function AliasPicker({ value, onChange, disabled }: AliasPickerProps) {
   const [aliases, setAliases] = useState<TransferAlias[] | null>(null);
   const [adding, setAdding] = useState(false);

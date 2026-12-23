@@ -1,6 +1,3 @@
-// Achica una foto antes de subirla. Las fotos del celular pesan varios MB;
-// la foto de una casa se ve bien con unos 1280 px de lado, y así sube rápido
-// (y entra en el máximo de 4 MB del servidor).
 export async function reduceImage(
   file: File,
   sideMax = 1280,

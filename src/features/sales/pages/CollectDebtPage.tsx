@@ -30,14 +30,6 @@ import {
   type Visit,
 } from "../utils/salesStorage";
 
-/* =============================================
-   Pendientes de cobro (intento sin confirmar)
-   ============================================= */
-
-// Un intento de cobro que todavía no tiene confirmación del servidor.
-// Se persiste ANTES de enviar para poder reenviarlo con la MISMA
-// clave y el MISMA payload si la respuesta se pierde o se corta la
-// conexión. Nunca se genera una clave nueva para un reintento.
 type PendingCollection = {
   uniqueKey: string;
   clientId: string;
@@ -63,8 +55,6 @@ function writePending(list: PendingCollection[]): void {
   try {
     localStorage.setItem(PENDING_KEY, JSON.stringify(list));
   } catch {
-    // Sin espacio en localStorage: el intento sigue vivo en memoria
-    // durante la sesión; no se corta el flujo por eso.
   }
 }
 
@@ -86,13 +76,6 @@ function pendingOfClient(clientId: string): PendingCollection[] {
   return readPending().filter((item) => item.clientId === clientId);
 }
 
-/* =============================================
-   Idempotencia — clave por intento
-   ============================================= */
-
-// Una clave por intento de pago (patrón crearSolicitudId de
-// RegistrarVenta). Se genera al primer envío y se reutiliza en cada
-// reintento mientras el payload no cambie.
 function createKeyIntento(clientId: string): string {
   const uuid =
     typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -102,8 +85,6 @@ function createKeyIntento(clientId: string): string {
   return `pago-${clientId}-${uuid}`;
 }
 
-// Dos payloads son el mismo intento si coinciden todos los campos de
-// negocio (la clave se ignora a propósito: es lo que queremos reusar).
 function payloadMatches(
   a: AccountMovementData,
   b: AccountMovementData,
@@ -119,9 +100,6 @@ function payloadMatches(
   );
 }
 
-// Compara el movimiento existente (409) con el payload de este
-// intento. Si coinciden, es el mismo pago ya registrado: se reconcilia
-// sin duplicar. Si difieren, es un conflicto real.
 function movementMatchesWithPayload(
   doc: AccountMovementApi,
   payload: AccountMovementData,
@@ -137,12 +115,6 @@ function movementMatchesWithPayload(
   );
 }
 
-/* =============================================
-   Adaptación API ↔ local (sin doble conteo)
-   ============================================= */
-
-// A lo sumo UNA entrada local por clave de intento: si el espejo ya
-// existe (fallback de un intento anterior) no se vuelve a escribir.
 function asegurarMirrorLocal(payload: AccountMovementData): void {
   try {
     const locals = loadAccounts();
@@ -167,12 +139,9 @@ function asegurarMirrorLocal(payload: AccountMovementData): void {
 
     saveList(ACCOUNTS_KEY, [...locals, mirror]);
   } catch {
-    // Si el espejo falla, el intento pendiente sigue garantizado.
   }
 }
 
-// Retira el espejo local de un intento descartado (sólo se usa si el
-// usuario descarta explícitamente un cobro pendiente).
 function withdrawMirrorLocal(uniqueKey: string): void {
   try {
     const locals = loadAccounts().filter(
@@ -181,13 +150,8 @@ function withdrawMirrorLocal(uniqueKey: string): void {
     );
     saveList(ACCOUNTS_KEY, locals);
   } catch {
-    // Sin espejo no hay nada que retirar.
   }
 }
-
-/* =============================================
-   Reconciliación de pendientes con la API
-   ============================================= */
 
 type ResultReconciliacion = {
   hadChanges: boolean;
@@ -196,15 +160,6 @@ type ResultReconciliacion = {
   rejected: number;
 };
 
-// Reenvía cada pendiente con SU MISMA clave y payload (idempotente).
-// - Confirmación (201 / 200 yaAplicado) → se limpia el pendiente y se
-//   asegura el espejo local.
-// - 409 con el mismo contenido → reconcilia igual (ya estaba).
-// - 409 con contenido distinto → se conserva el pendiente (conflicto
-//   para revisión del usuario).
-// - 400 → el payload fue rechazado: se limpia el pendiente (no se
-//   puede guardar nunca tal cual).
-// - Conexión / 5xx / 401 / 403 → se conserva el pendiente.
 async function reconcilePending(): Promise<ResultReconciliacion> {
   const result: ResultReconciliacion = {
     hadChanges: false,
@@ -230,7 +185,6 @@ async function reconcilePending(): Promise<ResultReconciliacion> {
         const existing = error.movement;
 
         if (existing && movementMatchesWithPayload(existing, pending.payload)) {
-          // Mismo intento y mismo contenido: ya estaba registrado.
           removePending(pending.uniqueKey);
           asegurarMirrorLocal(pending.payload);
           result.hadChanges = true;
@@ -242,17 +196,12 @@ async function reconcilePending(): Promise<ResultReconciliacion> {
       }
 
       if (error instanceof ErrorAccounts && code === "VALIDACION") {
-        // El servidor rechazó el payload: no se guardó nada y no se
-        // podrá guardar nunca tal cual. Se retira el intento y su
-        // espejo para no dejar un pago inválido contando.
         removePending(pending.uniqueKey);
         withdrawMirrorLocal(pending.uniqueKey);
         result.hadChanges = true;
         result.rejected += 1;
       }
 
-      // CONEXION / SIN-CONFIRMACION / SIN-SESION / SIN-PERMISO /
-      // ERROR-SERVIDOR: se conserva el pendiente para reintentar.
     }
   }
 
@@ -267,7 +216,6 @@ function CollectDebt() {
   const id = clientId ?? "";
 
   function returnASales() {
-    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
     const { integrated } = (location.state ?? {}) as { integrated?: boolean };
 
     navigate(integrated ? "/delivery" : "/sales", {
@@ -304,17 +252,11 @@ function CollectDebt() {
     "success" | "warning"
   >("success");
 
-  // Envío en curso. `enviandoRef` es la guarda SÍNCRONA contra el
-  // doble clic: el estado de React se actualiza después del render,
-  // mientras que el ref se ve en el mismo instante del click.
   const [sending, setSending] = useState(false);
 
-  // true si no se pudieron traer los pagos del servidor: el saldo se
-  // calcula sólo con los datos de este dispositivo y puede estar incompleto.
   const [paymentsOutdated, setPaymentsOutdated] = useState(false);
   const sendingRef = useRef(false);
 
-  // Pendientes de ESTE cliente (para el banner de reintento).
   const [pending, setPending] = useState<PendingCollection[]>(() =>
     pendingOfClient(id),
   );
@@ -323,7 +265,6 @@ function CollectDebt() {
     setPending(pendingOfClient(id));
   }
 
-  // Movimientos visibles = API fusionada con el espejo local.
   async function refrescarMovements(): Promise<void> {
     const locals = loadAccounts().filter(
       (movement) => String(movement.clientId) === id,
@@ -334,7 +275,6 @@ function CollectDebt() {
       setMovements(mergeMovements(api, locals));
       setPaymentsOutdated(false);
     } catch {
-      // Sin API: se conserva el espejo local.
       setMovements(locals);
       setPaymentsOutdated(true);
     }
@@ -352,7 +292,6 @@ function CollectDebt() {
         setVisits(salesApi.map(adaptSaleAVisit));
       })
       .catch(() => {
-        // Si la API no responde, se conserva el espejo local.
       });
 
     return () => {
@@ -360,9 +299,6 @@ function CollectDebt() {
     };
   }, [id]);
 
-  // Al montar: movimientos desde la API (fusionados con lo local) y
-  // reconciliación de los cobros pendientes con SU MISMA clave (nunca
-  // se genera una clave nueva automáticamente).
   useEffect(() => {
     if (!id) return;
 
@@ -382,7 +318,6 @@ function CollectDebt() {
         );
         setPaymentsOutdated(false);
       } catch {
-        // Sin API se conserva el espejo local ya cargado.
         if (live) setPaymentsOutdated(true);
       }
 
@@ -421,17 +356,11 @@ function CollectDebt() {
     return () => {
       live = false;
     };
-    // refrescarMovimientos / recargarPendientes son funciones de este
-    // componente que sólo usan `id` + setters (estables); el lint las
-    // pide en las deps y no cambian entre renders de forma relevante.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // Misma fórmula (función compartida) que usa la cartilla de Ventas
-  // y el Dashboard.
   const { balance } = breakdownDebtClient(visits, movements, id);
 
-  // Reenvía los pendientes de ESTE cliente con sus mismas claves.
   async function retryPending(): Promise<void> {
     if (sendingRef.current) return;
 
@@ -468,9 +397,6 @@ function CollectDebt() {
     }
   }
 
-  // Descarte explícito: retira el intento y su espejo local. Sólo se
-  // pierde el pago si el servidor nunca lo tuvo (si lo tuviera, el
-  // GET lo sigue mostrando).
   function discardPending(): void {
     for (const pending of pendingOfClient(id)) {
       removePending(pending.uniqueKey);
@@ -492,7 +418,6 @@ function CollectDebt() {
 
     if (!client || !id) return;
 
-    // Guarda síncrona: el segundo clic de un doble clic no entra.
     if (sendingRef.current) return;
 
     const clientIdText = String(client.id);
@@ -530,9 +455,6 @@ function CollectDebt() {
       }),
     );
 
-    // Con un intento pendiente sin confirmar sólo se permite
-    // reenviarlo tal cual (misma clave, mismo payload) o descartarlo
-    // desde el banner: nunca se crea un segundo intento en paralelo.
     if (pendingClient.length > 0 && !matching) {
       setTypeMessage("warning");
       setMessage(
@@ -542,9 +464,6 @@ function CollectDebt() {
       return;
     }
 
-    // La validación de saldo sólo aplica al CREAR un intento nuevo:
-    // un reintento reutiliza el payload ya validado (además el
-    // espejo local del fallback ya descuenta este pago).
     if (!matching) {
       const { balance: balanceCurrent } = breakdownDebtClient(
         visits,
@@ -566,8 +485,6 @@ function CollectDebt() {
       ? matching.payload
       : { ...payloadBase, uniqueKey };
 
-    // Se persiste el intento ANTES de enviar: si la respuesta se
-    // pierde, queda la clave y el payload exactos para reintentar.
     savePending({
       uniqueKey,
       clientId: clientIdText,
@@ -582,7 +499,6 @@ function CollectDebt() {
     try {
       const result = await registerMovementAccount(payload);
 
-      // Confirmación del servidor (201 o 200 yaAplicado).
       removePending(uniqueKey);
       asegurarMirrorLocal(payload);
       setAmount("");
@@ -599,9 +515,6 @@ function CollectDebt() {
       const detail = errorApi instanceof ErrorAccounts ? errorApi.detail : undefined;
 
       if (code === "CONEXION" || code === "SIN-CONFIRMACION") {
-        // Resultado desconocido: el intento queda pendiente con la
-        // misma clave; el espejo local evita perder el cobro. NO se
-        // afirma que MongoDB guardó nada.
         asegurarMirrorLocal(payload);
         setTypeMessage("warning");
         setMessage(
@@ -614,7 +527,6 @@ function CollectDebt() {
           errorApi instanceof ErrorAccounts ? errorApi.movement : null;
 
         if (existing && movementMatchesWithPayload(existing, payload)) {
-          // Mismo intento y mismo contenido: reconciliar sin duplicar.
           removePending(uniqueKey);
           asegurarMirrorLocal(payload);
           setAmount("");
@@ -623,8 +535,6 @@ function CollectDebt() {
           await refrescarMovements();
           reloadPending();
         } else {
-          // Contenido distinto: se informa y se preservan los datos
-          // (formulario + pendiente) para su revisión.
           setTypeMessage("warning");
           setMessage(
             "Conflicto: ya existe un movimiento con esta clave pero con datos distintos. Revisá el cobro pendiente antes de reintentar.",
@@ -632,9 +542,6 @@ function CollectDebt() {
           reloadPending();
         }
       } else if (code === "VALIDACION") {
-        // Rechazo definitivo: no se guardó nada; se retira el
-        // intento (y su copia local, si la había) para no bloquear los
-        // próximos cobros ni descontar un pago que no existe.
         removePending(uniqueKey);
         withdrawMirrorLocal(uniqueKey);
         await refrescarMovements();
@@ -642,8 +549,6 @@ function CollectDebt() {
         setMessage(detail ?? "Los datos del pago no son válidos para el servidor.");
         reloadPending();
       } else {
-        // SIN-SESION / SIN-PERMISO / ERROR-SERVIDOR: sin
-        // confirmación. Se conserva el pendiente para reintentar.
         setTypeMessage("warning");
         setMessage(
           code === "SIN-SESION"

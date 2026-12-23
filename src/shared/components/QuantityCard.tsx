@@ -7,14 +7,11 @@ type CardQuantityProps = {
   subtitle?: string;
   detail?: ReactNode;
   drawing?: KeyDrawing;
-  // Imagen del producto (si tiene): reemplaza al dibujo.
   imageUrl?: string | null;
   empty?: boolean;
   value: number;
   onChange: (quantity: number) => void;
   step?: number;
-  // Sólo avisa (borde rojo): no limita la cantidad. La validación de
-  // stock sigue haciéndola cada pantalla al guardar.
   max?: number;
 };
 
@@ -70,7 +67,6 @@ function CardQuantity({
           min="0"
           step="1"
           inputMode="numeric"
-          // El cero va como ayuda y no como número: así se puede borrar.
           value={value === 0 ? "" : value}
           placeholder="0"
           aria-label={`Cantidad de ${title}`}
