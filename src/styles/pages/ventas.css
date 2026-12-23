@@ -1,7 +1,3 @@
-/* =========================
-   VENTAS: DISEÑO COMPACTO
-========================= */
-
 .ventas-page {
   max-width: 1100px;
   color: var(--agua-texto);
@@ -92,8 +88,6 @@
   color: var(--agua-texto-secundario) !important;
 }
 
-/* Salida del reparto y productos */
-
 .ventas-page .border.rounded.p-3 {
   padding: 10px !important;
   border-color: var(--agua-borde) !important;
@@ -114,8 +108,6 @@
   min-width: 0;
 }
 
-/* Selector de días */
-
 .ventas-page .card .btn.w-100 {
   min-height: 36px;
   padding: 6px 8px;
@@ -124,8 +116,6 @@
 .ventas-page .card .btn .badge {
   margin-left: 4px !important;
 }
-
-/* Lista de clientes */
 
 .ventas-page .list-group {
   gap: 0;
@@ -188,8 +178,6 @@
   background-color: var(--rojo) !important;
 }
 
-/* Detalle del cliente seleccionado */
-
 .ventas-page .bg-body-tertiary {
   background-color: var(--superficie-secundaria) !important;
 }
@@ -225,8 +213,6 @@
   font-size: 1rem;
 }
 
-/* Saldo pendiente */
-
 .ventas-page .card.mb-3.border-0 {
   border: 1px solid var(--agua-borde) !important;
   background-color: #fff;
@@ -241,8 +227,6 @@
   font-size: 1.45rem;
   font-weight: 800;
 }
-
-/* Formularios y pagos */
 
 .ventas-page form {
   font-size: 0.86rem;
@@ -284,8 +268,6 @@
   border-color: var(--agua-borde);
   opacity: 0.8;
 }
-
-/* Historial de cuenta */
 
 .ventas-page .list-group .list-group-item .d-flex strong {
   font-size: 0.85rem;
@@ -342,7 +324,6 @@
 }
 
 
-/* Página de ventas */
 .ventas-page {
   max-width: 1050px;
   margin: 0 auto;
@@ -530,8 +511,6 @@
   }
 }
 
-/* Clientes como tarjetas en grilla (estilo de la demo) */
-
 .ventas-lista-clientes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -539,7 +518,6 @@
   gap: 12px;
 }
 
-/* Todas las tarjetas de una fila miden lo mismo (ancho y alto) */
 .ventas-lista-clientes .ventas-cliente-card {
   display: flex;
   flex-direction: column;
@@ -585,8 +563,6 @@
   }
 }
 
-/* Cada dato en su propia fila: nombre, etiquetas, dirección, día y teléfono */
-
 .ventas-lista-clientes .ventas-cliente-titulo {
   flex-wrap: nowrap;
   margin-bottom: 6px;
@@ -605,8 +581,6 @@
   align-items: flex-start;
   gap: 2px;
 }
-
-/* Número y color de cada parada en la lista (igual que el mapa) */
 
 .ventas-cliente-titulo .pin-parada {
   flex: none;
@@ -630,8 +604,6 @@
 .ventas-cliente-card.parada-pendiente {
   box-shadow: inset 6px 0 0 #15618f;
 }
-
-/* Cliente desplegado en Ventas: versión compacta */
 
 .ventas-cliente-detalle {
   padding: 10px 12px;
@@ -685,8 +657,6 @@
   flex: none;
 }
 
-/* Ventanas del cliente en Ventas: panel del cliente y sus acciones */
-
 .ventas-modal-cliente {
   max-width: 460px;
 }
@@ -699,8 +669,6 @@
   padding-top: 0;
 }
 
-/* Cliente por repasar: toda la tarjeta resaltada hasta que se lo repase */
-
 .ventas-cliente-card.parada-repasar {
   border-color: #c2570c;
   background: color-mix(in srgb, #c2570c 16%, var(--blanco));
@@ -712,8 +680,6 @@
 .ventas-cliente-card.parada-repasar .ventas-cliente-cabecera {
   background: transparent;
 }
-
-/* Historial de ventas: un reparto por tarjeta chica, en grilla */
 
 .historial-grilla {
   display: grid;
@@ -731,8 +697,6 @@
     grid-template-columns: 1fr;
   }
 }
-
-/* Historial: clientes de un reparto en tarjetas chicas */
 
 .modal-body .historial-clientes {
   display: grid;

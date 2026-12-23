@@ -56,7 +56,6 @@ type StatusNavegacion = {
   integrated?: boolean;
   search?: string;
   modeClientsSpecial?: boolean;
-  // Pantalla de fondo cuando la acción se abre como ventana encima.
   fondo?: { pathname: string; search: string; hash: string };
 };
 
@@ -80,7 +79,6 @@ type ProductDelivery = {
 };
 
 type Visit = {
-  // Id de MongoDB. Las visitas viejas del espejo pueden no tenerlo.
   _id?: string;
   clientId: number | string;
   date: string;
@@ -159,15 +157,12 @@ function adaptClient(client: ClientApi): Client {
   };
 }
 
-// Mezcla el espejo local con las visitas de la API sin perder ninguna:
-// las entradas viejas sin _id sólo se descartan si las reemplaza la API.
 function mirrorVisits(visitsApi: Visit[]): Visit[] {
   const combined = combineVisits(loadVisits(), visitsApi);
 
   try {
     localStorage.setItem(VISITS_KEY, JSON.stringify(combined));
   } catch {
-    // Si el espejo falla, la pantalla sigue funcionando con la API.
   }
 
   return combined;
@@ -262,7 +257,6 @@ function Sales({
     statusPrevious.deliveryDay ?? deliveryDay ?? "Martes",
   );
   const [clients, setClients] = useState<Client[]>([]);
-  // Días de reparto: los de siempre, los creados y los que ya están en uso.
   const daysInUse: string[] = [
     ...clients.map((client) => client.usualDay),
     daySelected,
@@ -277,8 +271,6 @@ function Sales({
   const [loadingVisits, setLoadingVisits] = useState(true);
   const [errorVisits, setErrorVisits] = useState("");
   const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
-  // true si no se pudieron traer los pagos de /cuentas: el saldo sale
-  // sólo de este dispositivo y puede estar incompleto.
   const [paymentsOutdated, setPaymentsOutdated] = useState(false);
   const [orderClients, setOrderClients] =
     useState<OrderClients>(loadOrderClients);
@@ -297,17 +289,13 @@ function Sales({
   const [locations, setLocations] = useState<Record<string, Location>>(
     {},
   );
-  // Foto de la casa de cada cliente (por id), si la tiene.
   const [photos, setPhotos] = useState<Record<string, string>>({});
-  // Marcar la ubicación de un cliente que todavía no la tiene.
   const [clientUbicando, setClientUbicando] = useState<{
     id: string;
     name: string;
   } | null>(null);
   const [locationNew, setLocationNew] = useState<Location | null>(null);
   const [savingLocation, setSavingLocation] = useState(false);
-  // Sólo sirve para volver a dibujar cuando cambian los clientes
-  // especiales agregados al recorrido (se guardan en localStorage).
   const [, setChangeSpecial] = useState(0);
 
   useEffect(() => {
@@ -371,7 +359,6 @@ function Sales({
       })
       .catch(() => {
         if (!active) return;
-        // Se conservan los pagos locales; se avisa que pueden faltar.
         setPaymentsOutdated(true);
       });
 
@@ -416,7 +403,6 @@ function Sales({
 
   const deliverySignature = signatureOfDelivery(products);
 
-  // Clientes de otro día agregados al recorrido de este reparto.
   const special = readSpecial(deliverySignature);
 
   const hasDelivery = productsAvailable.length > 0;
@@ -463,7 +449,6 @@ function Sales({
     (client) => client.id === clientSelected,
   );
 
-  // Paradas del recorrido para el mapa (mismo orden que la lista).
   const stops = buildStops({
     clients,
     visits,
@@ -486,9 +471,6 @@ function Sales({
 
   const stopById = new Map(stops.map((stop) => [stop.id, stop]));
 
-  // Reordena las paradas que faltan de la más cercana a la más lejana. El
-  // punto de partida es el camión (si el GPS está enviando), si no el
-  // último cliente atendido y, si no, la planta.
   async function sortByProximityNow() {
     const noAtender = stops.filter(
       (stop) => stop.status === "pendiente" && stop.position !== null,
@@ -519,7 +501,6 @@ function Sales({
 
       if (truck) start = [truck.lat, truck.lng];
     } catch {
-      // Sin señal del camión: se usa el último cliente o la planta.
     }
 
     const newIds = sortByProximity(stops, start);
@@ -560,8 +541,6 @@ function Sales({
     }
   }
 
-  // Suma o saca a un cliente de otro día del recorrido de este reparto: así
-  // aparece en el mapa, en la ruta y en la lista con su número.
   function alternarSpecial(clientId: string, add: boolean) {
     changeSpecial(deliverySignature, clientId, add);
     setChangeSpecial((n) => n + 1);
@@ -573,8 +552,6 @@ function Sales({
   }
 
   function balanceClient(clientId: string): number {
-    // Misma fórmula que usa Cobrar deuda y el Dashboard (función
-    // compartida en ventasStorage).
     return calculateBalanceClient(visits, accounts, clientId);
   }
 
@@ -973,8 +950,6 @@ function Sales({
                     item.deliverySignature === deliverySignature,
                 );
 
-                // Puede haber más de una visita en el mismo reparto
-                // (corrección de una pendiente o una compra adicional).
                 const visit =
                   visitsKey.find((item) => item.status === "compro") ??
                   visitsKey[0];
@@ -982,7 +957,6 @@ function Sales({
                 const debt = balanceClient(client.id);
                 const isOpen = clientSelected === client.id;
 
-                // Mismo número y color que el pin del mapa.
                 const stop = stopById.get(String(client.id));
                 const numberStop = stop?.number ?? index + 1;
                 const statusStop = stop?.status ?? "pendiente";
@@ -1129,7 +1103,6 @@ function Sales({
                 variant="warning"
                 size="lg"
                 onClick={() => {
-                  // Sólo se pregunta si queda algún cliente por repasar.
                   if (clientsToReview.length > 0) {
                     setConfirmingFinish(true);
                   } else {

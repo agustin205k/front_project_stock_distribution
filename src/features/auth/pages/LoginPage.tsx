@@ -23,7 +23,6 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [sending, setSending] = useState(false)
-  // Con el email y la contraseña correctos se pasa a pedir el código.
   const [credentials, setCredentials] = useState<
     (LoginData & { token: string }) | null
   >(null)
@@ -65,7 +64,6 @@ function Login() {
 
     try {
       await enterAdmin(credentials.email, credentials.password, code)
-      // Recarga para que todas las pantallas tomen el permiso nuevo.
       window.location.assign('/dashboard')
     } catch (error) {
       setLoginError(messageOf(error))

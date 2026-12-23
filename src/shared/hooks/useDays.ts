@@ -22,8 +22,6 @@ function subscribe(notify: () => void): () => void {
   };
 }
 
-// Lo guardado, tal cual (un texto): así el valor es estable mientras no
-// cambie y React sólo vuelve a dibujar cuando se crea un día.
 function instant(): string {
   try {
     return `${localStorage.getItem(KEY_DAYS_CREATED) ?? ""}|${localStorage.getItem(KEY_DAYS_REMOVED) ?? ""}`;
@@ -32,14 +30,9 @@ function instant(): string {
   }
 }
 
-// Días de reparto disponibles en esta pantalla y los que todavía se pueden
-// crear. `enUso` suma días que ya tienen datos aunque no se hayan creado
-// en este dispositivo (por ejemplo, un cliente cargado con "Lunes").
 export function useDays(inUse: readonly string[] = []): {
   days: DayWeek[];
-  // Los que se pueden crear todavía y los que se crearon (y se pueden quitar).
   missing: DayWeek[];
-  // Los días activos (todos se pueden quitar).
   created: DayWeek[];
   create: (day: DayWeek) => void;
   remove: (day: DayWeek) => void;

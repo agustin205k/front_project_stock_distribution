@@ -16,7 +16,6 @@ import '../../../styles/pages/store.css'
 
 const MAX_QUANTITY = 1000
 
-// La categoría sale del dibujo del producto: la base no la guarda aparte.
 const CATEGORIES: { label: string; drawings: KeyDrawing[] }[] = [
   { label: 'Agua', drawings: ['agua', 'bidon12', 'bidon20'] },
   { label: 'Soda', drawings: ['soda'] },
@@ -121,6 +120,11 @@ function StorePage() {
       delete next[productId]
       return next
     })
+  }
+
+  function removeOne(productId: string) {
+    if (cart[productId]?.quantity === 1) removeFromCart(productId)
+    else changeQty(productId, -1)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -256,13 +260,33 @@ function StorePage() {
                         <div className="store-card-info">
                           <p className="store-price">{formatPesos(product.price)}</p>
                         </div>
-                        <button
-                          type="button"
-                          className="store-add-btn"
-                          onClick={() => addToCart(product)}
-                        >
-                          Agregar
-                        </button>
+                        {cart[product._id] ? (
+                          <div className="store-qty store-card-qty">
+                            <button
+                              type="button"
+                              aria-label={`Quitar un ${product.name}`}
+                              onClick={() => removeOne(product._id)}
+                            >
+                              −
+                            </button>
+                            <span aria-live="polite">{cart[product._id].quantity}</span>
+                            <button
+                              type="button"
+                              aria-label={`Agregar un ${product.name}`}
+                              onClick={() => addToCart(product)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="store-add-btn"
+                            onClick={() => addToCart(product)}
+                          >
+                            Agregar
+                          </button>
+                        )}
                       </div>
                     </article>
                   ))}

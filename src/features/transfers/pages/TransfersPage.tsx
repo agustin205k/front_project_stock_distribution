@@ -18,8 +18,6 @@ type Period = "dia" | "semana" | "mes";
 
 const NO_ALIAS = "Sin alias indicado";
 
-// Primer y último día del período al que pertenece la fecha. La semana va
-// de lunes a domingo.
 function rangeOf(period: Period, date: string): { from: string; to: string } {
   if (period === "dia") return { from: date, to: date };
 
@@ -81,8 +79,6 @@ function Transfers() {
   }
 
   const rows = income ?? [];
-  // Los agendados aparecen aunque no les haya entrado nada, más los que
-  // cobraron en el período y ya se dieron de baja.
   const names = [
     ...new Set([
       ...aliases.map((item) => item.alias),

@@ -1,7 +1,3 @@
-/* ========================================
-   TARJETAS
-   ======================================== */
-
 .card {
   color: var(--texto);
   background-color: var(--blanco);
@@ -18,8 +14,6 @@
   font-family: var(--titulo);
   font-weight: 700;
 }
-
-/* Recuadros sueltos de Bootstrap (border rounded) y listas */
 
 .border.rounded {
   border-width: 2px !important;

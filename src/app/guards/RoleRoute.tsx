@@ -5,7 +5,6 @@ type RouteByRoleProps = {
   roles: User["role"][];
 };
 
-// Deja pasar sólo a los roles indicados; el resto vuelve al inicio.
 function RouteByRole({ roles }: RouteByRoleProps) {
   const user = getUser();
 

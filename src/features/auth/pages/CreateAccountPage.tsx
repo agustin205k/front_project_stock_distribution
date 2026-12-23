@@ -5,8 +5,6 @@ import { createAccount } from "../../../shared/api/api";
 import { messageOf } from "../../../shared/api/request";
 import "../../../styles/app.css";
 
-// El administrador elige su email y su contraseña. Se abre con un enlace de un
-// solo uso; la clave va después del # para que no quede en ningún registro.
 function CreateAccount() {
   const key = useLocation().hash.slice(1);
   const [email, setEmail] = useState("");

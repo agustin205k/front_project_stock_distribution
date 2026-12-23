@@ -3,7 +3,6 @@ import { Alert, Button, Form } from "react-bootstrap";
 import { createDeliveryLink } from "../../shared/api/api";
 import { messageOf } from "../../shared/api/request";
 
-// Enlace para que un celular entre a reparto sin email, contraseña ni código.
 function DeliveryLink({ onBack }: { onBack: () => void }) {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);

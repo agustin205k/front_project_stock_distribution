@@ -2,8 +2,6 @@ import { API_URL, fetchAuth } from "./api";
 
 type Method = "GET" | "POST" | "PATCH";
 
-// Pide a la API y devuelve el JSON. Si falla, lanza un Error con un
-// mensaje que se puede mostrar en pantalla.
 export async function request<T>(
   path: string,
   method: Method = "GET",
@@ -31,7 +29,6 @@ export async function request<T>(
   return data as T;
 }
 
-// En los errores de validación el detalle dice qué campo está mal.
 export function errorMessage(data: unknown): string {
   const { message, details } = (data ?? {}) as {
     message?: string;

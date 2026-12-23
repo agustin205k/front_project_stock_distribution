@@ -159,14 +159,10 @@ function Clients() {
   const [clientEditingId, setClientEditingId] = useState<string | null>(null)
 
   const [routeOpen, setRouteOpen] = useState(false)
-  // Lista de clientes en cuadros chicos: búsqueda, filtro por día y detalle.
-  // Foto de la casa: la nueva (sin subir todavía) y si se quiere quitar.
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [removePhoto, setRemovePhoto] = useState(false)
   const [search, setSearch] = useState('')
   const [dayFilter, setDayFilter] = useState<Day | null>(null)
-  // Días de reparto: los de siempre, los que se crearon y los que ya están
-  // en uso (clientes o lo que se está eligiendo ahora).
   const daysInUse: string[] = [
     ...clients.map((client) => client.usualDay),
     usualDay,
@@ -175,7 +171,6 @@ function Clients() {
   ]
   const { days: DAYS } = useDays(daysInUse)
   const [clientDetailId, setClientDetailId] = useState<string | null>(null)
-  // Para mostrar cuánto debe cada cliente (sólo lectura).
   const [visits, setVisits] = useState<Visit[]>([])
   const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts)
 
@@ -270,8 +265,6 @@ function Clients() {
     }
   }
 
-  // Sube, cambia o quita la foto del cliente una vez guardado. Devuelve la
-  // foto que queda y un aviso si algo falló (el cliente ya quedó guardado).
   async function applyPhoto(
     clientId: string,
     photoCurrent: string | null,
@@ -337,8 +330,6 @@ function Clients() {
         photoUrl: photo.photoUrl,
       }
       const newList = [...clients, newClient]
-      // Los clientes del día tal como se ven: el orden guardado puede no
-      // tenerlos a todos (por ejemplo, en un dispositivo nuevo).
       const orderCurrent = clientsOfDay.map((client) => client.id)
 
       const indexClient = positionAfterOf
@@ -396,7 +387,6 @@ function Clients() {
         ? [client.lat, client.lng]
         : null,
     )
-    // Una foto elegida para otro cliente no tiene que pasar a este.
     setPhotoFile(null)
     setRemovePhoto(false)
 
@@ -419,8 +409,6 @@ function Clients() {
     const dataClient = getDataForm()
     const changes: Partial<typeof dataClient> = { ...dataClient }
 
-    // Los envases que no se tocaron no se envían: una venta pudo cambiarlos
-    // mientras esta pantalla estaba abierta.
     for (const field of COUNTERS) {
       if (dataClient[field] === clientPrevious[field]) delete changes[field]
     }
@@ -553,7 +541,6 @@ function Clients() {
     }
   }
 
-  // Cuánto debe cada cliente (misma cuenta que usan Ventas y el Dashboard).
   const balances = useMemo(() => {
     const result: Record<string, number> = {}
 
@@ -564,7 +551,6 @@ function Clients() {
     return result
   }, [clients, visits, accounts])
 
-  // Muestra los importes sin ",00" ("$ 10.500"); sólo para mostrar.
   function pesos(amount: number): string {
     return amount.toLocaleString('es-AR', {
       style: 'currency',
@@ -575,7 +561,6 @@ function Clients() {
 
   const textSearch = search.trim().toLowerCase()
 
-  // Primero los que más deben, como en la demo; después por nombre.
   const clientsVisible = clients
     .filter((client) => {
       if (dayFilter && client.usualDay !== dayFilter) return false

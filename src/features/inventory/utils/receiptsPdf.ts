@@ -7,9 +7,7 @@ import {
 } from "../../../shared/utils/sharePdf";
 
 export type Receipt = {
-  // Las ventas viejas no tienen número.
   number?: string;
-  // Fecha ya escrita para mostrar (22/12/2026).
   date: string;
   client: string;
   phone?: string;
@@ -20,7 +18,6 @@ export type Receipt = {
     unitPrice: number;
     subtotal: number;
   }[];
-  // Importes en pesos.
   total: number;
   paymentMethod: string;
   paid: number;
@@ -34,8 +31,6 @@ const sum = (receipts: Receipt[], value: (receipt: Receipt) => number) =>
 
 const owed = (receipt: Receipt) => receipt.total - receipt.paid;
 
-// Todas las boletas seguidas, sin cortar ninguna entre dos hojas. Con más de
-// una, al final va el resumen.
 async function createPdf(receipts: Receipt[], name: string): Promise<File> {
   const [{ jsPDF }, { autoTable }] = await loadPdfLibrary();
   const pdf = new jsPDF();
@@ -46,7 +41,6 @@ async function createPdf(receipts: Receipt[], name: string): Promise<File> {
       .finalY;
 
   for (const receipt of receipts) {
-    // Encabezado (22), tabla (8 por renglón, con título y total) y pago (18).
     const height = 40 + (receipt.items.length + 2) * 8;
 
     if (y > 18 && y + height > PAGE_END) {
@@ -143,8 +137,6 @@ export async function downloadReceipts(
   downloadPdf(await createPdf(receipts, fileNameOf(receipts, toClient)));
 }
 
-// Las de un cliente van a su WhatsApp. Las del día tienen datos de todos: el
-// contacto lo elige quien las manda.
 export function sendReceipts(
   receipts: Receipt[],
   toClient: boolean,

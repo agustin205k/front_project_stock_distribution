@@ -1,7 +1,3 @@
-/* =========================
-   COLORES DE AGUA Y SODA
-========================= */
-
 :root {
   --agua-azul: #15618f;
   --agua-azul-oscuro: #0f4c70;
@@ -12,10 +8,6 @@
   --agua-texto-secundario: #506672;
   --agua-borde: #d8e4ea;
 }
-
-/* =========================
-   ESTILOS GENERALES
-========================= */
 
 #root {
   min-height: 100vh;

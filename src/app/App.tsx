@@ -43,8 +43,6 @@ type StatusWithBackground = {
 const ACCION_CLIENT =
   /^\/sales\/[^/]+\/(register|debt|containers)$/;
 
-// Sin sesión se ve la tienda pública. Con sesión, la app abre en el reparto;
-// en administración, en el panel.
 function Start() {
   if (!getToken()) return <Navigate to="/tienda" replace />;
 
@@ -57,17 +55,12 @@ function AppRoutes() {
   const location = useLocation();
   const background = (location.state as StatusWithBackground | null)?.fondo;
 
-  // Las acciones de un cliente se abren como ventana encima de la pantalla
-  // desde la que se tocaron. Sin pantalla de fondo (por ejemplo, al entrar
-  // por la dirección) se muestran como página completa.
   const isVentana = Boolean(background) && ACCION_CLIENT.test(location.pathname);
   const locationOfBackground =
     isVentana && background
       ? { ...background, state: null, key: "fondo" }
       : location;
 
-  // Al cerrar la ventana la pantalla de fondo se vuelve a montar, así
-  // recarga los datos (ventas, deudas, stock) como antes.
   const [open, setOpen] = useState(isVentana);
   const [version, setVersion] = useState(0);
 
@@ -120,8 +113,6 @@ function AppRoutes() {
 
         <Route path="/" element={<Start />} />
 
-        {/* Cualquier dirección que no existe va al inicio (sin sesión,
-            ProtectedRoute manda al login). */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
 

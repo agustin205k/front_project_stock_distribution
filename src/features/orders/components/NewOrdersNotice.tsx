@@ -5,7 +5,6 @@ import { getOrders } from "../api/orders.api";
 
 const REFRESH_MS = 30_000;
 
-// Aviso en Reparto cuando hay pedidos sin aceptar ni rechazar.
 function NewOrdersNotice() {
   const [quantity, setQuantity] = useState(0);
 
@@ -20,7 +19,6 @@ function NewOrdersNotice() {
           );
         })
         .catch(() => {
-          // Sin conexión: se vuelve a intentar en la próxima vuelta.
         });
 
     void read();
