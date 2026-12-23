@@ -23,7 +23,8 @@ const ACCESSES: Access[] = [
   { route: "/cash", text: "Caja", icono: "caja", onlyAdmin: true },
   { route: "/expenses", text: "Gastos", icono: "gastos", onlyAdmin: true },
   { route: "/transfers", text: "Transferencias", icono: "dinero", onlyAdmin: true },
-  { route: "/orders", text: "Pedidos", icono: "pedidos", onlyAdmin: true },
+  { route: "/orders", text: "Pedidos", icono: "pedidos" },
+  { route: "/tienda", text: "Tienda online", icono: "compras", onlyAdmin: true },
 ];
 
 function GridAccesses() {

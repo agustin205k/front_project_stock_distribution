@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { getToken } from '../../../shared/api/api'
 import Drawing from '../../../shared/components/Drawing'
 import { chooseDrawing, KEY_DRAWINGS, type KeyDrawing } from '../../../shared/utils/drawings'
 import { formatPesos } from '../../../shared/utils/money'
@@ -200,8 +201,8 @@ function StorePage() {
             </svg>
             {cartCount > 0 && <span className="store-cart-badge">{cartCount}</span>}
           </button>
-          <Link to="/login" className="store-login-link">
-            Ingresar
+          <Link to={getToken() ? '/' : '/login'} className="store-login-link">
+            {getToken() ? 'Volver al sistema' : 'Ingresar'}
           </Link>
         </div>
       </header>

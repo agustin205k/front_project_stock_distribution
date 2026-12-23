@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Container, Modal, Table } from "react-bootstrap";
+import { getUser, isAdmin } from "../../../shared/api/api";
 import { messageOf } from "../../../shared/api/request";
 import { formatDateTime, formatPesos } from "../../../shared/utils/money";
 import {
@@ -18,7 +19,12 @@ import {
 import OrderCards from "../components/OrderCards";
 import OrderForm from "../components/OrderForm";
 
+// Cada cuánto se buscan pedidos nuevos.
+const REFRESH_MS = 30_000;
+
 function Orders() {
+  // Reparto acepta o rechaza; cargar un pedido a mano es de administración.
+  const admin = isAdmin(getUser());
   const [orders, setOrders] = useState<Order[]>([]);
   const [clients, setClients] = useState<OrderClient[]>([]);
   const [products, setProducts] = useState<OrderProduct[]>([]);
@@ -52,12 +58,21 @@ function Orders() {
     };
   }, [version]);
 
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setVersion((current) => current + 1),
+      REFRESH_MS,
+    );
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   const reload = () => setVersion((current) => current + 1);
 
   async function save(input: OrderInput) {
     await createOrder(input);
     setCreating(false);
-    setMessage("Pedido emitido. Falta confirmarlo.");
+    setMessage("Pedido emitido. Falta aceptarlo.");
     reload();
   }
 
@@ -83,6 +98,7 @@ function Orders() {
     }
   }
 
+  const rejecting = cancelling?.status === "PENDIENTE";
   const withStatus = (status: OrderStatus) =>
     orders.filter((order) => order.status === status);
   const finished = orders.filter(
@@ -99,16 +115,18 @@ function Orders() {
     <Container className="py-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h1 className="h3 mb-0">Pedidos</h1>
-        <Button
-          variant="warning"
-          disabled={loading}
-          onClick={() => {
-            setMessage("");
-            setCreating(true);
-          }}
-        >
-          + Nuevo pedido
-        </Button>
+        {admin && (
+          <Button
+            variant="warning"
+            disabled={loading}
+            onClick={() => {
+              setMessage("");
+              setCreating(true);
+            }}
+          >
+            + Nuevo pedido
+          </Button>
+        )}
       </div>
 
       {error && (
@@ -127,10 +145,11 @@ function Orders() {
       ) : (
         <>
           <OrderCards
-            title="Por confirmar"
-            empty="No hay pedidos esperando confirmación."
+            title="Para aceptar"
+            empty="No hay pedidos nuevos."
             orders={withStatus("PENDIENTE")}
-            next={{ status: "CONFIRMADO", label: "Confirmar" }}
+            next={{ status: "CONFIRMADO", label: "Aceptar" }}
+            cancelLabel="Rechazar"
             {...cardActions}
           />
           <OrderCards
@@ -138,6 +157,7 @@ function Orders() {
             empty="No hay pedidos para entregar."
             orders={withStatus("CONFIRMADO")}
             next={{ status: "ENTREGADO", label: "Marcar entregado" }}
+            cancelLabel="Anular"
             {...cardActions}
           />
         </>
@@ -204,21 +224,27 @@ function Orders() {
         centered
       >
         <Modal.Header closeButton>
-          <Modal.Title className="h5">Anular pedido</Modal.Title>
+          <Modal.Title className="h5">{rejecting ? "Rechazar" : "Anular"} pedido
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {cancelling && (
             <>
               <p>
-                Se anula el pedido de {customerName(cancelling)} por{" "}
-                {formatPesos(cancelling.total)}. No se puede deshacer.
+                {rejecting ? "Se rechaza" : "Se anula"} el pedido de {customerName(cancelling)} por{" "}
+                {formatPesos(cancelling.total)}. No se puede deshacer y el
+                cliente no recibe ningún aviso: llamalo o escribile.
               </p>
               <Button
                 variant="danger"
                 disabled={saving}
                 onClick={() => void changeStatus(cancelling, "ANULADO")}
               >
-                {saving ? "Anulando..." : "Sí, anular"}
+                {saving
+                  ? "Guardando..."
+                  : rejecting
+                    ? "Sí, rechazar"
+                    : "Sí, anular"}
               </Button>
             </>
           )}
