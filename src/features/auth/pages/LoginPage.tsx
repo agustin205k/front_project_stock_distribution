@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import {
   Container,
@@ -8,8 +8,10 @@ import {
   Button,
   InputGroup,
 } from 'react-bootstrap'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import { login } from '../../../shared/api/api'
+import { Link, useSearchParams } from 'react-router'
+import AdminCodeForm from '../../../app/layout/AdminCodeForm'
+import { checkCredentials, enterAdmin } from '../../../shared/api/api'
+import { messageOf } from '../../../shared/api/request'
 import '../../../styles/app.css'
 
 type LoginData = {
@@ -21,7 +23,13 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [sending, setSending] = useState(false)
-  const navigate = useNavigate()
+  // Con el email y la contraseña correctos se pasa a pedir el código.
+  const [credentials, setCredentials] = useState<
+    (LoginData & { token: string }) | null
+  >(null)
+  const [code, setCode] = useState('')
+  const [choosing, setChoosing] = useState(false)
+  const [codeSaved, setCodeSaved] = useState(false)
   const [params] = useSearchParams()
   const expired = params.has('expired')
 
@@ -38,26 +46,30 @@ function Login() {
     setLoginError('')
 
     try {
-      await login(data.email, data.password)
-      navigate('/')
+      const token = await checkCredentials(data.email, data.password)
+      setCredentials({ ...data, token })
     } catch (error) {
-      const code =
-        error instanceof Error ? error.message : 'ERROR-SERVIDOR'
-
-      if (code === 'CREDENCIALES-INVALIDAS') {
-        setLoginError('Correo o contraseña incorrectos')
-      } else if (code === 'DEMASIADOS-INTENTOS') {
-        setLoginError(
-          'Demasiados intentos de ingreso. Probá de nuevo en unos minutos.',
-        )
-      } else if (code === 'ERROR-CONEXION') {
-        setLoginError(
-          'No se pudo conectar con el servidor. Verificá que esté en marcha.',
-        )
-      } else {
-        setLoginError('Error al iniciar sesión. Intentá nuevamente.')
-      }
+      setLoginError(messageOf(error))
     } finally {
+      setSending(false)
+    }
+  }
+
+  async function enter(event: FormEvent) {
+    event.preventDefault()
+
+    if (!credentials) return
+
+    setSending(true)
+    setLoginError('')
+
+    try {
+      await enterAdmin(credentials.email, credentials.password, code)
+      // Recarga para que todas las pantallas tomen el permiso nuevo.
+      window.location.assign('/dashboard')
+    } catch (error) {
+      setLoginError(messageOf(error))
+      setCode('')
       setSending(false)
     }
   }
@@ -80,25 +92,85 @@ function Login() {
                 Sistema de gestión y reparto
               </p>
 
-              <p className="mb-0">
-                El administrador ingresa una sola vez para habilitar este
-                celular.
-              </p>
+              <h2 className="h5 mb-0">
+                {choosing ? 'Elegir código' : 'Entrar a administración'}
+              </h2>
             </div>
 
-            {expired && !loginError && (
+            {expired && !loginError && !credentials && (
               <p className="text-danger mb-3">
                 Tu sesión venció. Ingresá de nuevo.
               </p>
             )}
 
+            {credentials && choosing && (
+              <AdminCodeForm
+                token={credentials.token}
+                onSaved={() => {
+                  setChoosing(false)
+                  setCodeSaved(true)
+                  setLoginError('')
+                }}
+                onCancel={() => setChoosing(false)}
+              />
+            )}
+
+            {credentials && !choosing && (
+              <Form onSubmit={(event) => void enter(event)}>
+                {codeSaved && !loginError && (
+                  <p className="text-success mb-3">
+                    Código guardado. Ya podés entrar.
+                  </p>
+                )}
+
+                <Form.Group className="mb-4" controlId="admin-code">
+                  <Form.Label>Código de seguridad</Form.Label>
+                  <Form.Control
+                    type="password"
+                    autoComplete="off"
+                    autoFocus
+                    size="lg"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    disabled={sending}
+                  />
+                </Form.Group>
+
+                {loginError && (
+                  <p className="text-danger mb-3">{loginError}</p>
+                )}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="login-button w-100"
+                  disabled={sending || !code.trim()}
+                >
+                  {sending ? 'Entrando…' : 'Entrar'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="w-100 mt-2"
+                  disabled={sending}
+                  onClick={() => {
+                    setCode('')
+                    setChoosing(true)
+                  }}
+                >
+                  Elegir o cambiar el código
+                </Button>
+              </Form>
+            )}
+
+            {!credentials && (
             <Form onSubmit={handleSubmit(onSubmit)} noValidate>
               <Form.Group className="mb-3" controlId="email">
                 <Form.Label>Correo electrónico</Form.Label>
 
                 <Form.Control
                   type="email"
-                  placeholder="admin@aguaysoda.com"
+                  placeholder="Tu email"
                   size="lg"
                   isInvalid={!!errors.email}
                   {...register('email', {
@@ -156,9 +228,10 @@ function Login() {
                 className="login-button w-100"
                 disabled={sending}
               >
-                {sending ? 'Ingresando…' : 'Ingresar'}
+                {sending ? 'Verificando…' : 'Continuar'}
               </Button>
             </Form>
+            )}
 
             <p className="login-footer text-center mb-0 mt-4">
               Agua de calidad, siempre cerca.

@@ -8,11 +8,13 @@ const MIN_LENGTH = 6;
 type AdminCodeFormProps = {
   onSaved: () => void;
   onCancel: () => void;
+  // Sesión con la que se guarda, si todavía no se entró a administración.
+  token?: string;
 };
 
 // El administrador elige el código. Se confirma con la contraseña de la
 // cuenta, así el repartidor no lo puede cambiar.
-function AdminCodeForm({ onSaved, onCancel }: AdminCodeFormProps) {
+function AdminCodeForm({ onSaved, onCancel, token }: AdminCodeFormProps) {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [repeated, setRepeated] = useState("");
@@ -36,7 +38,7 @@ function AdminCodeForm({ onSaved, onCancel }: AdminCodeFormProps) {
     setError("");
 
     try {
-      await changeAdminCode(password, code.trim());
+      await changeAdminCode(password, code.trim(), token);
       onSaved();
     } catch (errorSave) {
       setError(messageOf(errorSave));

@@ -12,6 +12,8 @@ type OrderCardsProps = {
   empty: string;
   orders: Order[];
   next: { status: OrderStatus; label: string };
+  // "Rechazar" si todavía no se aceptó; "Anular" si ya estaba aceptado.
+  cancelLabel: string;
   saving: boolean;
   onChangeStatus: (order: Order, status: OrderStatus) => void;
   onCancel: (order: Order) => void;
@@ -22,6 +24,7 @@ function OrderCards({
   empty,
   orders,
   next,
+  cancelLabel,
   saving,
   onChangeStatus,
   onCancel,
@@ -35,6 +38,11 @@ function OrderCards({
       <div className="clientes-grilla">
         {orders.map((order) => {
           const name = customerName(order);
+          // Para ver la zona: el punto que marcó el cliente o su dirección.
+          const place =
+            order.lat !== undefined && order.lng !== undefined
+              ? `${order.lat},${order.lng}`
+              : order.client?.address || order.address;
 
           return (
             <article key={order._id} className="cliente-tarjeta">
@@ -51,14 +59,14 @@ function OrderCards({
                 {order.client?.address || order.address || "Sin dirección"} ·{" "}
                 {order.client?.phone || order.customerPhone || "Sin teléfono"}
               </div>
-              {order.lat !== undefined && order.lng !== undefined && (
+              {place && (
                 <a
                   className="d-inline-block mb-2"
-                  href={`https://www.google.com/maps/search/?api=1&query=${order.lat},${order.lng}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ver ubicación en el mapa
+                  Ver la zona en el mapa
                 </a>
               )}
               <ul className="list-unstyled mb-2">
@@ -88,11 +96,11 @@ function OrderCards({
                 <Button
                   size="sm"
                   variant="outline-danger"
-                  aria-label={`Anular el pedido de ${name}`}
+                  aria-label={`${cancelLabel} el pedido de ${name}`}
                   disabled={saving}
                   onClick={() => onCancel(order)}
                 >
-                  Anular
+                  {cancelLabel}
                 </Button>
               </div>
             </article>
