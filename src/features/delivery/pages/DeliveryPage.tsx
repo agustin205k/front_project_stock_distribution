@@ -13,6 +13,7 @@ import {
 import Sales from "../../sales/pages/SalesPage";
 import CounterSmall from "../../../shared/components/SmallCounter";
 import OptionsBig from "../../../shared/components/BigOptions";
+import NewOrdersNotice from "../../orders/components/NewOrdersNotice";
 import ControlGps from "../components/GpsControl";
 import CreateDay from "../../clients/components/CreateDay";
 import type { DayWeek } from "../../../shared/utils/days";
@@ -814,6 +815,8 @@ function Delivery() {
         Administrá la salida, las visitas, la llegada y el cierre desde un solo
         lugar.
       </p>
+
+      <NewOrdersNotice />
 
       {message && (
         <Alert
