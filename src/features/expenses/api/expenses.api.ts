@@ -30,14 +30,12 @@ export type Expense = ExpenseInput & {
   cancelledAt?: string | null;
 };
 
-// El total no incluye los gastos anulados.
 export type MonthlyExpenses = {
   month: string;
   totalCents: number;
   expenses: Expense[];
 };
 
-// Vendido menos compras y gastos: positivo es ganancia, negativo es pérdida.
 export type MonthlyResult = {
   month: string;
   soldCents: number;
@@ -62,7 +60,6 @@ export function cancelExpense(id: string): Promise<Expense> {
   return request(`/settlements/expenses/${id}/cancel`, "POST");
 }
 
-// Mes actual en Argentina como AAAA-MM, el formato de <input type="month">.
 export function currentMonth(): string {
   return new Date()
     .toLocaleDateString("en-CA", {

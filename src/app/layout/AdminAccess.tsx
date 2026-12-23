@@ -4,8 +4,6 @@ import { useNavigate } from "react-router";
 import { getUser, isAdmin, leaveAdmin } from "../../shared/api/api";
 import AccountSettings from "./AccountSettings";
 
-// Desde reparto lleva al ingreso de administración; una vez adentro, permite
-// salir y manejar la cuenta.
 function AdminAccess() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -31,7 +29,6 @@ function AdminAccess() {
         className="navbar-boton-salir"
         onClick={() => {
           leaveAdmin();
-          // Recarga para que todas las pantallas tomen el permiso nuevo.
           window.location.assign("/");
         }}
       >

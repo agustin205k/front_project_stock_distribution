@@ -7,16 +7,10 @@ import { syncDelivery } from '../../features/delivery/utils/deliverySync'
 import { resumeGpsSiCorresponde } from '../../features/delivery/utils/gpsEmitter'
 
 function MainLayout() {
-  // Al entrar a la app se trae el reparto activo del servidor (y se envía
-  // lo que haya quedado pendiente), para que Ventas y el resto de las
-  // pantallas tengan el espejo local al día aunque el reparto se haya
-  // iniciado desde otro dispositivo.
   useEffect(() => {
     void syncDelivery()
   }, [])
 
-  // Si el GPS estaba encendido antes de recargar, sigue enviando la
-  // posición del camión.
   useEffect(() => {
     resumeGpsSiCorresponde()
   }, [])

@@ -1,7 +1,3 @@
-/* =========================
-   INGRESAR MERCADERÍA (stock)
-========================= */
-
 .im-pagina {
   max-width: 900px;
 }
@@ -17,8 +13,6 @@
   font-size: 0.92rem;
   opacity: 0.8;
 }
-
-/* Selector de modo (compra / llenado / devolución) */
 
 .im-modos {
   display: flex;
@@ -70,8 +64,6 @@
   cursor: not-allowed;
 }
 
-/* Formulario */
-
 .im-formulario {
   margin-bottom: 16px;
   border-color: var(--agua-borde);
@@ -97,8 +89,6 @@
 .im-envases-cliente li + li {
   margin-top: 2px;
 }
-
-/* Depósito actual */
 
 .im-stock {
   border-color: var(--agua-borde);
@@ -160,8 +150,6 @@
     flex: 1 1 100%;
   }
 }
-
-/* Estilo de la demo: botones de modo, tarjetas de producto y depósito */
 
 .im-modo {
   min-height: 52px;

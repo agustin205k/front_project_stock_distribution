@@ -18,13 +18,11 @@ function Suppliers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [view, setView] = useState<"proveedores" | "productos">("proveedores");
-  // "new" abre el alta; un proveedor abre su edición.
   const [form, setForm] = useState<Supplier | "new" | null>(null);
   const [accountOf, setAccountOf] = useState<Supplier | null>(null);
   const [toChange, setToChange] = useState<Supplier | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Se suma 1 para volver a pedir los proveedores después de un cambio.
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -59,7 +57,6 @@ function Suppliers() {
     setVersion((current) => current + 1);
   }
 
-  // La baja no borra: conserva las compras y la cuenta del proveedor.
   async function changeStatus() {
     if (!toChange) return;
 

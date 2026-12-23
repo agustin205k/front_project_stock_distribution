@@ -47,8 +47,6 @@ const NAMES_DAY = [
   "Sábado",
 ];
 
-// Muestra los centavos sólo cuando hacen falta ("$ 10.500" en vez de
-// "$ 10.500,00"). Es sólo para mostrar: no cambia ningún cálculo.
 function pesos(amount: number): string {
   const value = Number(amount) || 0;
   const integer = Number.isInteger(value);
@@ -84,8 +82,6 @@ function Dashboard() {
   const [clients, setClients] = useState<Client[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
-  // true si no se pudieron traer los pagos de /cuentas: los saldos y
-  // "Cobrado hoy" salen sólo del dispositivo y pueden estar incompletos.
   const [paymentsOutdated, setPaymentsOutdated] = useState(false);
   const [dayFilter, setDayFilter] = useState<Day | null>(null);
   const [locations, setLocations] = useState<Record<string, Location>>(
@@ -93,8 +89,6 @@ function Dashboard() {
   );
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [route, setRoute] = useState<RouteActiveApi | null>(null);
-  // Día del mapa: el del reparto en curso; si no hay, el de hoy (cuando es
-  // día de reparto). Se puede cambiar para ver el recorrido de otro día.
   const [dayMap, setDayMap] = useState<DayOfDelivery>(() => {
     const inProgress = deliveryInProgress();
 
@@ -105,8 +99,6 @@ function Dashboard() {
     return DAYS.includes(ofToday) ? ofToday : DAYS[0];
   });
 
-  // Posición del camión: se vuelve a pedir cada 10 segundos mientras la
-  // pestaña está a la vista. Si falla, se reintenta en la vuelta siguiente.
   useEffect(() => {
     let live = true;
 
@@ -118,7 +110,6 @@ function Dashboard() {
 
         if (live) setRoute(result);
       } catch {
-        // Sin señal por ahora.
       }
     }
 
@@ -191,8 +182,6 @@ function Dashboard() {
         if (resultSales.status === "fulfilled") {
           setVisits(resultSales.value.map(adaptSaleAVisit));
         } else {
-          // Fallback al espejo local. El Dashboard nunca escribe el
-          // espejo de visitas.
           setVisits(loadVisits());
           setError((current) =>
             current ||
@@ -254,13 +243,9 @@ function Dashboard() {
     (client) => client.usualDay === NAMES_DAY[new Date().getDay()],
   ).length;
 
-  // Paradas del día elegido. La fecha de las visitas es la del reparto en
-  // curso si el día coincide, y si no la de hoy.
   const inProgress = deliveryInProgress();
   const dateMap = inProgress && inProgress.day === dayMap ? inProgress.date : today;
 
-  // Con un reparto en curso sólo cuentan las visitas de ESE reparto; en un
-  // día distinto al del reparto se muestra el plan sin visitas.
   const ofDeliveryInProgress = inProgress !== null && inProgress.day === dayMap;
 
   const stops = buildStops({

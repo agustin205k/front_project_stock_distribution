@@ -1,8 +1,6 @@
 import { DRAWINGS, type KeyDrawing } from "../utils/drawings";
 
 type DrawingProps = {
-  // El dibujo se pasa como prop normal: "key" es una prop especial de
-  // React y nunca llega al componente (React avisa y queda undefined).
   drawing: KeyDrawing;
   empty?: boolean;
 };

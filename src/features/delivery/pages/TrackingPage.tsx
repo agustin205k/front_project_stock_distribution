@@ -58,8 +58,6 @@ function Tracking() {
   const [follow, setFollow] = useState(true);
   const [notice, setNotice] = useState("");
 
-  // Posición del camión: se vuelve a pedir cada 10 segundos mientras la
-  // pestaña está a la vista.
   useEffect(() => {
     let live = true;
 
@@ -71,7 +69,6 @@ function Tracking() {
 
         if (live) setRoute(result);
       } catch {
-        // Sin señal por ahora.
       }
     }
 
@@ -148,8 +145,6 @@ function Tracking() {
     };
   }, []);
 
-  // El día es el del reparto en curso; si no hay, el de hoy (cuando es día
-  // de reparto).
   const inProgress = deliveryInProgress();
   const today = getDateLocal();
   const ofToday = NAMES_DAY[new Date().getDay()] as DayOfDelivery;
@@ -176,8 +171,6 @@ function Tracking() {
     (position) => [position.lat, position.lng],
   );
   const lastSignal = route?.positions.at(-1) ?? null;
-  // Sólo hay seguimiento con un reparto iniciado (en este dispositivo o en
-  // el servidor, si se inició desde otro).
   const deliveryActive = inProgress !== null || Boolean(route?.uniqueKey);
   const alreadyPassed = stops.filter((stop) => stop.status !== "pendiente");
 

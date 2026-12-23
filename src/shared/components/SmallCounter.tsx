@@ -1,15 +1,11 @@
 type CounterSmallProps = {
   title: string;
-  // Texto chico debajo del título (por ejemplo un precio).
   detail?: string;
   value: number;
   onChange: (quantity: number) => void;
-  // Marca el contador en rojo (por ejemplo, una cantidad que no puede ser).
   exceeds?: boolean;
 };
 
-// Cantidad con − / + en una sola línea. Para pantallas donde las
-// tarjetas grandes (TarjetaCantidad) ocuparían demasiado lugar.
 function CounterSmall({
   title,
   detail,
@@ -38,7 +34,6 @@ function CounterSmall({
           min="0"
           step="1"
           inputMode="numeric"
-          // El cero va como ayuda y no como número: así se puede borrar.
           value={value === 0 ? "" : value}
           placeholder="0"
           aria-label={`Cantidad de ${title}`}

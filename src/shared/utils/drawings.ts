@@ -1,6 +1,3 @@
-// Dibujos de productos y envases para las tarjetas táctiles.
-// Son SVG fijos (no vienen del usuario ni del servidor).
-
 export type KeyDrawing =
   | "soda"
   | "bidon12"
@@ -54,12 +51,8 @@ export const DRAWINGS: Record<KeyDrawing, string> = {
   gas: `<rect x="90" y="10" width="20" height="24" rx="3" fill="#073047"/><path d="M76 22h48" stroke="#073047" stroke-width="7" stroke-linecap="round"/><path d="M66 74q0-36 34-40q34 4 34 40v112q0 10-10 10h-48q-10 0-10-10z" fill="#8c9aa3"/><path d="M66 92h68v26h-68z" fill="#f0c931"/><path d="M78 80v104" stroke="#fff" stroke-width="5" opacity=".4"/>`,
 };
 
-// Todas las claves de dibujo disponibles (para el selector de asset del
-// formulario de productos).
 export const KEY_DRAWINGS = Object.keys(DRAWINGS) as KeyDrawing[];
 
-// Elige el dibujo según el nombre del producto o envase. Si no reconoce
-// el nombre, usa la gota de agua.
 export function chooseDrawing(name: string): KeyDrawing {
   const text = name
     .toLowerCase()

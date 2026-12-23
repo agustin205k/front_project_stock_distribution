@@ -1,19 +1,13 @@
-/* ========================================
-   MODO CLARO
-   ======================================== */
-
 :root,
 :root[data-theme="claro"] {
   color-scheme: light;
 
-  /* Colores del logo */
   --azul-oscuro: #071d2b;
   --azul: #15618f;
   --azul-hover: #0f4c70;
   --celeste: #e3f3fa;
   --verde: #d6ed78;
 
-  /* Paleta ampliada de la marca */
   --noche: #071d2b;
   --flor: #0793cf;
   --verde-hoja: #107317;
@@ -24,11 +18,9 @@
   --crema: #fdf8d2;
   --rojo: #b42318;
 
-  /* Degradados del logo */
   --cielo: linear-gradient(100deg, #071d2b 35%, #15618f);
   --cerros: linear-gradient(90deg, #107317, #58a919 40%, #e7ca0a 75%, #0793cf);
 
-  /* Letras */
   --letra: Asap, system-ui, "Segoe UI", Roboto, sans-serif;
   --titulo: Sansita, Georgia, serif;
 
@@ -43,7 +35,6 @@
   --radio-grande: 20px;
   --sombra: 0 3px 12px rgba(7, 29, 43, 0.08);
 
-  /* Colores de Bootstrap alineados a la marca */
   --bs-primary: #15618f;
   --bs-primary-rgb: 21, 97, 143;
   --bs-success: #107317;

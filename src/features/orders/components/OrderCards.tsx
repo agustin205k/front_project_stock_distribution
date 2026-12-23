@@ -12,7 +12,6 @@ type OrderCardsProps = {
   empty: string;
   orders: Order[];
   next: { status: OrderStatus; label: string };
-  // "Rechazar" si todavía no se aceptó; "Anular" si ya estaba aceptado.
   cancelLabel: string;
   saving: boolean;
   onChangeStatus: (order: Order, status: OrderStatus) => void;
@@ -38,7 +37,6 @@ function OrderCards({
       <div className="clientes-grilla">
         {orders.map((order) => {
           const name = customerName(order);
-          // Para ver la zona: el punto que marcó el cliente o su dirección.
           const place =
             order.lat !== undefined && order.lng !== undefined
               ? `${order.lat},${order.lng}`
