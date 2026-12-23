@@ -17,7 +17,6 @@ import Inventory from "../features/inventory/pages/InventoryPage";
 import Delivery from "../features/delivery/pages/DeliveryPage";
 import Clients from "../features/clients/pages/ClientsPage";
 import Tracking from "../features/delivery/pages/TrackingPage";
-import DeliveryAccess from "../features/auth/pages/DeliveryAccessPage";
 import Suppliers from "../features/suppliers/pages/SuppliersPage";
 import Purchases from "../features/purchases/pages/PurchasesPage";
 import Cash from "../features/cash/pages/CashPage";
@@ -74,7 +73,6 @@ function AppRoutes() {
       <Routes location={locationOfBackground}>
         <Route path="/login" element={<Login />} />
         <Route path="/crear-cuenta" element={<CreateAccount />} />
-        <Route path="/reparto" element={<DeliveryAccess />} />
         <Route path="/tienda" element={<Store />} />
 
         <Route element={<ProtectedRoute />}>
