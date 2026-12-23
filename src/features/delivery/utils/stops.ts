@@ -1,12 +1,7 @@
-// Paradas del reparto para el mapa: quién va primero, en qué estado está
-// cada una y cómo ordenar el recorrido por cercanía. Sólo lee datos: el
-// que guarda el orden es quien llama (Ventas).
-
 import type { Stop } from "../components/StopsMap";
 import { DAYS_OF__WEEK, type DayWeek } from "../../../shared/utils/days";
 import type { Location } from "../../clients/components/LocationPicker";
 
-// Planta (Tafí Viejo): punto de salida cuando no hay otra referencia.
 export const PLANT: Location = [-26.74, -65.256];
 
 const ORDER_CLIENTS_KEY = "agua-y-soda-orden-clientes";
@@ -34,7 +29,6 @@ type VisitBasica = {
   deliverySignature?: string;
 };
 
-// Orden del recorrido que se arma en Ventas y en Clientes (sólo lectura).
 export function orderSavedOfDay(day: string): string[] {
   try {
     const saved = JSON.parse(
@@ -48,8 +42,6 @@ export function orderSavedOfDay(day: string): string[] {
   }
 }
 
-// Día y fecha del reparto que está en curso en este dispositivo, o null si
-// no hay ninguno (usa los mismos datos que ya guarda la pantalla Reparto).
 export function deliveryInProgress(): { day: DayOfDelivery; date: string } | null {
   try {
     const stage = localStorage.getItem(STAGE_KEY);
@@ -72,10 +64,6 @@ export function deliveryInProgress(): { day: DayOfDelivery; date: string } | nul
 
 const SPECIAL_KEY = "agua-y-soda-reparto-especiales";
 
-// Clientes especiales (de otro día) que se agregaron al recorrido de un
-// reparto. Se guardan por firma de reparto, así un reparto nuevo arranca
-// sin ninguno. Sólo se agrega o quita el reparto indicado; los demás
-// quedan como estaban.
 function readAllSpecial(): Record<string, string[]> {
   try {
     const saved = JSON.parse(
@@ -116,7 +104,6 @@ export function changeSpecial(
       JSON.stringify({ ...all, [signature]: fresh }),
     );
   } catch {
-    // Sin localStorage el cliente igual aparece cuando tenga una visita.
   }
 }
 
@@ -126,19 +113,12 @@ type DataStops = {
   locations: Record<string, Location>;
   day: string;
   date: string;
-  // Si se indica, sólo cuentan las visitas de ese reparto (un reparto
-  // nuevo del mismo día no hereda las visitas del anterior).
   signature?: string;
-  // Clientes de otro día que se agregaron a este recorrido.
   extras?: string[];
-  // Foto de la casa de cada cliente (por id), si la tiene.
   photos?: Record<string, string>;
   order: string[];
 };
 
-// Paradas del día: los clientes cuyo día habitual es `dia`, más cualquiera
-// que tenga una visita registrada en `fecha` (clientes especiales). El
-// número de cada parada sigue el orden guardado del recorrido.
 export function buildStops({
   clients,
   visits,
@@ -201,7 +181,6 @@ export function buildStops({
       photoUrl: photos[String(client.id)],
     }));
 
-  // La próxima parada es la primera que todavía no se atendió.
   const next = stops.find((stop) => stop.status === "pendiente");
 
   if (next) next.next = true;
@@ -211,10 +190,8 @@ export function buildStops({
 
 type VisitHistory = VisitBasica & { _id?: string };
 
-// Cuántos metros alrededor de un cliente cuentan como "el camión pasó".
 const RADIUS_STEP_GPS_M = 60;
 
-// Distancia real en metros entre dos puntos (fórmula de haversine).
 function metersBetween(a: Location, b: Location): number {
   const earthRadius = 6371000;
   const rad = (degrees: number) => (degrees * Math.PI) / 180;
@@ -229,20 +206,13 @@ function metersBetween(a: Location, b: Location): number {
 
 type DataStopsHistory = {
   clients: ClientBasico[];
-  // Visitas de ese reparto (ya filtradas por fecha y reparto).
   visits: VisitHistory[];
   locations: Record<string, Location>;
   day: string;
-  // Puntos por los que pasó el camión (vacío si no hay recorrido de GPS).
   positions: Location[];
-  // Foto de la casa de cada cliente (por id), si la tiene.
   photos?: Record<string, string>;
 };
 
-// Paradas de un reparto ya hecho: los clientes visitados van primero,
-// numerados en el orden en que se los visitó (la hora sale del _id de la
-// visita); después los del día que no se visitaron. "pendiente" acá
-// significa que no se visitó.
 export function buildStopsHistory({
   clients,
   visits,
@@ -316,14 +286,10 @@ export function buildStopsHistory({
     });
 }
 
-// Distancia aproximada (misma cuenta que la demo; sirve para comparar
-// cuál queda más cerca, no para medir kilómetros).
 function distance(a: Location, b: Location): number {
   return Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.893);
 }
 
-// Ordena siempre hacia el cliente más cercano al anterior. Los que no
-// tienen ubicación quedan al final, en su orden actual.
 function nearestNeighbor(
   stops: Stop[],
   from: Location,
@@ -349,9 +315,6 @@ function nearestNeighbor(
   return { sorted: [...sorted, ...noPosition], last: current };
 }
 
-// Nuevo orden del recorrido (ids de cliente): primero lo que ya se atendió
-// (queda como estaba), después las pendientes de la más cercana a la más
-// lejana a partir de `inicio`, y al final las que hay que volver a pasar.
 export function sortByProximity(
   stops: Stop[],
   start: Location,

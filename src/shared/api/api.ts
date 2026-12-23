@@ -2,8 +2,6 @@ import type { DayWeek } from "../utils/days";
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-// Reparto ("employee") entra con un enlace que crea administración y no pide
-// nada. Administración ("admin") entra con email, contraseña y código.
 export type Role = "admin" | "employee";
 
 export type User = {
@@ -15,7 +13,6 @@ export type User = {
 
 const TOKEN_KEY = "agua-y-soda-token";
 const USER_KEY = "agua-y-soda-user";
-// Sesión de reparto, guardada mientras se está en administración.
 const BASE_TOKEN_KEY = "agua-y-soda-token-base";
 
 export function getToken(): string | null {
@@ -55,14 +52,10 @@ export async function fetchAuth(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  // Sin conexión el navegador da un texto en inglés: se usa el código propio.
   const response = await fetch(url, { ...init, headers }).catch(() => {
     throw new Error("CONEXION");
   });
 
-  // La sesión venció. Si era la de administración se vuelve a la de reparto;
-  // si no, hay que habilitar el celular de nuevo. Lo que quedó pendiente de
-  // enviar (reparto, cobros) sigue guardado en este dispositivo.
   if (response.status === 401 && token && token === getToken()) {
     leaveAdmin();
     window.location.assign(getToken() ? "/" : "/login?expired=1");
@@ -71,8 +64,6 @@ export async function fetchAuth(
   return response;
 }
 
-// Texto para mostrar en pantalla. Los códigos internos ("ERROR-SERVIDOR")
-// no se muestran: se usa el texto de respaldo.
 export function textOfError(error: unknown, fallback: string): string {
   const message = error instanceof Error ? error.message : "";
 
@@ -86,7 +77,6 @@ function saveSession(token: string, user: User): void {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-// Sin sesión todavía: no pasa por fetchAuth.
 async function postPublic(
   path: string,
   body: object,
@@ -114,8 +104,6 @@ async function postPublic(
 const messageIn = (data: Record<string, unknown>, fallback: string) =>
   typeof data.message === "string" ? data.message : fallback;
 
-// Primer paso para entrar a administración. No abre ninguna sesión: devuelve
-// un token que sólo se usa para elegir el código si todavía no hay uno.
 export async function checkCredentials(
   email: string,
   password: string,
@@ -132,7 +120,6 @@ export async function checkCredentials(
   return data.token;
 }
 
-// Segundo paso: los tres datos juntos abren la administración.
 export async function enterAdmin(
   email: string,
   password: string,
@@ -153,7 +140,6 @@ export async function enterAdmin(
     throw new Error(messageIn(data, "No se pudo validar el código."));
   }
 
-  // Si el celular ya estaba habilitado para reparto, al salir vuelve ahí.
   const base = getToken();
 
   if (base && !isAdmin(getUser())) localStorage.setItem(BASE_TOKEN_KEY, base);
@@ -161,7 +147,6 @@ export async function enterAdmin(
   saveSession(data.token, user);
 }
 
-// Abre el reparto en este celular con el enlace de un solo uso.
 export async function enterDelivery(key: string): Promise<void> {
   const { status, data } = await postPublic("/users/delivery-access", { key });
   const user = data.user as User | undefined;
@@ -173,8 +158,6 @@ export async function enterDelivery(key: string): Promise<void> {
   saveSession(data.token, user);
 }
 
-// Crea el enlace para habilitar un celular de reparto. La clave va después
-// del # para que no quede en ningún registro.
 export async function createDeliveryLink(): Promise<string> {
   const { status, data } = await requestJson(`${API_URL}/users/delivery-link`, {
     method: "POST",
@@ -190,7 +173,6 @@ export async function createDeliveryLink(): Promise<string> {
   return `${window.location.origin}/reparto#${key}`;
 }
 
-// Guarda el código que eligió el administrador, confirmado con la contraseña.
 export async function changeAdminCode(
   password: string,
   code: string,
@@ -213,7 +195,6 @@ export async function changeAdminCode(
   }
 }
 
-// Primera vez: elige el email y la contraseña con el enlace de un solo uso.
 export async function createAccount(input: {
   key: string;
   email: string;
@@ -233,7 +214,6 @@ export async function createAccount(input: {
   }
 }
 
-// Cambia el email o la contraseña con los que se ingresa a la app.
 export async function changeAccount(input: {
   password: string;
   email?: string;
@@ -262,7 +242,6 @@ export async function changeAccount(input: {
   }
 }
 
-// Vuelve a la sesión común sin pedir la contraseña de nuevo.
 export function leaveAdmin(): void {
   const base = localStorage.getItem(BASE_TOKEN_KEY);
   const user = getUser();
@@ -300,10 +279,8 @@ export type ClientApi = {
   containers20L?: number;
   naturalDispenser?: number;
   hotColdDispenser?: number;
-  // Ubicación del domicilio (opcional; null en clientes sin ubicación).
   lat?: number | null;
   lng?: number | null;
-  // Foto de la casa (Cloudinary); null si todavía no tiene.
   photoUrl?: string | null;
 };
 
@@ -315,7 +292,6 @@ export type ProductSaleApi = {
   subtotal: number;
 };
 
-// Envases vacíos que devuelve el cliente en una compra.
 export type ReturnedContainers = {
   sodaContainers: number;
   containers12L: number;
@@ -338,7 +314,6 @@ export type SaleApi = {
   debtReference?: string;
   transferAlias?: string;
   returnedContainers?: ReturnedContainers;
-  // Las ventas viejas no tienen número de boleta.
   receiptNumber?: number;
   createdAt?: string;
 };
@@ -355,13 +330,9 @@ export type CreateSaleData = {
   initialPayment?: number;
   transferAlias?: string;
   returnedContainers?: ReturnedContainers;
-  // Clave de idempotencia: un UUID por intento de guardado. Si la
-  // request se reintenta, el backend devuelve la venta ya creada.
   requestId?: string;
 };
 
-// Error de la API de ventas: `message` es el código interno y
-// `detalle` es el mensaje en texto que devolvió el backend.
 export class ErrorSale extends Error {
   readonly detail?: string;
 
@@ -437,9 +408,6 @@ export async function getSalesByClient(
   );
 }
 
-// Todas las visitas y ventas del sistema. Disponible para cualquier
-// rol autenticado (nueva política de permisos 2026-11-15); se conserva
-// el manejo de 403 como red de seguridad.
 export async function getAllSales(): Promise<SaleApi[]> {
   const { status, data } = await requestJson(`${API_URL}/sales`);
 
@@ -485,7 +453,6 @@ async function sendSale(
   } | null;
 
   if (!response.ok) {
-    // Compatibilidad con respuestas viejas que no traen `codigo`.
     if (response.status === 409 && !data?.code) {
       throw new ErrorSale("VENTA-DUPLICADA", data?.message);
     }
@@ -513,7 +480,6 @@ export async function createSale(data: CreateSaleData): Promise<SaleApi> {
   });
 }
 
-// Actualizar una visita que todavía no tiene compra registrada.
 export async function updateSale(
   id: string,
   data: CreateSaleData,
@@ -524,10 +490,6 @@ export async function updateSale(
     body: JSON.stringify(data),
   });
 }
-
-/* =============================================
-   STOCK
-   ============================================= */
 
 export type SkuStock =
   | "LL-12"
@@ -602,9 +564,6 @@ export async function getStock(): Promise<StockCurrent> {
   throw new Error("ERROR-SERVIDOR");
 }
 
-// El backend responde 201 (creado) o 200 + yaAplicado (duplicado
-// idempotente por solicitudId). Los errores traen el detalle en
-// `message` o, si falló express-validator, en `errors[0].msg`.
 export async function registerMovementStock(
   data: RegisterMovementStockData,
 ): Promise<ResultMovementStock> {
@@ -643,17 +602,10 @@ export async function registerMovementStock(
   throw new Error(detail ?? "No se pudo registrar el movimiento.");
 }
 
-/* =============================================
-   CUENTAS — movimientos de deuda / pago
-   ============================================= */
-
 export type AccountMovementType = "deuda" | "pago" | "venta-cobrada";
 
 export type AccountPaymentMethod = "efectivo" | "transferencia";
 
-// Forma en que el backend (mongoose) devuelve un movimiento de cuenta.
-// Difiere del tipo local `MovimientoCuenta` de ventasStorage.ts: trae
-// `_id` (no `id`), `claveUnica`, `usuarioId` y timestamps.
 export type AccountMovementApi = {
   _id: string;
   clientId: string;
@@ -670,8 +622,6 @@ export type AccountMovementApi = {
   updatedAt?: string;
 };
 
-// Cuerpo de POST /cuentas. `claveUnica` es la clave de idempotencia:
-// el mismo intento de pago debe reenviarla siempre idéntica.
 export type AccountMovementData = {
   clientId: string;
   date: string;
@@ -689,16 +639,6 @@ export type ResultAccountMovement = {
   movement: AccountMovementApi;
 };
 
-// Error de la API de cuentas. `codigo` identifica el tipo de fallo y
-// `detalle` es el mensaje que devolvió el backend. `movimiento` sólo
-// viene en un conflicto 409 (null si el backend no pudo recuperarlo).
-//
-// Códigos:
-// - CONEXION: la request ni siquiera llegó / no hubo respuesta.
-// - SIN-CONFIRMACION: 5xx (el servidor falló: no hay confirmación).
-// - CLAVE-UNICA-CONFLICTO: 409 (misma clave con contenido distinto).
-// - VALIDACION: 400 (datos rechazados: no se guardó nada).
-// - SIN-SESION: 401 · SIN-PERMISO: 403 · ERROR-SERVIDOR: resto.
 export class ErrorAccounts extends Error {
   readonly detail?: string;
   readonly movement?: AccountMovementApi | null;
@@ -715,8 +655,6 @@ export class ErrorAccounts extends Error {
   }
 }
 
-// GET /cuentas/cliente/:clienteId → lista completa de movimientos
-// (sin limit: el saldo se calcula con la lista entera).
 export async function getMovementsByClient(
   clientId: string,
 ): Promise<AccountMovementApi[]> {
@@ -750,10 +688,6 @@ export async function getMovementsByClient(
   throw new ErrorAccounts("ERROR-SERVIDOR", body?.message);
 }
 
-// POST /cuentas — registra un movimiento. 201 (creado) y 200 +
-// yaAplicado (duplicado idempotente con la misma clave) son ÉXITO:
-// en ambos casos el backend confirma con el `movimiento`. Cualquier
-// otra respuesta se lanza como ErrorCuentas con el código correspondiente.
 export async function registerMovementAccount(
   data: AccountMovementData,
 ): Promise<ResultAccountMovement> {
@@ -788,8 +722,6 @@ export async function registerMovementAccount(
     };
   }
 
-  // Conflicto de idempotencia: misma clave con contenido distinto.
-  // `movimiento` trae el documento existente para poder compararlo.
   if (response.status === 409) {
     throw new ErrorAccounts(
       "CLAVE-UNICA-CONFLICTO",
@@ -813,8 +745,6 @@ export async function registerMovementAccount(
     );
   }
 
-  // 5xx: el servidor falló. No hay confirmación de guardado (pudo
-  // haberse guardado o no): el llamador debe tratarlo como pendiente.
   if (response.status >= 500) {
     throw new ErrorAccounts(
       "SIN-CONFIRMACION",
@@ -826,9 +756,6 @@ export async function registerMovementAccount(
   throw new ErrorAccounts("ERROR-SERVIDOR", dataResp?.message);
 }
 
-// GET /cuentas — TODOS los movimientos de cuenta. El backend devuelve la
-// lista completa cuando no se envía `limit` (sin paginación), por eso no
-// se envía ningún parámetro: el saldo se calcula con la lista entera.
 export async function getAllMovements(): Promise<
   AccountMovementApi[]
 > {
@@ -860,10 +787,6 @@ export async function getAllMovements(): Promise<
   throw new ErrorAccounts("ERROR-SERVIDOR", body?.message);
 }
 
-// ---------------------------------------------------------------------
-// Repartos (P0-1): reparto activo y cierres en MongoDB (`/repartos`).
-// ---------------------------------------------------------------------
-
 export type DeliveryStageGuardable =
   | "salida"
   | "visitas"
@@ -892,7 +815,6 @@ export type PaymentMethodTotalsApi = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
-  // Deudas de otros días cobradas durante el reparto (ya en collectedToday).
   debtCollected?: number;
 };
 
@@ -908,7 +830,6 @@ export type DeliveryApi = {
   employee: string;
 };
 
-// Cierre con la misma forma que el historial local `agua-y-soda-repartos`.
 export type DeliveryClosingApi = {
   id: string;
   date: string;
@@ -948,16 +869,6 @@ export type FinishDeliveryData = {
   differenceDetail?: string;
 };
 
-// Error de la API de repartos. `codigo` identifica el tipo de fallo;
-// `reparto` sólo viene en un 409 (lo que realmente quedó guardado).
-//
-// Códigos:
-// - CONEXION: la request no llegó / no hubo respuesta.
-// - SIN-CONFIRMACION: 5xx (pudo haberse guardado o no).
-// - REPARTO-ACTIVO-EXISTENTE · REVISION-DESACTUALIZADA ·
-//   REPARTO-FINALIZADO · CIERRE-CONFLICTO · CLAVE-UNICA-CONFLICTO: 409.
-// - VALIDACION: 400 · SIN-SESION: 401 · SIN-PERMISO: 403 ·
-//   NO-ENCONTRADO: 404 · ERROR-SERVIDOR: resto.
 export class ErrorDelivery extends Error {
   readonly detail?: string;
   readonly delivery?: DeliveryApi | null;
@@ -1033,7 +944,6 @@ function inJson(data: unknown): RequestInit {
   };
 }
 
-// GET /repartos/activo → reparto activo o null.
 export async function getDeliveryActive(): Promise<DeliveryApi | null> {
   const { status, body } = await requestDelivery("/deliveries/active");
 
@@ -1044,8 +954,6 @@ export async function getDeliveryActive(): Promise<DeliveryApi | null> {
   throw errorOfDelivery(status, body);
 }
 
-// POST /repartos — crea el reparto activo. 201 y 200 + yaAplicado
-// (misma clave) son éxito.
 export async function createDeliveryApi(
   data: CreateDeliveryData,
 ): Promise<{ delivery: DeliveryApi; alreadyApplied: boolean }> {
@@ -1061,7 +969,6 @@ export async function createDeliveryApi(
   throw errorOfDelivery(status, body);
 }
 
-// PATCH /repartos/:id — guarda el reparto activo (con revisión).
 export async function saveDeliveryApi(
   id: string,
   data: SaveDeliveryData,
@@ -1078,8 +985,6 @@ export async function saveDeliveryApi(
   throw errorOfDelivery(status, body);
 }
 
-// POST /repartos/:id/finalizar — idempotente (200 + yaAplicado si ya
-// estaba cerrado con el mismo contenido).
 export async function finishDeliveryApi(
   id: string,
   data: FinishDeliveryData,
@@ -1096,8 +1001,6 @@ export async function finishDeliveryApi(
   throw errorOfDelivery(status, body);
 }
 
-// GET /repartos — cierres históricos (forma del historial local). Se pide
-// el máximo: sin `limit` el servidor devuelve sólo los últimos 100.
 export async function getClosingsDelivery(): Promise<DeliveryClosingApi[]> {
   const { status, body } = await requestDelivery("/deliveries?limit=1000");
 
@@ -1107,10 +1010,6 @@ export async function getClosingsDelivery(): Promise<DeliveryClosingApi[]> {
 
   throw errorOfDelivery(status, body);
 }
-
-/* =============================================
-   GPS del camión
-   ============================================= */
 
 export type GpsPositionApi = {
   lat: number;
@@ -1133,8 +1032,6 @@ export type PositionDataTruck = {
   recordedAt?: string;
 };
 
-// Guarda una posición en el reparto activo. Errores: SIN-SESION,
-// REPARTO-NO-ACTIVO (no hay reparto activo), CONEXION, ERROR-SERVIDOR.
 export async function sendGpsPosition(
   data: PositionDataTruck,
 ): Promise<void> {
@@ -1151,7 +1048,6 @@ export async function sendGpsPosition(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Recorrido del reparto activo: la posición más nueva va al final.
 export async function getRouteActive(
   limit = 300,
 ): Promise<RouteActiveApi> {
@@ -1173,9 +1069,6 @@ export async function getRouteActive(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Guarda el conjunto completo de precios especiales de un cliente
-// (productId -> precio). Errores: SIN-SESION, CLIENTE-NO-ENCONTRADO,
-// CONEXION, ERROR-SERVIDOR.
 export async function updateSpecialPrices(
   id: string,
   prices: Record<string, number>,
@@ -1198,9 +1091,6 @@ export async function updateSpecialPrices(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Recorrido de GPS de un reparto cualquiera (por ejemplo uno ya terminado,
-// para el historial). La clave es la clave única del reparto (el id de su
-// cierre). Errores: SIN-SESION, CONEXION, ERROR-SERVIDOR.
 export async function getRouteOfDelivery(
   uniqueKey: string,
   limit = 5000,
@@ -1223,7 +1113,6 @@ export async function getRouteOfDelivery(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Guarda la ubicación de un cliente (lat y lng van juntas).
 export async function updateLocationClient(
   id: string,
   location: [number, number],
@@ -1241,9 +1130,6 @@ export async function updateLocationClient(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Sube (o reemplaza) la foto de la casa de un cliente y devuelve su
-// dirección. Errores: SIN-SESION, CLIENTE-NO-ENCONTRADO, IMAGEN-INVALIDA,
-// CONEXION, ERROR-SERVIDOR.
 export async function uploadPhotoClient(
   id: string,
   file: File,
@@ -1272,7 +1158,6 @@ export async function uploadPhotoClient(
   throw new Error("ERROR-SERVIDOR");
 }
 
-// Quita la foto de la casa de un cliente.
 export async function removePhotoClient(id: string): Promise<void> {
   const { status } = await requestJson(`${API_URL}/clients/${id}/photo`, {
     method: "DELETE",

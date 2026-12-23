@@ -87,8 +87,6 @@ function Navbar() {
             {theme === "claro" ? "🌙" : "☀️"}
           </Button>
 
-          {/* Sólo en administración: el repartidor no puede volver a
-              habilitar el celular si cierra la sesión sin querer. */}
           {isAdmin(user) && (
             <Button
               variant="outline-primary"

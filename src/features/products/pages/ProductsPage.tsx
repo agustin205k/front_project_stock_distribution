@@ -25,7 +25,6 @@ const TYPES_IMAGE_ALLOWED = new Set([
   "image/webp",
 ]);
 
-// Nombre visible de cada asset para el selector del formulario.
 const LABEL_ASSET: Record<KeyDrawing, string> = {
   agua: "Agua",
   soda: "Soda",
@@ -53,8 +52,6 @@ type ProductApi = {
   asset?: string | null;
 };
 
-// Asset del producto: el que tiene cargado en el back si es un dibujo
-// conocido; si no, el que corresponde a su nombre.
 function assetOfProduct(product: Product): KeyDrawing {
   const asset = product.asset;
 
@@ -72,7 +69,6 @@ function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [productName, setProductName] = useState("");
   const [productPrice, setProductPrice] = useState("");
-  // "" = sin asset fijo (el dibujo se deduce del nombre).
   const [productAsset, setProductAsset] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -205,14 +201,10 @@ function Products() {
 
       const url = editing ? `${API_URL}/${editingId}` : API_URL;
 
-      // FormData para que el backend reciba también el campo "image".
-      // No se fija Content-Type: el navegador arma el boundary del multipart.
       const formData = new FormData();
       formData.append("name", name);
       formData.append("price", String(price));
 
-      // En la edición se manda siempre: un string vacío le pide al back
-      // que quite el asset y vuelva a deducirlo del nombre.
       if (productAsset || editing) {
         formData.append("asset", productAsset);
       }

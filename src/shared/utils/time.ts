@@ -1,4 +1,3 @@
-// Texto corto de cuánto pasó desde un momento ("hace 12 s", "hace 3 min").
 export function timeAgo(iso: string): string {
   const seconds = Math.max(
     0,

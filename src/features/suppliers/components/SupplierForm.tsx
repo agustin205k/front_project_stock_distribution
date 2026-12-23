@@ -5,7 +5,6 @@ import { normalizePhone } from "../../../shared/utils/phone";
 import type { Supplier, SupplierInput } from "../api/suppliers.api";
 
 type SupplierFormProps = {
-  // Con proveedor lo edita; sin él, da de alta uno nuevo.
   supplier: Supplier | null;
   onSave: (input: SupplierInput) => Promise<void>;
 };
@@ -25,7 +24,6 @@ function SupplierForm({ supplier, onSave }: SupplierFormProps) {
   async function save(event: FormEvent) {
     event.preventDefault();
 
-    // El teléfono es opcional, pero si se escribe tiene que ser válido.
     if (phone.trim() && !normalizePhone(phone)) {
       setError(
         "El teléfono no es válido: escribí característica y número, como 381 412-3456",

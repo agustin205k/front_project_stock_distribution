@@ -2,7 +2,6 @@ import { request } from "../../../shared/api/request";
 
 export type TransferAlias = { _id: string; alias: string; holder?: string };
 
-// Lo que entró a un alias en un día, en pesos. alias null: no se indicó.
 export type TransferIncome = {
   alias: string | null;
   date: string;

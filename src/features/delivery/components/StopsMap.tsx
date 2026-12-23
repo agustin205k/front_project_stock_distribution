@@ -25,25 +25,18 @@ export type Stop = {
   name: string;
   address: string;
   status: StatusStop;
-  // La primera parada que todavía no se atendió.
   next?: boolean;
-  // Foto de la casa (si el cliente la tiene): ayuda a reconocerla.
   photoUrl?: string;
-  // Sólo en el historial: si el GPS del camión pasó cerca de esta parada
-  // (undefined cuando no hay recorrido de GPS para ese reparto).
   stepGps?: boolean;
-  // null si el cliente todavía no tiene ubicación marcada.
   position: Location | null;
 };
 
 export type GpsPosition = {
   position: Location;
-  // Momento de la última señal, en formato ISO.
   recordedAt: string;
   speed: number | null;
 };
 
-// El dibujo del camión es el mismo de la demo.
 const ICON_TRUCK = divIcon({
   className: "pin-parada-contenedor",
   html: '<span class="camion-mapa"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M1 5h13v11H1zM15 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg>Camión</span>',
@@ -58,7 +51,6 @@ const LABEL: Record<StatusStop, string> = {
   "no-compra": "Hoy no compra",
 };
 
-// En el historial lo que quedó "pendiente" es un cliente que no se visitó.
 const LABEL_HISTORY: Record<StatusStop, string> = {
   ...LABEL,
   pendiente: "No se visitó",
@@ -71,20 +63,14 @@ const ORDER_STATUSES: StatusStop[] = [
   "no-compra",
 ];
 
-// El número del orden se ve siempre; el estado lo dice el color.
 function symbolOf(stop: Stop): string {
   return String(stop.number);
 }
 
-// Clase de color del pin. En el historial, el cliente que no se visitó
-// se marca en rojo para que se note.
 function classOf(status: StatusStop, history: boolean): string {
   return status === "pendiente" && history ? "no-visitado" : status;
 }
 
-// Encuadra el mapa para que entren todos los puntos. Sólo se vuelve a
-// encuadrar cuando cambian las posiciones, no con cada actualización de
-// estado (así no se pierde el zoom que hizo el usuario).
 function Frame({ pointsKey }: { pointsKey: string }) {
   const map = useMap();
 
@@ -102,15 +88,9 @@ function Frame({ pointsKey }: { pointsKey: string }) {
 type MapStopsProps = {
   stops: Stop[];
   truck?: GpsPosition | null;
-  // Puntos por los que pasó el camión, del más viejo al más nuevo.
   route?: Location[];
-  // Modo historial: se muestra cómo quedó un reparto ya hecho (orden en
-  // que se visitó, clientes que no se visitaron, recorrido del GPS).
   history?: boolean;
-  // Mapa más bajo, para pantallas donde la lista es lo importante.
   height?: "normal" | "bajo";
-  // Encuadra el mapa sobre el camión (si hay señal) en vez de sobre todas
-  // las paradas.
   followTruck?: boolean;
 };
 
@@ -127,8 +107,6 @@ function MapStops({
       stop.position !== null,
   );
 
-  // Para encuadrar: las paradas y, en el historial, también el recorrido
-  // (se toman unos 200 puntos del recorrido para no trabajar de más).
   const step = Math.max(1, Math.ceil(route.length / 200));
   const pointsFrame: Location[] =
     followTruck && truck
@@ -148,10 +126,6 @@ function MapStops({
   const toDo = withPosition.filter((stop) => !isServed(stop));
   const lastServed = served.at(-1);
 
-  // Ruta planeada: sale de la planta y recorre las paradas en el orden de
-  // los números, con o sin camión. Lo que ya se atendió va en gris; lo que
-  // falta va en azul, desde el camión (si hay señal) o desde la última
-  // parada atendida.
   const routeDone: Location[] =
     served.length > 0
       ? [PLANT, ...served.map((stop) => stop.position)]
@@ -165,8 +139,6 @@ function MapStops({
     ...toDo.map((stop) => stop.position),
   ];
 
-  // Historial: orden en que se visitó (planta y cada cliente visitado, en
-  // el orden de los números).
   const routeVisits: Location[] = [
     PLANT,
     ...withPosition
@@ -179,8 +151,6 @@ function MapStops({
   const icons: Record<string, ReturnType<typeof divIcon>> = {};
 
   for (const stop of withPosition) {
-    // El contenido sale sólo de símbolos y números fijos, nunca de texto
-    // de clientes.
     icons[stop.id] = divIcon({
       className: "pin-parada-contenedor",
       html: `<span class="pin-parada pin-${classOf(stop.status, history)}${stop.next ? " pin-siguiente" : ""}">${symbolOf(stop)}</span>`,

@@ -12,12 +12,8 @@ import "leaflet/dist/leaflet.css";
 
 export type Location = [number, number];
 
-// Planta (Tafí Viejo): punto de partida del mapa cuando el cliente todavía
-// no tiene ubicación.
 const CENTER_TO_DEFAULT: Location = [-26.74, -65.256];
 
-// Pin propio (un círculo con borde): evita depender de las imágenes por
-// defecto de Leaflet, que el empaquetador no encuentra solas.
 const ICON_PIN = divIcon({
   className: "pin-mapa",
   html: "<span></span>",
@@ -25,7 +21,6 @@ const ICON_PIN = divIcon({
   iconAnchor: [14, 14],
 });
 
-// Precisión (en metros) a partir de la cual avisamos que la señal es floja.
 const PRECISION_WRITE_OFF_M = 50;
 
 type ClicksProps = {
@@ -48,8 +43,6 @@ function Clicks({ enabled, onChoose }: ClicksProps) {
   return null;
 }
 
-// Lleva el mapa hasta un punto cuando se toma la ubicación del GPS. Sólo
-// se mueve cuando llega un destino nuevo, no con cada toque en el mapa.
 function GoA({ destination }: { destination: Location | null }) {
   const map = useMap();
 
@@ -66,7 +59,6 @@ type SelectorLocationProps = {
   value: Location | null;
   onChange: (location: Location | null) => void;
   disabled?: boolean;
-  // Mapa más bajo, para formularios compactos.
   compact?: boolean;
 };
 
@@ -80,8 +72,6 @@ function SelectorLocation({
   const [notice, setNotice] = useState("");
   const [destination, setDestination] = useState<Location | null>(null);
 
-  // "Estoy en el punto": toma la posición del GPS del celular, para usarla
-  // cuando se está parado frente a la casa del cliente.
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
       setNotice("Este aparato no tiene GPS.");

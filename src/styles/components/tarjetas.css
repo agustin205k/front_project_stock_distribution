@@ -1,9 +1,3 @@
-/* ========================================
-   TARJETAS TÁCTILES (estilo de la demo)
-   Cantidades con − / + y opciones en botones grandes,
-   pensadas para usar con el dedo en el reparto.
-   ======================================== */
-
 .tarjetas-grilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -133,8 +127,6 @@
   border-radius: 8px;
 }
 
-/* Opciones grandes (en lugar de un select) */
-
 .opciones-grandes {
   margin: 0 0 14px;
   padding: 0;
@@ -196,8 +188,6 @@
   outline-offset: 2px;
 }
 
-/* Modo oscuro */
-
 html[data-theme="oscuro"] .tarjeta-cant.activa {
   background-color: #2a2a14;
 }
@@ -223,8 +213,6 @@ html[data-theme="oscuro"] .opciones-grandes input:checked + span {
   }
 }
 
-/* Número grande en tarjetas de sólo lectura (envases del cliente) */
-
 .tarjeta-cant-numero {
   margin-top: 4px;
   color: var(--noche);
@@ -237,8 +225,6 @@ html[data-theme="oscuro"] .opciones-grandes input:checked + span {
 html[data-theme="oscuro"] .tarjeta-cant-numero {
   color: var(--texto);
 }
-
-/* Botones de acción con ícono */
 
 .icono {
   width: 26px;
@@ -285,8 +271,6 @@ html[data-theme="oscuro"] .tarjeta-cant-numero {
   color: var(--noche);
   background-color: var(--oro);
 }
-
-/* Días de la semana como botones */
 
 .dias-botones {
   display: grid;
@@ -336,8 +320,6 @@ html[data-theme="oscuro"] .dias-botones button[aria-pressed="true"] {
   color: #071d2b;
   background-color: #e7ca0a;
 }
-
-/* Productos como tarjetas (estilo de la demo) */
 
 .productos-grilla {
   display: grid;
@@ -404,8 +386,6 @@ html[data-theme="oscuro"] .dias-botones button[aria-pressed="true"] {
   flex: 1 1 auto;
 }
 
-/* Selector de asset del producto (modal de Productos) */
-
 .asset-opciones {
   display: flex;
   flex-wrap: wrap;
@@ -469,8 +449,6 @@ html[data-theme="oscuro"] .asset-opcion.activa {
   background-color: #2a2a14;
 }
 
-/* Clientes como tarjetas (pantalla Clientes) */
-
 .clientes-grilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -514,8 +492,6 @@ html[data-theme="oscuro"] .asset-opcion.activa {
   border-radius: 10px;
   font-size: 13px;
 }
-
-/* Listas de movimientos y visitas como tarjetas */
 
 .movimientos-lista {
   display: flex;
@@ -572,8 +548,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   color: #5fd068;
 }
 
-/* Barra inferior fija con el total y el botón principal */
-
 .barra-total {
   position: sticky;
   bottom: 0;
@@ -604,8 +578,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   line-height: 1.1;
 }
 
-/* Precio especial dentro de la tarjeta de un producto */
-
 .precio-especial-acciones {
   display: flex;
   flex-wrap: wrap;
@@ -629,8 +601,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   border: 2px solid var(--borde);
   border-radius: 10px;
 }
-
-/* Lista de clientes en cuadros chicos (como la demo) */
 
 .buscar-clientes {
   max-width: 460px;
@@ -697,8 +667,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   color: var(--rojo);
   font-weight: 700;
 }
-
-/* Formulario de cliente compacto */
 
 .form-compacto .form-label {
   margin-bottom: 2px;
@@ -785,8 +753,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   -webkit-appearance: none;
 }
 
-/* Foto de la casa del cliente */
-
 .selector-foto-marco {
   display: flex;
   align-items: center;
@@ -819,8 +785,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   object-fit: cover;
   border-radius: 14px;
 }
-
-/* Reparto en formato compacto */
 
 .cifras-chicas {
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
@@ -902,8 +866,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   }
 }
 
-/* Resumen final del reparto en formato compacto */
-
 .ventas-lista-chica {
   display: flex;
   flex-direction: column;
@@ -941,20 +903,14 @@ html[data-theme="oscuro"] .cifras dd.favor {
   vertical-align: middle;
 }
 
-/* Aviso cuando lo cargado a mano difiere del cálculo automático */
-
 .fila-llegada-nombre .llegada-corregido {
   color: var(--rojo);
   font-weight: 600;
 }
 
-/* Botón "Crear día" */
-
 .crear-dia {
   margin-top: 4px;
 }
-
-/* Productos: versión compacta */
 
 .productos-grilla {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -985,8 +941,6 @@ html[data-theme="oscuro"] .cifras dd.favor {
   padding: 2px 6px;
   font-size: 0.8rem;
 }
-
-/* Imagen del producto (la cargada en Productos) donde antes iba el dibujo */
 
 .imagen-producto {
   display: block;

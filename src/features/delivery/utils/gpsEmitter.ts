@@ -1,12 +1,3 @@
-// Emisor de GPS del camión: usa la ubicación del celular del repartidor y
-// envía la posición al servidor (POST /gps/posiciones) mientras hay un
-// reparto activo. Es un módulo único (no un componente) para que siga
-// enviando aunque el repartidor cambie de pantalla.
-//
-// Limitaciones conocidas: la geolocalización sólo funciona en HTTPS o en
-// localhost, y si se pierde la conexión las posiciones de ese momento no
-// se guardan (se reintenta con la señal siguiente, no hay cola).
-
 import { sendGpsPosition } from "../../../shared/api/api";
 
 export type StatusGps =
@@ -19,13 +10,9 @@ export type StatusGps =
 
 const KEY_ON = "agua-y-soda-gps-emite";
 
-// No se manda más seguido que esto, salvo que el camión se haya movido.
 const INTERVAL_MIN_MS = 10_000;
-// Si se movió al menos esto (en metros) se manda apenas pasa el intervalo.
 const DISTANCE_MIN_M = 15;
-// Parado: se manda igual cada tanto, para que se vea que sigue conectado.
 const HEARTBEAT_MS = 60_000;
-// Señales muy imprecisas ensucian el recorrido.
 const PRECISION_MAX_M = 200;
 
 let status: StatusGps = "apagado";
@@ -59,7 +46,6 @@ export function gpsAvailable(): boolean {
   return typeof navigator !== "undefined" && "geolocation" in navigator;
 }
 
-// Distancia en metros entre dos puntos (fórmula de haversine).
 function meters(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
@@ -85,7 +71,6 @@ async function requestLockScreen(): Promise<void> {
       lockScreen = await navigator.wakeLock.request("screen");
     }
   } catch {
-    // Mantener la pantalla encendida es opcional.
   }
 }
 
@@ -136,7 +121,6 @@ async function onReceivePosition(position: GeolocationPosition): Promise<void> {
     } else if (message === "SIN-SESION") {
       turnOffGps();
     } else {
-      // Sin conexión o error del servidor: se reintenta con la próxima señal.
       changeStatus("error");
     }
   } finally {
@@ -151,7 +135,6 @@ function onFail(error: GeolocationPositionError): void {
     return;
   }
 
-  // Señal perdida o tiempo agotado: se sigue esperando.
   changeStatus("buscando");
 }
 
@@ -178,7 +161,6 @@ export function turnOnGps(): void {
   try {
     localStorage.setItem(KEY_ON, "1");
   } catch {
-    // Sin localStorage sigue funcionando, pero no se reanuda al recargar.
   }
 
   lastEnviada = null;
@@ -198,19 +180,16 @@ export function turnOffGps(): void {
   try {
     localStorage.removeItem(KEY_ON);
   } catch {
-    // Nada que limpiar.
   }
 
   changeStatus("apagado");
 }
 
-// Al abrir o recargar la app: si el GPS estaba encendido, sigue enviando.
 export function resumeGpsSiCorresponde(): void {
   try {
     if (localStorage.getItem(KEY_ON) === "1") {
       start();
     }
   } catch {
-    // Sin localStorage no se puede saber: queda apagado.
   }
 }

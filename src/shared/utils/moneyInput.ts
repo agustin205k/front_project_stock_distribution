@@ -1,4 +1,3 @@
-// "30000.5" → "30.000,5"
 export function showMoney(value: string): string {
   if (!value) return "";
 
@@ -8,8 +7,6 @@ export function showMoney(value: string): string {
   return cents === undefined ? grouped : `${grouped},${cents}`;
 }
 
-// Lo escrito ("30.0000") → "300000". `previous` es lo que se veía antes: un
-// punto recién escrito al final es el decimal de los teclados sin coma.
 export function cleanMoney(text: string, previous: string): string {
   const isDecimalPoint = text === `${previous}.` && !previous.includes(",");
   const normalized = isDecimalPoint ? `${previous},` : text;

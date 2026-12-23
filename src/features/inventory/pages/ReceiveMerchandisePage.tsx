@@ -32,7 +32,6 @@ const MODES: Array<{ id: Mode; label: string }> = [
   { id: "compra", label: "Compra de envases" },
   { id: "llenado", label: "Llenado" },
   { id: "devolucion", label: "Devolución de cliente" },
-  // Sólo para administradores (el backend lo exige).
   { id: "baja", label: "Dar de baja" },
 ];
 
@@ -84,8 +83,6 @@ const SKUS_TO_MODE: Record<Mode, SkuStock[]> = {
   ],
 };
 
-// Valores reales de Cliente.diaHabitual (mismos que Clientes/Reparto).
-
 const SKUS: SkuStock[] = [
   "LL-12",
   "LL-20",
@@ -134,8 +131,6 @@ const FIELD_CONTAINER: Partial<Record<SkuStock, ContainerField>> = {
   "DSP-FRI": "hotColdDispenser",
 };
 
-// La ficha siempre muestra los 5 contadores; el marker "← se recibe"
-// señala sólo el que corresponde al SKU elegido (CAMPO_ENVASE).
 const CONTAINERS_CLIENT: Array<{ field: ContainerField; label: string }> = [
   { field: "containers12L", label: "Bidón 12 L" },
   { field: "containers20L", label: "Bidón 20 L" },
@@ -144,9 +139,6 @@ const CONTAINERS_CLIENT: Array<{ field: ContainerField; label: string }> = [
   { field: "hotColdDispenser", label: "Dispenser frío/calor" },
 ];
 
-// Normaliza para comparar búsquedas con nombres: minúsculas, sin acentos,
-// sin espacios duros (NBSP) ni invisibles (zero-width) y con espacios
-// internos colapsados — así "BÍANCA\u00A0  Martina" encuentra "Bianca martina".
 function normalizeText(text: string): string {
   return text
     .toLowerCase()
@@ -157,8 +149,6 @@ function normalizeText(text: string): string {
     .trim();
 }
 
-// En devolución, los dispensers usan el movimiento reservado
-// "devolucion-dispenser"; los envases vacíos siguen en "recepcion-vacio".
 function typeOfMovement(mode: Mode, skuChosen: SkuStock): StockMovementType {
   if (mode === "devolucion" && skuChosen.startsWith("DSP-")) {
     return "devolucion-dispenser";
@@ -167,8 +157,6 @@ function typeOfMovement(mode: Mode, skuChosen: SkuStock): StockMovementType {
   return TYPE_TO_MODE[mode];
 }
 
-// Un UUID por intento de guardado: si el request se reintenta, el
-// backend devuelve el movimiento ya registrado en lugar de duplicarlo.
 function createRequestId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -206,7 +194,6 @@ function EnterMerchandise() {
   const [errorStock, setErrorStock] = useState("");
 
   const [clients, setClients] = useState<ClientApi[]>([]);
-  // Días de reparto: los de siempre, los creados y los de algún cliente.
   const { days: DAYS } = useDays(clients.map((client) => client.usualDay));
   const [loadingClients, setLoadingClients] = useState(true);
   const [errorClients, setErrorClients] = useState("");
@@ -265,7 +252,6 @@ function EnterMerchandise() {
     )
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-  // Las bajas las puede registrar sólo un administrador.
   const modesVisible = isAdmin(getUser())
     ? MODES
     : MODES.filter((option) => option.id !== "baja");
@@ -299,8 +285,6 @@ function EnterMerchandise() {
         type: typeOfMovement(mode, sku),
         sku,
         quantity: quantityNumerica,
-        // En una baja el motivo es obligatorio: se elige uno y, si hace
-        // falta, se aclara en la nota.
         reason:
           mode === "baja"
             ? note.trim()
@@ -313,8 +297,6 @@ function EnterMerchandise() {
         clientId: mode === "devolucion" ? clientId : undefined,
       });
 
-      // Un reintento devuelve lo que ya se había guardado, que puede no ser
-      // la cantidad que se escribió después.
       const savedQuantity = Math.abs(
         result.movements[0]?.quantity ?? quantityNumerica,
       );

@@ -11,14 +11,12 @@ type ClientSearchProps = {
 
 const MAX_RESULTS = 6;
 
-// Sin mayúsculas ni acentos: "cordoba" encuentra a "Córdoba".
 const plain = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-// Buscador de clientes: a medida que se escribe van apareciendo.
 function ClientSearch({ clients, value, onChange, disabled }: ClientSearchProps) {
   const [text, setText] = useState("");
   const words = plain(text).split(/\s+/).filter(Boolean);

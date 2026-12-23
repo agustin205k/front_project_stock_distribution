@@ -19,11 +19,9 @@ import {
 import OrderCards from "../components/OrderCards";
 import OrderForm from "../components/OrderForm";
 
-// Cada cuánto se buscan pedidos nuevos.
 const REFRESH_MS = 30_000;
 
 function Orders() {
-  // Reparto acepta o rechaza; cargar un pedido a mano es de administración.
   const admin = isAdmin(getUser());
   const [orders, setOrders] = useState<Order[]>([]);
   const [clients, setClients] = useState<OrderClient[]>([]);
@@ -84,7 +82,6 @@ function Orders() {
     try {
       await changeOrderStatus(order._id, status);
       if (status === "ENTREGADO") {
-        // El pedido no genera la venta: se carga aparte.
         setMessage(
           "Pedido entregado. Si todavía no cargaste la venta, hacelo en Ventas.",
         );
