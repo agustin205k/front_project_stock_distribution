@@ -2,19 +2,14 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { Button } from "react-bootstrap";
 
 type SelectorPhotoProps = {
-  // Foto que el cliente ya tiene guardada (si tiene).
   photoCurrent: string | null;
-  // Foto nueva elegida y todavía sin subir.
   file: File | null;
   onChoose: (file: File | null) => void;
-  // Marca la foto actual para quitarla al guardar.
   remove: boolean;
   onRemove: (remove: boolean) => void;
   disabled?: boolean;
 };
 
-// Para sacar (o elegir) una foto de la casa del cliente. En el celular el
-// navegador ofrece la cámara o la galería.
 function SelectorPhoto({
   photoCurrent,
   file,
@@ -29,7 +24,6 @@ function SelectorPhoto({
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
 
-    // Se limpia para poder volver a elegir el mismo archivo.
     event.target.value = "";
 
     if (!chosen) return;
@@ -43,7 +37,6 @@ function SelectorPhoto({
     onRemove(false);
   }
 
-  // Lo que se ve: la foto nueva, si no la guardada (salvo que se quite).
   const shown = file
     ? viewPreview
     : photoCurrent && !remove

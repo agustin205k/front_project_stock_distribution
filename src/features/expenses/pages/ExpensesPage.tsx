@@ -37,9 +37,7 @@ function Expenses() {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    // El campo de mes se puede vaciar: ahí no hay nada que pedir.
     if (!month) return;
-    // Al cambiar rápido de mes, sólo cuenta la última respuesta.
     let live = true;
 
     Promise.all([getExpenses(month), getMonthlyResult(month)])
@@ -64,7 +62,6 @@ function Expenses() {
   async function save(input: ExpenseInput) {
     await createExpense(input);
     setCreating(false);
-    // El gasto se guarda con la fecha de hoy: se vuelve al mes actual.
     setMonth(currentMonth());
     reload();
   }

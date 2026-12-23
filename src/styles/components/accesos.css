@@ -1,8 +1,3 @@
-/* ========================================
-   GRILLA DE ACCESOS CON ÍCONOS (estilo de la demo)
-   Reemplaza a los links de la barra superior.
-   ======================================== */
-
 .grilla-accesos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -54,8 +49,6 @@ html[data-theme="oscuro"] .grilla-accesos a[aria-current] {
   background-color: #e7ca0a;
 }
 
-/* En celular y tablet: una sola fila que se desliza hacia los costados */
-
 @media (max-width: 1000px) {
   .grilla-accesos {
     display: flex;
@@ -68,8 +61,6 @@ html[data-theme="oscuro"] .grilla-accesos a[aria-current] {
     flex: 0 0 92px;
   }
 }
-
-/* Barra superior: marca a la izquierda, tema y salir a la derecha */
 
 .navbar-azahares .navbar-acciones {
   display: flex;

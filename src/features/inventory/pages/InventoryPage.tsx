@@ -75,7 +75,6 @@ type PaymentMethodTotals = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
-  // Deudas de otros días cobradas durante el reparto (ya en collectedToday).
   debtCollected?: number;
 };
 
@@ -86,21 +85,17 @@ type RecordHistoryDelivery = {
   employee?: string;
   items: ItemHistoryDelivery[];
   saleTotal: number;
-  // Cierres viejos (anteriores a este campo) no lo tienen: se recalcula.
   paymentMethodTotals?: PaymentMethodTotals;
   hasDifferences: boolean;
   differenceReason?: string;
   differenceDetail?: string;
 };
 
-// Un reparto en el historial: sus visitas y, si existe, su cierre. Dos
-// repartos del mismo día son dos grupos distintos.
 type GroupDelivery = {
   key: string;
   date: string;
   visits: Visit[];
   delivery: RecordHistoryDelivery | null;
-  // Número del reparto dentro de su fecha (1 = el primero) y cuántos hubo.
   number: number;
   deliveriesOfDate: number;
 };
@@ -140,9 +135,6 @@ function formatDate(date: string) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-// Respaldo para cierres guardados sin totalesMedioPago: se recalcula con
-// las visitas de la fecha (mismo criterio que ya usa Inventario para
-// totalFecha). Cada venta cuenta una sola vez.
 function totalesFromVisits(visits: Visit[]): PaymentMethodTotals {
   let cash = 0;
   let transfer = 0;
@@ -181,10 +173,6 @@ function totalesFromVisits(visits: Visit[]): PaymentMethodTotals {
   };
 }
 
-// Totales de un cierre guardado. Si el registro no tiene el campo
-// (cierres viejos), se recalcula con las visitas que coinciden con la
-// firma guardada en sus items; si ninguna coincide, con todas las de la
-// fecha (mismo criterio que ya usa Inventario para totalFecha).
 function totalesOfClosing(
   delivery: RecordHistoryDelivery,
   visitsOfDate: Visit[],
@@ -223,7 +211,6 @@ function namesLocals(): Record<string, string> {
   return names;
 }
 
-// Precios de lista de los productos (para reconocer los precios especiales).
 function pricesLocals(): Record<string, number> {
   const prices: Record<string, number> = {};
 
@@ -236,9 +223,6 @@ function pricesLocals(): Record<string, number> {
   return prices;
 }
 
-// Cierres de reparto: MongoDB es la fuente principal; los del
-// localStorage quedan como respaldo (cierres anteriores a esta versión o
-// pendientes de subir). Si un id está en ambos, gana el del servidor.
 function combineClosings(
   locals: RecordHistoryDelivery[],
   server: RecordHistoryDelivery[],
@@ -266,8 +250,6 @@ function Inventory() {
     loadData<Client>(CLIENTS_KEY),
   );
 
-  // Las ventas y los nombres salen del servidor: lo guardado en este
-  // dispositivo puede no tener lo que se cargó desde otro.
   useEffect(() => {
     let live = true;
 
@@ -289,7 +271,6 @@ function Inventory() {
       .then((list) => {
         if (!live) return;
 
-        // Se agregan a los locales, que conservan los clientes eliminados.
         setClients((current) => [
           ...list.map(({ _id, name, phone, address }) => ({
             id: _id,
@@ -301,7 +282,6 @@ function Inventory() {
         ]);
       })
       .catch(() => {
-        // Sin conexión: se usan los nombres guardados en este dispositivo.
       });
 
     return () => {
@@ -313,7 +293,6 @@ function Inventory() {
     Record<string, string>
   >(() => namesLocals());
 
-  // Cuentas de los clientes: de acá salen las deudas cobradas cada día.
   const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
 
   useEffect(() => {
@@ -324,7 +303,6 @@ function Inventory() {
         if (live) setAccounts(mergeMovements(api, loadAccounts()));
       })
       .catch(() => {
-        // Sin conexión: se usan los pagos guardados en este dispositivo.
       });
 
     return () => {
@@ -348,8 +326,6 @@ function Inventory() {
 
   const historyDeliveries = combineClosings(historyLocal, closingsServer);
 
-  // Días de reparto: los de siempre, los creados y los que ya tienen
-  // repartos o ventas (para no perder de vista un día con historial).
   const daysInUse: string[] = [
     ...historyDeliveries.map((delivery) => delivery.day),
     ...visits.map((visit) => visit.dayVisit),
@@ -421,7 +397,6 @@ function Inventory() {
           return next;
         });
       } catch {
-        // Si la API no responde, se conservan los nombres locales.
       }
     }
 
@@ -432,11 +407,6 @@ function Inventory() {
     };
   }, []);
 
-  // Una venta pertenece al día elegido si se guardó con ese día O si es de
-  // un reparto de ese día (misma fecha y firma que su cierre). Así no se
-  // pierden las ventas a clientes especiales guardadas con su propio día.
-  // Una firma que comparten varios cierres no se usa: no se sabría de
-  // cuál es.
   const deliveriesByKey = new Map<string, { day: string; quantity: number }>();
 
   for (const delivery of historyDeliveries) {
@@ -467,8 +437,6 @@ function Inventory() {
     })
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  // Un grupo por reparto: sus visitas se agrupan por fecha y firma; cada
-  // cierre se une al grupo de su misma firma.
   const groupsByKey = new Map<
     string,
     { date: string; visits: Visit[]; delivery: RecordHistoryDelivery | null }
@@ -504,9 +472,6 @@ function Inventory() {
     }
   }
 
-  // Cierres que no coinciden por firma (repartos viejos): se unen al único
-  // grupo de esa fecha que todavía no tiene cierre; si no hay uno solo,
-  // quedan como un reparto aparte.
   for (const closing of closingsNoGroup) {
     const candidates = [...groupsByKey.values()].filter(
       (group) => group.date === closing.date && !group.delivery,
@@ -523,7 +488,6 @@ function Inventory() {
     }
   }
 
-  // Del más nuevo al más viejo (el _id de MongoDB crece con el tiempo).
   const groupsSorted = [...groupsByKey.entries()]
     .map(([key, group]) => ({
       key,
@@ -590,7 +554,6 @@ function Inventory() {
     return namesProducts[key] ?? `Producto ${key}`;
   }
 
-  // Se cobró un precio distinto al de lista (cliente con precio especial).
   function isSpecialPrice(visit: Visit, productId: string): boolean {
     const list = pricesProducts[productId];
 
@@ -644,7 +607,6 @@ function Inventory() {
     }
   }
 
-  // Una boleta por cada venta de la lista, por número.
   function receiptsOf(list: Visit[]): Receipt[] {
     return list
       .filter((visit) => visit.status === "compro")
@@ -873,8 +835,6 @@ function Inventory() {
 
           const deliverySaved = group.delivery ?? undefined;
 
-          // Deudas de otros días que se cobraron ese día (aunque el cliente
-          // sea de otro día, el cobro cuenta el día en que se hizo).
           const debtPayments = accounts.filter(
             (movement) => movement.type === "pago" && movement.date === date,
           );
@@ -887,8 +847,6 @@ function Inventory() {
             ? totalesOfClosing(deliverySaved, visitsOfDate)
             : null;
 
-          // Los cierres guardados antes de registrar las deudas cobradas no
-          // las traen: se suman desde las cuentas para que no se pierdan.
           const totalesDelivery: PaymentMethodTotals | null = totalesBase
             ? totalesBase.debtCollected === undefined
               ? {

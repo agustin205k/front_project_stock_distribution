@@ -13,7 +13,6 @@ const TITLES: Record<Section, string> = {
   delivery: "Celular de reparto",
 };
 
-// Datos para ingresar a la app y a la administración.
 function AccountSettings({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<Section>("menu");
   const [message, setMessage] = useState("");

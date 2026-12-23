@@ -1,8 +1,3 @@
-/* ========================================
-   AZAHARES DEL TAFÍ
-   Estilos generales de la aplicación
-   ======================================== */
-
 :root {
   font-family: Asap, system-ui, "Segoe UI", Roboto, sans-serif;
   font-synthesis: none;
@@ -10,14 +5,12 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Colores de la marca */
   --azul-oscuro: #071d2b;
   --azul: #15618f;
   --azul-hover: #0f4c70;
   --celeste: #e3f3fa;
   --verde: #d6ed78;
 
-  /* Paleta ampliada de la marca */
   --noche: #071d2b;
   --flor: #0793cf;
   --verde-hoja: #107317;
@@ -28,15 +21,12 @@
   --crema: #fdf8d2;
   --rojo: #b42318;
 
-  /* Degradados del logo */
   --cielo: linear-gradient(100deg, #071d2b 35%, #15618f);
   --cerros: linear-gradient(90deg, #107317, #58a919 40%, #e7ca0a 75%, #0793cf);
 
-  /* Letras */
   --letra: Asap, system-ui, "Segoe UI", Roboto, sans-serif;
   --titulo: Sansita, Georgia, serif;
 
-  /* Colores de la interfaz */
   --texto: #0d1f2a;
   --texto-secundario: #506672;
   --fondo: #ffffff;
@@ -44,12 +34,10 @@
   --borde: #d8e4ea;
   --superficie-secundaria: #eef6fa;
 
-  /* Apariencia */
   --radio: 12px;
   --radio-grande: 20px;
   --sombra: 0 3px 12px rgba(7, 29, 43, 0.08);
 
-  /* Integración con Bootstrap */
   --bs-body-color: var(--texto);
   --bs-body-bg: var(--fondo);
   --bs-secondary-color: var(--texto-secundario);

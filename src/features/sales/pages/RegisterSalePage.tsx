@@ -56,7 +56,6 @@ type StatusNavegacion = {
   modeClientsSpecial?: boolean;
 };
 
-// En localStorage conviven ids numéricos (legados) y ObjectIds string.
 type ClientSale = Omit<Client, "id"> & { id: string | number };
 
 type VisitSale = Omit<Visit, "clienteId"> & {
@@ -91,9 +90,6 @@ function adaptClientApi(clientApi: ClientApi): ClientSale {
   };
 }
 
-// Firma del reparto: misma fórmula que usa el backend y Ventas.
-
-// Visitas de este cliente en este reparto (misma clave que el backend).
 function visitsOfDelivery(
   list: Visit[],
   clientId: string,
@@ -108,8 +104,6 @@ function visitsOfDelivery(
   );
 }
 
-// Un UUID por intento de guardado: si el request se reintenta, el
-// backend devuelve la venta que ya creó en lugar de duplicarla.
 function createRequestId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -148,8 +142,6 @@ function messageErrorSaved(code: string, detail?: string): string {
   return detail || code || "No se pudo guardar la venta.";
 }
 
-// Si el primer intento se guardó pero la respuesta se perdió, el servidor
-// devuelve esa venta: puede no tener los datos que se cambiaron después.
 function matchesSent(sale: SaleApi, data: CreateSaleData): boolean {
   return (
     sale.status === data.status &&
@@ -200,22 +192,17 @@ function RegisterSale() {
   const [status, setStatus] = useState<VisitStatus>("compro");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("efectivo");
   const [transferAlias, setTransferAlias] = useState("");
-  // Una compra se carga en dos pasos: lo que se vende y los envases que
-  // devuelve el cliente.
   const [step, setStep] = useState<"venta" | "envases">("venta");
   const [returned, setReturned] = useState(NO_CONTAINERS);
-  // Edición del precio especial de un producto (un producto a la vez).
   const [editingPrice, setEditingPrice] = useState<string | null>(null);
   const [priceNew, setPriceNew] = useState("");
   const [savingPrice, setSavingPrice] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Visitas de este cliente en este reparto (para editar o agregar otra).
   const [visitsDelivery, setVisitsDelivery] = useState<VisitSale[]>([]);
   const [visitAEdit, setVisitAEdit] = useState<VisitSale | null>(
     null,
   );
-  // Un UUID por intento de guardado (idempotencia en el backend).
   const [requestId, setRequestId] = useState(createRequestId);
   const prefillVisit = useRef(false);
 
@@ -246,9 +233,6 @@ function RegisterSale() {
     };
   }, [client, clientId]);
 
-  // Visitas que ya existen de este cliente en este reparto.
-  // Si hay una sin comprar (repasar / no estaba / no compró), la
-  // pantalla pasa en modo edición: se actualiza esa misma visita.
   useEffect(() => {
     if (!clientId) return;
 
@@ -298,7 +282,6 @@ function RegisterSale() {
         );
       })
       .catch(() => {
-        // Sin respuesta del servidor: se conserva el espejo local.
       });
 
     return () => {
@@ -306,8 +289,6 @@ function RegisterSale() {
     };
   }, [clientId, dateVisit, signatureDelivery]);
 
-  // Si el backend rechazó la creación porque ya había una visita
-  // pendiente, se carga esa visita para poder actualizarla.
   function reloadVisitPending() {
     setStep("venta");
     if (!clientId) return;
@@ -343,7 +324,6 @@ function RegisterSale() {
         }
       })
       .catch(() => {
-        // Sin respuesta del servidor: queda el aviso en pantalla.
       });
   }
 
@@ -375,10 +355,6 @@ function RegisterSale() {
     setMessage("");
   }
 
-  // Guarda (o quita, con null) el precio especial de este cliente para un
-  // producto. Queda guardado en el cliente: las próximas ventas lo usan
-  // solas hasta que se lo quite. Se guarda ANTES de la venta porque el
-  // servidor calcula el total con el precio que tiene el cliente.
   async function saveSpecialPrice(
     productId: string,
     price: number | null,
@@ -484,8 +460,6 @@ function RegisterSale() {
         return;
       }
 
-      // Se descuenta lo que ya se vendió en este reparto (de cualquier
-      // cliente, incluido este: puede haber una compra anterior).
       const soldInDelivery = visitsPrevious
         .filter(
           (visit) =>
@@ -527,9 +501,6 @@ function RegisterSale() {
       return sum + quantity * price;
     }, 0);
 
-    // El pago es automático: efectivo y transferencia cancelan el total y
-    // fiado deja todo a deber (el cobro se registra después en "Cobrar
-    // deuda"). El backend aplica la misma regla.
     const payment = status === "compro" && paymentMethod !== "fiado" ? total : 0;
 
     const productsSale =
@@ -545,9 +516,6 @@ function RegisterSale() {
     const data: CreateSaleData = {
       clientId: String(client.id),
       date,
-      // Día del reparto (no el día de la semana de la fecha ni el habitual
-      // del cliente): así una venta a un cliente especial queda en el
-      // mismo día que el resto de su reparto.
       day: dayActive,
       type: visitType,
       deliverySignature: signatureDelivery,
@@ -574,8 +542,6 @@ function RegisterSale() {
     setSaving(true);
 
     try {
-      // Si hay una visita pendiente se actualiza esa misma; si no,
-      // se crea una venta nueva (puede ser la segunda del reparto).
       const sale =
         modeEdition && visitAEdit
           ? await updateSale(String(visitAEdit._id), data)
@@ -587,7 +553,6 @@ function RegisterSale() {
         const locals = loadVisits();
         const keyNew = keyVisit(newVisit);
 
-        // Se reemplaza sólo la visita guardada: las demás se conservan.
         const kept = locals.filter(
           (visit) => keyVisit(visit) !== keyNew,
         );
@@ -598,8 +563,6 @@ function RegisterSale() {
           const movements: MovementSale[] = loadAccounts();
           const newMovements: MovementSale[] = [];
 
-          // Una referencia por venta: así dos compras del mismo reparto
-          // no comparten ids de movimiento en la cuenta.
           const referenceBase = `${sale.clientId}-${sale.date}-${sale.deliverySignature}`;
           const reference = sale._id
             ? `${referenceBase}-${sale._id}`
@@ -652,7 +615,6 @@ function RegisterSale() {
             });
           }
 
-          // Nunca se duplica un movimiento que ya exista.
           const idsExistentes = new Set(
             movements.map((movement) => movement.id),
           );
@@ -663,7 +625,6 @@ function RegisterSale() {
           saveList(ACCOUNTS_KEY, [...movements, ...toAdd]);
         }
       } catch {
-        // Si el espejo falla, la venta ya quedó guardada en el servidor.
       }
 
       if (!modeEdition && !matchesSent(sale, data)) {
@@ -690,14 +651,10 @@ function RegisterSale() {
       setMessage(messageErrorSaved(code, detail));
       setSaving(false);
 
-      // El backend detectó una visita sin comprar: se carga para
-      // que la pantalla pase en modo edición.
       if (code === "VISITA-PENDIENTE-DE-ACTUALIZAR") {
         reloadVisitPending();
       }
 
-      // El intento anterior ya se había guardado con otros datos: se empieza
-      // una venta nueva, porque con la misma clave se rechazaría siempre.
       if (code === "SOLICITUD-ID-CONFLICTO") {
         setRequestId(createRequestId());
         setQuantities({});

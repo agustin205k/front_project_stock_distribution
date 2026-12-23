@@ -2,9 +2,6 @@ import { useEffect, useState } from "react";
 import { API_URL, fetchAuth } from "../api/api";
 import { KEY_DRAWINGS, type KeyDrawing } from "./drawings";
 
-// Imagen que cada producto tiene en Cloudinary (la que se carga en la
-// pantalla Productos) y el asset SVG elegido para ese producto. Sólo se
-// lee: acá no se edita ni se elimina nada.
 type EntryImage = {
   id: string;
   name: string;
@@ -19,8 +16,6 @@ type ProductImageApi = {
   asset?: string | null;
 };
 
-// La lista se reutiliza unos segundos para no pedirla una vez por cada
-// imagen que se muestra.
 const VALIDITY_MS = 30_000;
 
 let inCache: Promise<EntryImage[]> | null = null;
@@ -69,7 +64,6 @@ function findEntry(
   );
 }
 
-// La lista de productos, compartida por los dos hooks de abajo.
 function useImagesList(): EntryImage[] {
   const [list, setList] = useState<EntryImage[]>([]);
 
@@ -88,8 +82,6 @@ function useImagesList(): EntryImage[] {
   return list;
 }
 
-// Devuelve una función que da la imagen de un producto (por id o, si no
-// hay, por nombre), o null si no tiene imagen cargada.
 export function useImagesProducts(): (
   id: string | number | undefined,
   name: string,
@@ -99,9 +91,6 @@ export function useImagesProducts(): (
   return (id, name) => findEntry(list, id, name)?.imageUrl ?? null;
 }
 
-// Devuelve una función que da el asset SVG que el producto tiene cargado
-// en el back. Si no tiene (o no es un dibujo conocido) devuelve null y
-// el que lo usa cae en chooseDrawing(name).
 export function useAssetsProducts(): (
   id: string | number | undefined,
   name: string,

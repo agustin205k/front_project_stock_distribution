@@ -8,7 +8,6 @@ import {
   type StatementDocument,
 } from "../utils/statementPdf";
 
-// Tabla de cuenta corriente con Debe, Haber y Saldo, y sus botones de PDF.
 function AccountStatement(props: StatementDocument) {
   const { lines, debit, credit, balance } = props.statement;
   const [working, setWorking] = useState(false);

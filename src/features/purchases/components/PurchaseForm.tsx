@@ -29,7 +29,6 @@ function PurchaseForm({ suppliers, products, onSave }: PurchaseFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Cada producto va una sola vez por compra.
   const available = products.filter(
     (product) => !lines.some((line) => line.product._id === product._id),
   );

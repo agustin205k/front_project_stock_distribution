@@ -34,7 +34,6 @@ function ContainersClient() {
   }
 
   function returnASales() {
-    // Durante un reparto se vuelve al reparto, no a la pantalla Ventas.
     const { integrated } = (location.state ?? {}) as { integrated?: boolean };
 
     navigate(integrated ? "/delivery" : "/sales", {
@@ -63,7 +62,6 @@ function ContainersClient() {
         setClient(adaptClientApi(clientApi));
       })
       .catch((errorApi: Error) => {
-        // Si la API no responde, se conserva el espejo local.
         if (!live || errorApi.message === "CLIENTE-NO-ENCONTRADO") return;
 
         setError(

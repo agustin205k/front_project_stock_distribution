@@ -1,12 +1,10 @@
 import { normalizePhone } from "./phone";
 
-// La librería pesa: se baja recién cuando se abre una pantalla con PDF.
 export const loadPdfLibrary = () =>
   Promise.all([import("jspdf"), import("jspdf-autotable")]);
 
 export function preparePdf(): void {
   loadPdfLibrary().catch(() => {
-    // Sin conexión: se vuelve a intentar al tocar el botón.
   });
 }
 
@@ -28,17 +26,12 @@ export function downloadPdf(file: File): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-// En el celular abre el menú de compartir con el PDF adjunto (ahí se elige
-// WhatsApp). En la computadora WhatsApp no deja adjuntar desde otra página:
-// se descarga el PDF y se abre el chat (sin teléfono, WhatsApp pide elegir el
-// contacto). Devuelve qué falta hacer, si algo falta.
 export async function sendPdf(
   create: () => Promise<File>,
   text: string,
   phoneText = "",
 ): Promise<string> {
   const isPhone = window.matchMedia("(pointer: coarse)").matches;
-  // La pestaña se abre antes de esperar nada: si no, el navegador la bloquea.
   const chat = isPhone ? null : window.open("", "_blank");
 
   try {
@@ -59,7 +52,6 @@ export async function sendPdf(
     return "El PDF quedó descargado: adjuntalo en el chat de WhatsApp que se abrió.";
   } catch (error) {
     chat?.close();
-    // Cerró el menú de compartir sin mandar nada.
     if (error instanceof DOMException && error.name === "AbortError") return "";
     throw error;
   }

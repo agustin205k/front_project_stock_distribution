@@ -20,21 +20,14 @@ type VisitMap = {
 };
 
 type MapHistoryProps = {
-  // Cierre del reparto (si existe): su id es la clave con la que se guardó
-  // el recorrido del GPS, y sus items sirven para reconocer sus visitas.
   delivery: {
     id: string;
     items: Array<{ productId: string | number; outgoing: number }>;
   } | null;
   day: string;
-  // Visitas de esa fecha y ese día de reparto.
   visits: VisitMap[];
 };
 
-// Los clientes se reutilizan sólo unos segundos (para no pedirlos de nuevo
-// al abrir varios repartos seguidos). Pasado ese tiempo se vuelven a pedir:
-// así un cliente nuevo o una ubicación recién marcada (por ejemplo, un
-// cliente especial del reparto) aparecen en el mapa.
 const VALIDITY_CLIENTS_MS = 10_000;
 
 let clientsInCache: Promise<ClientApi[]> | null = null;
@@ -61,7 +54,6 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
   const [clients, setClients] = useState<ClientApi[] | null>(null);
   const [errorClients, setErrorClients] = useState("");
   const [route, setRoute] = useState<GpsPositionApi[]>([]);
-  // Sin cierre no hay clave con la que buscar el recorrido.
   const [routeReady, setRouteReady] = useState(deliveryId === null);
 
   useEffect(() => {
@@ -92,7 +84,6 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
         if (active) setRoute(result.positions);
       })
       .catch(() => {
-        // Sin recorrido de GPS: el mapa muestra igual los clientes.
       })
       .finally(() => {
         if (active) setRouteReady(true);
@@ -116,8 +107,6 @@ function MapHistory({ delivery, day, visits }: MapHistoryProps) {
     );
   }
 
-  // Si el cierre se reconoce, sólo cuentan las visitas de ese reparto; si
-  // no, todas las de la fecha (como hace el resto de la pantalla).
   const signature = delivery ? signatureOfClosing(delivery.id, delivery.items) : "";
   const ofDelivery = signature
     ? visits.filter((visit) => visit.deliverySignature === signature)

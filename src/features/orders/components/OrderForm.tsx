@@ -34,7 +34,6 @@ function OrderForm({ clients, products, onSave }: OrderFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // El precio definitivo lo pone el servidor; acá se muestra el mismo.
   const priceOf = (product: OrderProduct) =>
     client?.specialPrices?.[product._id] ?? product.price;
   const lines = products

@@ -22,7 +22,6 @@ export type SupplierInput = {
 
 export type SupplierPaymentMethod = "EFECTIVO" | "TRANSFERENCIA";
 
-// Los importes de la cuenta vienen en centavos.
 export type SupplierMovement = {
   _id: string;
   type: "cargo" | "pago";
@@ -36,7 +35,6 @@ export type SupplierMovement = {
   date: string;
 };
 
-// Saldo positivo: se le debe al proveedor. Negativo: hay plata a favor.
 export type SupplierAccount = {
   purchasedCents: number;
   paidCents: number;

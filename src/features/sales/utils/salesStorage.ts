@@ -37,7 +37,6 @@ export type ProductDelivery = {
 };
 
 export type Visit = {
-  // Id de MongoDB. Las visitas viejas del espejo pueden no tenerlo.
   _id?: string;
   clientId: string | number;
   date: string;
@@ -46,7 +45,6 @@ export type Visit = {
   deliverySignature: string;
   status: VisitStatus;
   quantities: Record<string, number>;
-  // Lo realmente cobrado por producto (con precio especial si lo hubo).
   subtotals?: Record<string, number>;
   total: number;
   paymentMethod?: PaymentMethod;
@@ -56,7 +54,6 @@ export type Visit = {
   returnedContainers?: ReturnedContainers;
   receiptNumber?: number;
   createdAt?: string;
-  // Productos en texto: "Soda × 6, Bidón 20 L × 2".
   detail?: string;
 };
 
@@ -165,7 +162,6 @@ export function formatPrice(price: number): string {
   });
 }
 
-// Clave de la visita dentro de un reparto, sin el _id.
 export function baseVisit(visit: {
   clientId: string | number;
   date: string;
@@ -174,8 +170,6 @@ export function baseVisit(visit: {
   return `${String(visit.clientId)}|${visit.date}|${visit.deliverySignature}`;
 }
 
-// Clave única de una visita. Incluye el _id para que dos visitas del
-// mismo reparto no se pisen en el espejo de localStorage.
 export function keyVisit(visit: {
   clientId: string | number;
   date: string;
@@ -185,11 +179,6 @@ export function keyVisit(visit: {
   return `${baseVisit(visit)}|${visit._id ?? ""}`;
 }
 
-// Mezcla el espejo local con las visitas que vienen de la API.
-// - Para la misma visita (mismo _id) gana la de la API.
-// - Una entrada local sin _id sólo se descarta si la API trae una
-//   visita con la misma clave base (fue reemplazada por el servidor).
-// Nunca reemplaza la lista completa: conserva lo que sólo está local.
 export function combineVisits(
   locals: Visit[],
   remote: Visit[],
@@ -214,17 +203,6 @@ export function combineVisits(
   return [...result.values()];
 }
 
-// Deuda de las ventas fiadas que todavía no tienen movimiento en
-// CUENTAS_KEY. Misma fórmula que usaban Ventas y CobrarDeuda:
-//   Σ max(0, total − pagoInicial) de las ventas sin movimiento.
-//
-// Los movimientos viejos usaban la referencia
-// `clienteId-fecha-repartoFirma`: sólo puede corresponderle a la visita
-// más antigua de esa clave. Los nuevos usan
-// `clienteId-fecha-repartoFirma-_id`, uno por venta.
-//
-// Devuelve, por cada venta fiada, su movimiento de deuda (undefined si no
-// tiene). Las ventas que no son fiadas no aparecen.
 export function debtMovements(
   visits: Visit[],
   movements: AccountMovement[],
@@ -273,7 +251,6 @@ export function debtMovements(
     const registered = movements.find((movement) => {
       if (movement.type !== "deuda") return false;
 
-      // Movimiento nuevo: uno por venta (la referencia lleva el _id).
       if (
         visit._id &&
         movement.reference === `${referenceArrival}-${visit._id}`
@@ -281,7 +258,6 @@ export function debtMovements(
         return true;
       }
 
-      // Movimiento legado: sólo puede ser de la visita más antigua.
       if (
         movement.reference === referenceArrival &&
         oldestFirst.has(visit)
@@ -301,7 +277,6 @@ export function debtMovements(
   return result;
 }
 
-// Lo que quedó a deber en una venta fiada.
 export function debtOfVisit(visit: Visit): number {
   const saleTotal = Math.max(0, Number(visit.total) || 0);
   const initialPayment = Math.max(0, Number(visit.initialPayment) || 0);
@@ -330,9 +305,6 @@ export type BreakdownDebtClient = {
   balance: number;
 };
 
-// Desglose completo de la deuda de un cliente. Misma fórmula y mismo
-// orden de operandos que usaba CobrarDeuda (la referencia visual):
-//   saldo = max(0, (Σ deuda_movimientos + deudasFaltantes) − Σ pago_movimientos)
 export function breakdownDebtClient(
   visits: Visit[],
   movements: AccountMovement[],
@@ -364,15 +336,11 @@ export function breakdownDebtClient(
   const missing = debtsMissing(visitsClient, movementsClient);
 
   const totalDebt = debtMovements + missing;
-  // Se redondea a centavos: sin esto 100,1 + 200,2 da 300,29999… y el
-  // formulario de cobro no deja pagar el total.
   const balance = Math.max(0, Math.round((totalDebt - paid) * 100) / 100);
 
   return { debtMovements, paid, missing, totalDebt, balance };
 }
 
-// Saldo pendiente de un cliente. Lo usan la cartilla de Ventas, la
-// pantalla de Cobrar deuda y el Dashboard.
 export function calculateBalanceClient(
   visits: Visit[],
   movements: AccountMovement[],
@@ -381,8 +349,6 @@ export function calculateBalanceClient(
   return breakdownDebtClient(visits, movements, clientId).balance;
 }
 
-// Convierte una venta de la API en el formato Visita que usan las
-// pantallas de Ventas / Cobrar deuda / Dashboard.
 export function adaptSaleAVisit(sale: SaleApi): Visit {
   const quantities: Record<string, number> = {};
   const subtotals: Record<string, number> = {};
@@ -416,10 +382,6 @@ export function adaptSaleAVisit(sale: SaleApi): Visit {
   };
 }
 
-// Escribe la lista de clientes de la API en el espejo de
-// localStorage (CLIENTES_KEY), conservando los que sólo existen en
-// local. Así la pantalla de Cobrar deuda puede encontrar al cliente
-// al llegar por enlace profundo.
 export function mirrorClients(clientsApi: Client[]): void {
   try {
     const previous = loadClients();
@@ -429,18 +391,9 @@ export function mirrorClients(clientsApi: Client[]): void {
     );
     saveList(CLIENTS_KEY, [...clientsApi, ...kept]);
   } catch {
-    // Si el espejo falla, la pantalla sigue funcionando con la API.
   }
 }
 
-/* =============================================
-   Movimientos de cuenta: API ↔ local (sin doble conteo)
-   ============================================= */
-
-// Documento de la API → MovimientoCuenta (tipo local). `id` pasa a
-// ser el `_id` del servidor; `referencia` transporta la `claveUnica`
-// para poder deduplicar contra el espejo local. Los campos que la API
-// no trae usan defaults seguros.
 export function adaptMovementApi(
   doc: AccountMovementApi,
 ): AccountMovement {
@@ -458,12 +411,6 @@ export function adaptMovementApi(
   };
 }
 
-// Combina los movimientos de la API con los locales sin doble
-// conteo: gana la API; se descarta todo movimiento local que ya esté
-// representado por `_id` o por `claveUnica` (el espejo local guarda
-// la clave en `referencia`). Los movimientos históricos locales (sin
-// clave de intento) nunca colisionan: conservan sus referencias de
-// visita y se cuentan una sola vez. No escribe en localStorage.
 export function mergeMovements(
   api: AccountMovementApi[],
   locals: AccountMovement[],

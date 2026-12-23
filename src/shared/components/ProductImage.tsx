@@ -7,9 +7,6 @@ type ImageProductProps = {
   productId?: string | number;
 };
 
-// Muestra la imagen del producto (la de Productos). Si no tiene imagen,
-// el asset que tiene cargado en el back y, si tampoco, el dibujo que
-// corresponde a su nombre.
 function ImageProduct({ name, productId }: ImageProductProps) {
   const imageOf = useImagesProducts();
   const assetOf = useAssetsProducts();

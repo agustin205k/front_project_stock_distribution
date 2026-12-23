@@ -3,24 +3,18 @@ import { Form } from "react-bootstrap";
 import { cleanMoney, showMoney } from "../utils/moneyInput";
 
 type MoneyInputProps = {
-  // Importe como texto con punto decimal ("30000.5"), listo para Number().
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   required?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
-  // Al apretar Enter hace esto en lugar de enviar el formulario.
   onEnter?: () => void;
   "aria-label"?: string;
 };
 
-// Importe en pesos que muestra los puntos de miles mientras se escribe:
-// 30000 se ve 30.000. Los centavos van con coma.
 function MoneyInput({ value, onChange, placeholder = "0", onEnter, ...rest }: MoneyInputProps) {
   const input = useRef<HTMLInputElement>(null);
-  // Cuántos caracteres quedan a la derecha del cursor: al agregar un punto
-  // el cursor no tiene que saltar.
   const right = useRef<number | null>(null);
   const shown = showMoney(value);
 
