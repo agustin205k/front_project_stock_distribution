@@ -1,6 +1,5 @@
 import { request } from "../../../shared/api/request";
 
-// Todos los importes de la caja vienen en centavos.
 export type CashTotals = {
   cashTotalCents: number;
   transferTotalCents: number;
@@ -53,7 +52,6 @@ export function closeCash(
   return request(`/settlements/cash-registers/${id}/close`, "POST", input);
 }
 
-// Diferencia entre el efectivo contado y el que tenía que haber.
 export function differenceLabel(cents: number, amount: string): string {
   if (cents === 0) return "Sin diferencia";
   return `${cents < 0 ? "Faltan" : "Sobran"} ${amount}`;

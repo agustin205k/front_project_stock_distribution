@@ -8,7 +8,6 @@ type NewAliasProps = {
   onCancel: () => void;
 };
 
-// No usa <form>: se muestra adentro del formulario de la venta o del cobro.
 function NewAlias({ onCreated, onCancel }: NewAliasProps) {
   const [alias, setAlias] = useState("");
   const [holder, setHolder] = useState("");

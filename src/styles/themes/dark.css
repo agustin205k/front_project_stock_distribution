@@ -1,7 +1,3 @@
-/* ========================================
-   MODO OSCURO
-   ======================================== */
-
 :root[data-theme="oscuro"] {
   color-scheme: dark;
 
@@ -21,7 +17,6 @@
   --bs-body-bg-rgb: 38, 59, 76;
   --sombra: 0 3px 12px rgba(0, 0, 0, 0.2);
 
-  /* Variables de Bootstrap para los dos temas */
   --bs-body-color: var(--texto);
   --bs-body-bg: var(--fondo);
   --bs-secondary-color: var(--texto-secundario);
@@ -41,7 +36,6 @@
 
   --bs-white-rgb: 15, 37, 53;
 
-  /* Colores de Bootstrap legibles sobre fondo oscuro */
   --bs-primary: #55b9e8;
   --bs-primary-rgb: 85, 185, 232;
   --bs-success: #5fd068;
@@ -56,8 +50,6 @@
   --bs-dark-rgb: 237, 243, 248;
 }
 
-/* Fondo y textos generales */
-
 html[data-theme="oscuro"],
 html[data-theme="oscuro"] body,
 html[data-theme="oscuro"] #root,
@@ -66,8 +58,6 @@ html[data-theme="oscuro"] main {
   background-color: var(--fondo);
 }
 
-/* Textos de Bootstrap */
-
 html[data-theme="oscuro"] .text-dark,
 html[data-theme="oscuro"] .text-black,
 html[data-theme="oscuro"] .text-body,
@@ -75,8 +65,6 @@ html[data-theme="oscuro"] .text-body-secondary,
 html[data-theme="oscuro"] .text-secondary {
   color: var(--texto);
 }
-
-/* Títulos */
 
 html[data-theme="oscuro"] h1,
 html[data-theme="oscuro"] h2,
@@ -88,9 +76,6 @@ html[data-theme="oscuro"] .card-title {
   color: var(--azul-oscuro);
 }
 
-/* layout.css (se carga después de dark.css) pinta h1-h4 de main con
-   --agua-texto (#092b45), ilegible sobre fondo oscuro. Esta regla
-   gana por especificidad y unifica los títulos de las secciones. */
 html[data-theme="oscuro"] main.flex-grow-1 h1,
 html[data-theme="oscuro"] main.flex-grow-1 h2,
 html[data-theme="oscuro"] main.flex-grow-1 h3,
@@ -98,13 +83,9 @@ html[data-theme="oscuro"] main.flex-grow-1 h4 {
   color: #ffffff;
 }
 
-/* Lo mismo con los textos secundarios: agua.css los fija en un gris
-   oscuro pensado para fondo claro. */
 html[data-theme="oscuro"] main.flex-grow-1 {
   --agua-texto-secundario: var(--texto-secundario);
 }
-
-/* Navbar: conserva el azul de marca en ambos temas */
 
 html[data-theme="oscuro"] .navbar-azahares {
   color: #ffffff;
@@ -141,8 +122,6 @@ html[data-theme="oscuro"] .navbar-boton-salir:focus-visible {
   outline-offset: 2px;
 }
 
-/* Tarjetas */
-
 html[data-theme="oscuro"] .card {
   color: var(--texto);
   background-color: var(--blanco);
@@ -155,8 +134,6 @@ html[data-theme="oscuro"] .card-footer {
   background-color: #263b4c;
   border-color: var(--borde);
 }
-
-/* Formularios */
 
 html[data-theme="oscuro"] .form-label,
 html[data-theme="oscuro"] .form-check-label,
@@ -205,8 +182,6 @@ html[data-theme="oscuro"] .form-check-input:checked {
   background-color: #55b9e8;
   border-color: #55b9e8;
 }
-
-/* Botones */
 
 html[data-theme="oscuro"] .btn-primary {
   color: #10202c;
@@ -258,8 +233,6 @@ html[data-theme="oscuro"] main .btn-outline-secondary:focus-visible {
   border-color: #8295a6;
 }
 
-/* Tablas */
-
 html[data-theme="oscuro"] .table {
   --bs-table-color: var(--texto);
   --bs-table-bg: var(--blanco);
@@ -289,8 +262,6 @@ html[data-theme="oscuro"] .table-light td {
   background-color: #263b4c;
 }
 
-/* Listas */
-
 html[data-theme="oscuro"] .list-group-item {
   color: var(--texto);
   background-color: var(--blanco);
@@ -303,8 +274,6 @@ html[data-theme="oscuro"] .list-group-item-action:focus {
   background-color: #304557;
 }
 
-/* Fondos de Bootstrap */
-
 html[data-theme="oscuro"] .bg-body-tertiary,
 html[data-theme="oscuro"] .bg-body-secondary,
 html[data-theme="oscuro"] .bg-body,
@@ -313,8 +282,6 @@ html[data-theme="oscuro"] .bg-light {
   color: var(--texto);
   background-color: var(--blanco);
 }
-
-/* Alertas */
 
 html[data-theme="oscuro"] main .alert,
 html[data-theme="oscuro"] main .alert-info,
@@ -325,8 +292,6 @@ html[data-theme="oscuro"] main .alert-light {
   background-color: #263747;
   border-color: #526679;
 }
-
-/* Ventanas emergentes y menús */
 
 html[data-theme="oscuro"] .modal-content,
 html[data-theme="oscuro"] .offcanvas,
@@ -356,8 +321,6 @@ html[data-theme="oscuro"] .dropdown-item:focus {
   color: #ffffff;
   background-color: #304557;
 }
-
-/* Acordeones y contenido desplegable */
 
 html[data-theme="oscuro"] .accordion,
 html[data-theme="oscuro"] .accordion-item,
@@ -393,8 +356,6 @@ html[data-theme="oscuro"] .collapsing > .card {
   background-color: var(--blanco);
 }
 
-/* Enlaces dentro del contenido */
-
 html[data-theme="oscuro"] main a:not(.btn) {
   color: #8bd6fa;
 }
@@ -403,16 +364,10 @@ html[data-theme="oscuro"] main a:not(.btn):hover {
   color: #b5e6ff;
 }
 
-/* Separadores */
-
 html[data-theme="oscuro"] hr {
   color: #8295a6;
   border-color: #8295a6;
 }
-
-/* ========================================
-   VENTAS: TARJETAS DE CLIENTES
-   ======================================== */
 
 html[data-theme="oscuro"] main .ventas-cliente-card {
   color: var(--texto);
@@ -519,8 +474,6 @@ html[data-theme="oscuro"] .ventas-producto-salida {
   border-color: #46596b;
 }
 
-/* Correcciones de modo oscuro para la pantalla Clientes */
-
 html[data-theme="oscuro"] main .card-header.bg-body {
   --bs-bg-opacity: 1;
   color: var(--texto);
@@ -547,14 +500,12 @@ html[data-theme="oscuro"] main .card-header.bg-body .badge {
   color: #ffffff;
 }
 
-/* Listas de clientes y recorrido */
 html[data-theme="oscuro"] main .list-group-item {
   color: var(--texto);
   background-color: var(--blanco);
   border-color: var(--borde);
 }
 
-/* Selectores de día */
 html[data-theme="oscuro"] main .form-select,
 html[data-theme="oscuro"] main select,
 html[data-theme="oscuro"] main option {
@@ -562,21 +513,17 @@ html[data-theme="oscuro"] main option {
   background-color: #17232f;
 }
 
-/* Elementos de las listas de clientes y recorridos */
 html[data-theme="oscuro"] .list-group-item {
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
   border-color: var(--bs-border-color);
 }
 
-/* Selectores de día y otros campos de Clientes */
 html[data-theme="oscuro"] select,
 html[data-theme="oscuro"] option {
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
 }
-
-/* Mismo diseño en modo oscuro */
 
 html[data-theme="oscuro"] .navbar-azahares .navbar-boton-tema,
 html[data-theme="oscuro"] .navbar-azahares .navbar-boton-salir {
@@ -592,9 +539,6 @@ html[data-theme="oscuro"] .navbar-azahares .navbar-boton-salir:hover {
   border-color: rgba(214, 237, 120, 0.55);
 }
 
-/* Pestañas de la barra: mismo diseño que el modo claro
-   (dorado activo, lima al pasar el mouse, texto noche) */
-
 html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link:hover {
   color: #071d2b;
   background-color: #d6ed78;
@@ -605,8 +549,6 @@ html[data-theme="oscuro"] .navbar-azahares .navbar-nav .nav-link.active:hover {
   color: #071d2b;
   background-color: #e7ca0a;
 }
-
-/* Avisos de éxito y error */
 
 html[data-theme="oscuro"] main .alert-success {
   color: var(--texto);

@@ -1,7 +1,3 @@
-/* ========================================
-   MAPAS (Leaflet)
-   ======================================== */
-
 .selector-ubicacion-mapa {
   height: 260px;
   border-radius: 14px;
@@ -19,8 +15,6 @@
   font-size: 0.9rem;
 }
 
-/* Pin de los mapas (lo crea divIcon de Leaflet) */
-
 .pin-mapa span {
   display: block;
   width: 28px;
@@ -30,8 +24,6 @@
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-
-/* Mapa de paradas del Monitor */
 
 .mapa-paradas {
   height: 380px;
@@ -99,8 +91,6 @@
   text-decoration: underline;
 }
 
-/* Camión (GPS) */
-
 .camion-mapa {
   display: flex;
   align-items: center;
@@ -116,8 +106,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-
-/* Botón y estado del GPS */
 
 .control-gps {
   display: flex;
@@ -154,14 +142,10 @@
   background-color: #b42318;
 }
 
-/* La próxima parada se destaca con un anillo dorado */
-
 .pin-siguiente {
   outline: 4px solid #e7ca0a;
   outline-offset: 1px;
 }
-
-/* Muestra de la línea de ruta en la leyenda */
 
 .leyenda-ruta {
   display: inline-block;
@@ -169,8 +153,6 @@
   height: 0;
   border-top: 4px dashed #15618f;
 }
-
-/* Historial: clientes no visitados, leyenda y resumen del recorrido */
 
 .pin-no-visitado {
   background-color: #b42318;
@@ -199,8 +181,6 @@
   margin-top: 6px;
 }
 
-/* Mapa de ubicación en formularios compactos */
-
 .selector-ubicacion-mapa.compacto {
   height: 210px;
 }
@@ -215,8 +195,6 @@
   font-size: 0.88rem;
 }
 
-/* Foto de la casa dentro del globo de una parada */
-
 .popup-foto {
   display: block;
   width: 180px;
@@ -225,8 +203,6 @@
   object-fit: cover;
   border-radius: 10px;
 }
-
-/* Mapa más bajo (Ventas dentro del reparto) */
 
 .mapa-paradas.bajo {
   height: 280px;

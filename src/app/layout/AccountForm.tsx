@@ -8,7 +8,6 @@ type AccountFormProps = {
   onCancel: () => void;
 };
 
-// Email y contraseña con los que se ingresa a la app. Se guardan en la base.
 function AccountForm({ onSaved, onCancel }: AccountFormProps) {
   const [currentEmail] = useState(() => getUser()?.email ?? "");
   const [email, setEmail] = useState(currentEmail);

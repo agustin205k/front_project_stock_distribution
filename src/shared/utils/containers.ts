@@ -19,8 +19,6 @@ export const CONTAINERS: Array<{
   { field: "containers20L", name: "Bidón de 20 L", drawing: "bidon20" },
 ];
 
-// Envase retornable de un producto (null si no lleva). Misma regla que el
-// servidor: primero el dibujo elegido y, si no tiene, el nombre.
 export function containerOf(
   asset: KeyDrawing | null,
   name: string,

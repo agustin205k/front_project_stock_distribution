@@ -1,7 +1,3 @@
-/* ========================================
-   BARRA DE NAVEGACIÓN
-   ======================================== */
-
 .navbar-azahares {
   padding: 0.65rem 0;
   color: #ffffff;
@@ -67,8 +63,6 @@
   box-shadow: 0 0 0 0.2rem rgba(231, 202, 10, 0.35);
 }
 
-/* Botón de tema: sol / luna */
-
 .navbar-boton-tema {
   display: inline-flex;
   align-items: center;
@@ -95,8 +89,6 @@
   border-color: rgba(214, 237, 120, 0.65);
   box-shadow: none;
 }
-
-/* Botón cerrar sesión */
 
 .navbar-boton-salir {
   display: inline-flex;

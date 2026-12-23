@@ -21,8 +21,6 @@ export type NameIcon =
   | "proveedores"
   | "compras";
 
-// Los trazos son los del set de íconos de la demo (admin.js), para que se
-// vean igual. "nosotros" y "reloj" no existen en la demo y son propios.
 const SHAPES: Record<NameIcon, ReactNode> = {
   inicio: (
     <>

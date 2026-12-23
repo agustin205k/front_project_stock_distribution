@@ -1,11 +1,8 @@
-// Proveedores, compras, caja y gastos guardan los importes en centavos enteros; en
-// pantalla se usan pesos.
 export function toCents(pesos: string): number {
   return Math.round(Number(pesos) * 100);
 }
 
 export function formatCents(cents: number): string {
-  // "|| 0" evita que un cero negativo se muestre como "-$ 0".
   return (cents / 100 || 0).toLocaleString("es-AR", {
     style: "currency",
     currency: "ARS",

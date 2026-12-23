@@ -22,7 +22,6 @@ export type StoreOrderInput = {
   items: Array<{ product: string; quantity: number }>;
 };
 
-// La tienda es pública: no manda la sesión ni redirige al ingreso.
 async function storeRequest<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
 

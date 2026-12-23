@@ -4,15 +4,10 @@ import { DAYS_OF__WEEK, type DayWeek } from "../../../shared/utils/days";
 import { useDays } from "../../../shared/hooks/useDays";
 
 type CreateDayProps = {
-  // Se llama con el día recién creado (por ejemplo, para elegirlo).
   onCreated?: (day: DayWeek) => void;
-  // Días que ya tienen datos (clientes, ventas, repartos o el día elegido
-  // ahora): esos no se pueden quitar.
   inUse?: readonly string[];
 };
 
-// Botón para crear un día de reparto que no aparece y para quitar
-// cualquiera de los que aparecen. Un día en uso no se puede quitar.
 function CreateDay({ onCreated, inUse = [] }: CreateDayProps) {
   const { days, missing, create, remove } = useDays();
   const [toRemove, setToRemove] = useState<DayWeek | null>(null);

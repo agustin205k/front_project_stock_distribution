@@ -10,7 +10,6 @@ import {
 type ReceiptActionsProps = {
   receipts: Receipt[];
   title?: string;
-  // Las boletas son de un solo cliente y se mandan a su WhatsApp.
   toClient?: boolean;
   className?: string;
 };

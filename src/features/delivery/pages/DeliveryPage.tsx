@@ -84,7 +84,6 @@ type VisitSale = {
   returnedContainers?: ReturnedContainers;
 };
 
-// Desglose por medio de pago persistido en el cierre guardado.
 type PaymentMethodTotals = {
   efectivo: number;
   transferencia: number;
@@ -93,7 +92,6 @@ type PaymentMethodTotals = {
   collectedToday: number;
   toCollect: number;
   grandTotal: number;
-  // Deudas de otros días cobradas en este reparto (incluidas en collectedToday).
   debtCollected: number;
 };
 
@@ -225,9 +223,6 @@ function Delivery() {
   const assetOf = useAssetsProducts();
   const [items, setItems] = useState<DeliveryItem[]>(getItemsSaved);
 
-  // Cuentas de los clientes: de acá salen las deudas cobradas durante el
-  // reparto. Se vuelven a pedir al cambiar de etapa (por ejemplo, al llegar
-  // al reporte).
   const [accounts, setAccounts] = useState<AccountMovement[]>(loadAccounts);
 
   const [stage, setStage] = useState<Stage>(getStage);
@@ -240,7 +235,6 @@ function Delivery() {
         if (live) setAccounts(mergeMovements(api, loadAccounts()));
       })
       .catch(() => {
-        // Sin conexión: se usan los pagos guardados en este dispositivo.
       });
 
     return () => {
@@ -265,9 +259,6 @@ function Delivery() {
 
   const [differenceDetail, setDifferenceDetail] = useState("");
 
-  // Sincronización con MongoDB (P0-1): el reparto activo y su cierre se
-  // guardan en el servidor; localStorage queda como espejo y cola de
-  // reintento si no hay conexión.
   const [syncPending, setSyncPending] = useState(() =>
     hasPendingDelivery(),
   );
@@ -294,7 +285,6 @@ function Delivery() {
     return result;
   }, []);
 
-  // Cambios frecuentes (cantidades): se agrupan antes de enviar.
   function scheduleSync() {
     markChangeDelivery();
     setSyncPending(true);
@@ -310,8 +300,6 @@ function Delivery() {
   }
 
   useEffect(() => {
-    // Primera sincronización al abrir la pantalla (diferida: no se llama a
-    // setState de forma síncrona dentro del efecto).
     const initial = window.setTimeout(() => {
       void runSync();
     }, 0);
@@ -333,8 +321,6 @@ function Delivery() {
       window.removeEventListener("online", onRecoverConnection);
       window.clearInterval(interval);
 
-      // Si se sale de la pantalla con un envío agrupado sin disparar, se
-      // envía ahora.
       if (timerSync.current !== null) {
         window.clearTimeout(timerSync.current);
         timerSync.current = null;
@@ -347,8 +333,6 @@ function Delivery() {
     localStorage.setItem(STAGE_KEY, newStage);
     setStage(newStage);
 
-    // "inicio" y "finalizado" no se guardan como reparto activo: el cierre
-    // sube por su propio camino (finalizarReparto).
     if (newStage !== "inicio" && newStage !== "finalizado") {
       markChangeDelivery();
       setSyncPending(true);
@@ -420,7 +404,6 @@ function Delivery() {
     setDifferenceReason("");
     setDifferenceDetail("");
 
-    // Reparto nuevo: clave de idempotencia propia para el servidor.
     startSyncDelivery(date);
 
     changeStage("salida");
@@ -442,11 +425,6 @@ function Delivery() {
     setMessage("");
   }
 
-  // Al pasar a la llegada, lo que vuelve se calcula solo con las ventas
-  // registradas: llenos que vuelven = lo que salió − lo que se vendió. Los
-  // envases vacíos se estiman iguales a lo vendido (cada venta cambia un
-  // envase), salvo en los equipos (dispenser), que no se cambian. El
-  // repartidor puede corregir cualquier valor si lo real no coincide.
   function registerArrival() {
     const signature = signatureOfDelivery(items);
     const sales = getVisits().filter(
@@ -464,8 +442,6 @@ function Delivery() {
       );
       const isTeam = /dispenser/i.test(item.name);
       const container = containerOf(assetOf(item.productId, item.name), item.name);
-      // Los vacíos que se anotaron en cada venta. Si una venta no los tiene
-      // (o el producto no lleva envase) se cuenta uno por cada vendido.
       const empty = sales.reduce(
         (total, sale) =>
           total +
@@ -513,7 +489,6 @@ function Delivery() {
       visit.status === "compro",
   );
 
-  // Para el detalle por cliente del resumen.
   const namesClients = new Map(
     loadClients().map((client) => [String(client.id), client.name]),
   );
@@ -541,9 +516,6 @@ function Delivery() {
   const totalNoMethodPayment =
     saleTotal - totalCash - totalTransfer - totalCredit;
 
-  // Pagos iniciales de las ventas fiadas: parte del total fiado que ya se
-  // cobró. Se descuenta de "A cobrar" y se suma a "Cobrado hoy"; nunca se
-  // agrega a Efectivo (los tres cubos siguen sumando el total general).
   const initialPaymentCredit = salesOfDelivery.reduce(
     (total, visit) =>
       total +
@@ -556,8 +528,6 @@ function Delivery() {
     0,
   );
 
-  // Deudas de otros días que el cliente pagó en este reparto (los pagos de
-  // deuda son movimientos "pago" de la fecha del reparto).
   const debtPayments = accounts.filter(
     (movement) => movement.type === "pago" && movement.date === date,
   );
@@ -581,7 +551,6 @@ function Delivery() {
     debtCollected,
   };
 
-  // Importe con "$" y puntos de miles (sólo para mostrar).
   function money(amount: number): string {
     return "$" + amount.toLocaleString("es-AR");
   }
@@ -608,7 +577,6 @@ function Delivery() {
     };
   });
 
-  // Ventas donde se cobró un precio distinto al de lista (precio especial).
   function specialPricesOf(visit: VisitSale): string[] {
     const notes: string[] = [];
 
@@ -667,7 +635,6 @@ function Delivery() {
         employee = data.email || employee;
       }
     } catch {
-      // Se conserva el nombre predeterminado si no se puede leer el usuario.
     }
 
     const itemsFinal = itemsSummary.map((item) => ({
@@ -676,8 +643,6 @@ function Delivery() {
       soldByReturn: item.soldByReturn,
       difference: item.difference,
     }));
-    // El id del cierre local es la clave única del reparto: así el cierre
-    // local y el del servidor son el mismo registro (sin duplicados).
     const idRecord =
       uniqueKeyDelivery() ?? `${date}-${crypto.randomUUID()}`;
     const record = {
@@ -712,8 +677,6 @@ function Delivery() {
 
     changeStage("finalizado");
 
-    // El cierre se guarda en el servidor; si no hay conexión queda en la
-    // cola local y se reintenta hasta que el servidor lo confirme.
     registerClosingPending({
       items: itemsFinal,
       saleTotal,
@@ -730,11 +693,8 @@ function Delivery() {
     const result = await runSync();
 
     if (!result.pendiente && !hasClosingPendingDelivery()) {
-      // Todo quedó guardado: se vuelve al inicio, sin el resumen en pantalla
-      // (el administrador lo ve en el Historial de ventas).
       await startOtherDelivery();
 
-      // Aunque no se pueda preparar el próximo, este cierre ya se guardó.
       setMessage(
         "Reparto finalizado. El cierre quedó guardado en el servidor.",
       );
@@ -745,9 +705,6 @@ function Delivery() {
     }
   }
 
-  // Deja la pantalla lista para el próximo reparto. Devuelve false si no
-  // pudo (por ejemplo, si el cierre anterior todavía no se confirmó en el
-  // servidor): en ese caso no se pierde nada y queda el aviso.
   async function startOtherDelivery(): Promise<boolean> {
     if (hasPendingDelivery()) {
       const result = await runSync();
