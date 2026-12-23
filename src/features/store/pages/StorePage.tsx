@@ -397,7 +397,11 @@ function StorePage() {
                     </label>
                     <div className="store-location-field">
                       <span className="store-location-label">Ubicación de entrega (opcional)</span>
-                      <StoreLocationPicker value={location} onChange={setLocation} />
+                      <StoreLocationPicker
+                        value={location}
+                        onChange={setLocation}
+                        onAddressChange={setAddress}
+                      />
                     </div>
                     <label>
                       Nota
