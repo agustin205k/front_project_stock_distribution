@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Alert, Button, Modal } from "react-bootstrap";
 import AccountForm from "./AccountForm";
+import { getUser } from "../../shared/api/api";
 import AdminCodeForm from "./AdminCodeForm";
-import DeliveryLink from "./DeliveryLink";
+import EmployeesForm from "./EmployeesForm";
 
-type Section = "menu" | "code" | "account" | "delivery";
+type Section = "menu" | "code" | "account" | "employees";
 
 const TITLES: Record<Section, string> = {
   menu: "Cuenta",
   code: "Código de seguridad",
   account: "Email y contraseña",
-  delivery: "Celular de reparto",
+  employees: "Empleados de reparto",
 };
 
 function AccountSettings({ onClose }: { onClose: () => void }) {
@@ -28,7 +29,7 @@ function AccountSettings({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal show onHide={onClose} animation={false} centered size="sm">
+    <Modal show onHide={onClose} animation={false} centered scrollable>
       <Modal.Header closeButton>
         <Modal.Title className="h5">{TITLES[section]}</Modal.Title>
       </Modal.Header>
@@ -40,9 +41,9 @@ function AccountSettings({ onClose }: { onClose: () => void }) {
               type="button"
               variant="warning"
               className="w-100 mb-2"
-              onClick={() => open("delivery")}
+              onClick={() => open("employees")}
             >
-              Habilitar celular de reparto
+              Empleados de reparto
             </Button>
             <Button
               type="button"
@@ -62,9 +63,12 @@ function AccountSettings({ onClose }: { onClose: () => void }) {
             </Button>
           </>
         )}
-        {section === "delivery" && <DeliveryLink onBack={() => open("menu")} />}
+        {section === "employees" && (
+          <EmployeesForm onBack={() => open("menu")} />
+        )}
         {section === "code" && (
           <AdminCodeForm
+            email={getUser()?.email ?? ""}
             onSaved={() =>
               saved(
                 "Código guardado. Se pide la próxima vez que entres a administración.",

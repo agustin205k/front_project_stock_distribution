@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Container, Navbar as BootstrapNavbar, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router";
 import AdminAccess from "./AdminAccess";
-import { getUser, isAdmin, logout, type User } from "../../shared/api/api";
+import { getUser, logout, type User } from "../../shared/api/api";
 import { turnOffGps } from "../../features/delivery/utils/gpsEmitter";
 
 type Theme = "claro" | "oscuro";
@@ -87,15 +87,13 @@ function Navbar() {
             {theme === "claro" ? "🌙" : "☀️"}
           </Button>
 
-          {isAdmin(user) && (
-            <Button
-              variant="outline-primary"
-              className="navbar-boton-salir"
-              onClick={handleLogout}
-            >
-              Deshabilitar celular
-            </Button>
-          )}
+          <Button
+            variant="outline-light"
+            className="navbar-boton-salir"
+            onClick={handleLogout}
+          >
+            Salir
+          </Button>
         </div>
       </Container>
     </BootstrapNavbar>
