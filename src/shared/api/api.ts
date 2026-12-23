@@ -184,6 +184,55 @@ export async function changeAdminCode(
   }
 }
 
+// Primera vez: elige el email y la contraseña con el enlace de un solo uso.
+export async function createAccount(input: {
+  key: string;
+  email: string;
+  password: string;
+}): Promise<void> {
+  const { status, data } = await requestJson(`${API_URL}/users/setup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  }).catch(() => {
+    throw new Error("No se pudo conectar con el servidor.");
+  });
+
+  if (status !== 200) {
+    const { message } = (data ?? {}) as { message?: string };
+    throw new Error(message ?? "No se pudo guardar la cuenta.");
+  }
+}
+
+// Cambia el email o la contraseña con los que se ingresa a la app.
+export async function changeAccount(input: {
+  password: string;
+  email?: string;
+  newPassword?: string;
+}): Promise<void> {
+  const { status, data } = await requestJson(`${API_URL}/users/account`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  }).catch(() => {
+    throw new Error("No se pudo conectar con el servidor.");
+  });
+  const { email, message } = (data ?? {}) as {
+    email?: string;
+    message?: string;
+  };
+
+  if (status !== 200) {
+    throw new Error(message ?? "No se pudo guardar la cuenta.");
+  }
+
+  const user = getUser();
+
+  if (user && email) {
+    localStorage.setItem(USER_KEY, JSON.stringify({ ...user, email }));
+  }
+}
+
 // Vuelve a la sesión común sin pedir la contraseña de nuevo.
 export function leaveAdmin(): void {
   const base = localStorage.getItem(BASE_TOKEN_KEY);
