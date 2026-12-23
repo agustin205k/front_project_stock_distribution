@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "react-bootstrap";
 import { useNavigate } from "react-router";
-import { getUser, isAdmin, leaveAdmin } from "../../shared/api/api";
+import { getUser, isAdmin } from "../../shared/api/api";
 import AccountSettings from "./AccountSettings";
 
 function AdminAccess() {
@@ -23,17 +23,6 @@ function AdminAccess() {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline-light"
-        className="navbar-boton-salir"
-        onClick={() => {
-          leaveAdmin();
-          window.location.assign("/");
-        }}
-      >
-        Salir de administración
-      </Button>
       <Button
         type="button"
         variant="outline-light"

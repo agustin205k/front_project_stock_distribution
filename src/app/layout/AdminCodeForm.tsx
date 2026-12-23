@@ -8,10 +8,10 @@ const MIN_LENGTH = 6;
 type AdminCodeFormProps = {
   onSaved: () => void;
   onCancel: () => void;
-  token?: string;
+  email: string;
 };
 
-function AdminCodeForm({ onSaved, onCancel, token }: AdminCodeFormProps) {
+function AdminCodeForm({ onSaved, onCancel, email }: AdminCodeFormProps) {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [repeated, setRepeated] = useState("");
@@ -35,7 +35,7 @@ function AdminCodeForm({ onSaved, onCancel, token }: AdminCodeFormProps) {
     setError("");
 
     try {
-      await changeAdminCode(password, code.trim(), token);
+      await changeAdminCode(email, password, code.trim());
       onSaved();
     } catch (errorSave) {
       setError(messageOf(errorSave));

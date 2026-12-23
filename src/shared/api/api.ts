@@ -13,7 +13,6 @@ export type User = {
 
 const TOKEN_KEY = "agua-y-soda-token";
 const USER_KEY = "agua-y-soda-user";
-const BASE_TOKEN_KEY = "agua-y-soda-token-base";
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -37,7 +36,6 @@ export function isAdmin(user: User | null): boolean {
 
 export function logout(): void {
   localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(BASE_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
 
@@ -48,7 +46,7 @@ export async function fetchAuth(
   const token = getToken();
   const headers = new Headers(init.headers);
 
-  if (token && !headers.has("Authorization")) {
+  if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
@@ -57,8 +55,8 @@ export async function fetchAuth(
   });
 
   if (response.status === 401 && token && token === getToken()) {
-    leaveAdmin();
-    window.location.assign(getToken() ? "/" : "/login?expired=1");
+    logout();
+    window.location.assign("/login?expired=1");
   }
 
   return response;
@@ -104,20 +102,24 @@ async function postPublic(
 const messageIn = (data: Record<string, unknown>, fallback: string) =>
   typeof data.message === "string" ? data.message : fallback;
 
-export async function checkCredentials(
-  email: string,
+export async function login(
+  user: string,
   password: string,
-): Promise<string> {
+): Promise<"code" | "delivery"> {
   const { status, data } = await postPublic("/users/login", {
-    email,
+    user,
     password,
   });
 
-  if (status !== 200 || typeof data.token !== "string") {
+  if (status === 200 && data.needsCode === true) return "code";
+
+  if (status !== 200 || typeof data.token !== "string" || !data.user) {
     throw new Error(messageIn(data, "No se pudo ingresar."));
   }
 
-  return data.token;
+  saveSession(data.token, data.user as User);
+
+  return "delivery";
 }
 
 export async function enterAdmin(
@@ -140,58 +142,22 @@ export async function enterAdmin(
     throw new Error(messageIn(data, "No se pudo validar el código."));
   }
 
-  const base = getToken();
-
-  if (base && !isAdmin(getUser())) localStorage.setItem(BASE_TOKEN_KEY, base);
-
   saveSession(data.token, user);
-}
-
-export async function enterDelivery(key: string): Promise<void> {
-  const { status, data } = await postPublic("/users/delivery-access", { key });
-  const user = data.user as User | undefined;
-
-  if (status !== 200 || typeof data.token !== "string" || !user) {
-    throw new Error(messageIn(data, "No se pudo habilitar el celular."));
-  }
-
-  saveSession(data.token, user);
-}
-
-export async function createDeliveryLink(): Promise<string> {
-  const { status, data } = await requestJson(`${API_URL}/users/delivery-link`, {
-    method: "POST",
-  }).catch(() => {
-    throw new Error("No se pudo conectar con el servidor.");
-  });
-  const { key, message } = (data ?? {}) as { key?: string; message?: string };
-
-  if (status !== 201 || !key) {
-    throw new Error(message ?? "No se pudo crear el enlace.");
-  }
-
-  return `${window.location.origin}/reparto#${key}`;
 }
 
 export async function changeAdminCode(
+  email: string,
   password: string,
   code: string,
-  token = getToken(),
 ): Promise<void> {
-  const { status, data } = await requestJson(`${API_URL}/users/admin-code`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ password, code }),
-  }).catch(() => {
-    throw new Error("No se pudo conectar con el servidor.");
+  const { status, data } = await postPublic("/users/admin-code", {
+    email,
+    password,
+    code,
   });
 
   if (status !== 200) {
-    const { message } = (data ?? {}) as { message?: string };
-    throw new Error(message ?? "No se pudo guardar el código.");
+    throw new Error(messageIn(data, "No se pudo guardar el código."));
   }
 }
 
@@ -240,19 +206,6 @@ export async function changeAccount(input: {
   if (user && email) {
     localStorage.setItem(USER_KEY, JSON.stringify({ ...user, email }));
   }
-}
-
-export function leaveAdmin(): void {
-  const base = localStorage.getItem(BASE_TOKEN_KEY);
-  const user = getUser();
-
-  if (!base || !user) {
-    logout();
-    return;
-  }
-
-  localStorage.removeItem(BASE_TOKEN_KEY);
-  saveSession(base, { ...user, role: "employee" });
 }
 
 export type Day = DayWeek;
