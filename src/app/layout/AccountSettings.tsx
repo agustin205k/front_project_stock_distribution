@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Alert, Button, Modal } from "react-bootstrap";
 import AccountForm from "./AccountForm";
 import AdminCodeForm from "./AdminCodeForm";
+import DeliveryLink from "./DeliveryLink";
 
-type Section = "menu" | "code" | "account";
+type Section = "menu" | "code" | "account" | "delivery";
 
 const TITLES: Record<Section, string> = {
   menu: "Cuenta",
   code: "Código de seguridad",
   account: "Email y contraseña",
+  delivery: "Celular de reparto",
 };
 
 // Datos para ingresar a la app y a la administración.
@@ -37,6 +39,14 @@ function AccountSettings({ onClose }: { onClose: () => void }) {
             {message && <Alert variant="success">{message}</Alert>}
             <Button
               type="button"
+              variant="warning"
+              className="w-100 mb-2"
+              onClick={() => open("delivery")}
+            >
+              Habilitar celular de reparto
+            </Button>
+            <Button
+              type="button"
               variant="outline-primary"
               className="w-100 mb-2"
               onClick={() => open("code")}
@@ -53,6 +63,7 @@ function AccountSettings({ onClose }: { onClose: () => void }) {
             </Button>
           </>
         )}
+        {section === "delivery" && <DeliveryLink onBack={() => open("menu")} />}
         {section === "code" && (
           <AdminCodeForm
             onSaved={() =>
